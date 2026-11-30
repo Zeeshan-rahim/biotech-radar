@@ -3,7 +3,7 @@
   "zone:NEU": "Buy",
   "zone:DXB": "Hold",
   "zone:EMV": "Buy",
-  "zone:CU6": "Cheap",
+  "zone:CU6": "Hold",
   "soon:cu6-c0": 1,
   "zone:LTP": "Cheap",
   "overdue:ltp-c1": 1,
@@ -38,6 +38,16 @@
   "zone:WTC": "Sell"
  },
  "log": [
+  {
+   "at": "2026-12-01T10:43+11:00",
+   "items": [
+    {
+     "key": "zone:CU6",
+     "text": "**CU6** is in the hold zone (buy ≤ A$1.820, sell ≥ A$2.387).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-11-30T10:30+11:00",
    "items": [
