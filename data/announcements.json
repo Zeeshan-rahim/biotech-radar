@@ -441,6 +441,36 @@
  ],
  "ALL": [
   {
+   "id": "2924-03168670-2A1713818",
+   "at": "2026-11-30T14:27:29+11:00",
+   "date": "2026-11-30",
+   "headline": "Change of Director's Interest Notice - T Croker",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168670-2A1713818?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "310KB",
+   "ticker": "ALL"
+  },
+  {
+   "id": "2924-03168661-2A1713816",
+   "at": "2026-11-30T14:17:19+11:00",
+   "date": "2026-11-30",
+   "headline": "Notification of cessation of securities - ALL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168661-2A1713816?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "8KB",
+   "ticker": "ALL"
+  },
+  {
+   "id": "2924-03168658-2A1713815",
+   "at": "2026-11-30T14:15:19+11:00",
+   "date": "2026-11-30",
+   "headline": "Notification regarding unquoted securities - ALL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168658-2A1713815?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "ALL"
+  },
+  {
    "id": "2924-03166138-2A1712745",
    "at": "2026-11-25T08:37:10+11:00",
    "date": "2026-11-25",
@@ -512,6 +542,16 @@
   }
  ],
  "PXA": [
+  {
+   "id": "2924-03168724-3A707858",
+   "at": "2026-11-30T15:27:19+11:00",
+   "date": "2026-11-30",
+   "headline": "Notification regarding unquoted securities - PXA",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168724-3A707858?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "13KB",
+   "ticker": "PXA"
+  },
   {
    "id": "2924-03165785-3A707290",
    "at": "2026-11-24T14:21:12+11:00",
@@ -1158,6 +1198,26 @@
   }
  ],
  "DRR": [
+  {
+   "id": "2924-03168752-6A1357980",
+   "at": "2026-11-30T15:56:54+11:00",
+   "date": "2026-11-30",
+   "headline": "Results of Annual General Meeting",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168752-6A1357980?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "178KB",
+   "ticker": "DRR"
+  },
+  {
+   "id": "2924-03168586-6A1357910",
+   "at": "2026-11-30T12:50:04+11:00",
+   "date": "2026-11-30",
+   "headline": "Chair and Managing Director Addresses to AGM",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168586-6A1357910?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "310KB",
+   "ticker": "DRR"
+  },
   {
    "id": "2924-03156647-6A1353090",
    "at": "2026-10-30T19:40:02+11:00",
