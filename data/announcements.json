@@ -1229,6 +1229,16 @@
  ],
  "DRR": [
   {
+   "id": "2924-03169621-6A1358406",
+   "at": "2026-12-01T19:08:30+11:00",
+   "date": "2026-12-01",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169621-6A1358406?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1784KB",
+   "ticker": "DRR"
+  },
+  {
    "id": "2924-03168752-6A1357980",
    "at": "2026-11-30T15:56:54+11:00",
    "date": "2026-11-30",

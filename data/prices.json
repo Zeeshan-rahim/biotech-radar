@@ -38,11 +38,11 @@
    ],
    [
     "2026-12-01",
-    18.48,
-    15755
+    18.28,
+    226258
    ]
   ],
-  "last": 18.48,
+  "last": 18.28,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -85,11 +85,11 @@
    ],
    [
     "2026-12-01",
-    0.19,
-    117157
+    0.195,
+    749553
    ]
   ],
-  "last": 0.19,
+  "last": 0.195,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -132,11 +132,11 @@
    ],
    [
     "2026-12-01",
-    1.42,
-    10238
+    1.405,
+    70141
    ]
   ],
-  "last": 1.42,
+  "last": 1.405,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -179,11 +179,11 @@
    ],
    [
     "2026-12-01",
-    1.945,
-    1426282
+    1.95,
+    5176508
    ]
   ],
-  "last": 1.945,
+  "last": 1.95,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -226,11 +226,11 @@
    ],
    [
     "2026-12-01",
-    0.375,
-    4853
+    0.365,
+    192435
    ]
   ],
-  "last": 0.375,
+  "last": 0.365,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -273,11 +273,11 @@
    ],
    [
     "2026-12-01",
-    110.94,
-    22794
+    111.46000000000001,
+    179015
    ]
   ],
-  "last": 110.94,
+  "last": 111.46000000000001,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -320,11 +320,11 @@
    ],
    [
     "2026-12-01",
-    65.93,
-    109568
+    66.05,
+    1507446
    ]
   ],
-  "last": 65.93,
+  "last": 66.05,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -367,11 +367,11 @@
    ],
    [
     "2026-12-01",
-    6.32,
-    8950
+    6.41,
+    645485
    ]
   ],
-  "last": 6.32,
+  "last": 6.41,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -414,11 +414,11 @@
    ],
    [
     "2026-12-01",
-    55.83,
-    516076
+    55.65,
+    8938361
    ]
   ],
-  "last": 55.83,
+  "last": 55.65,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -461,11 +461,11 @@
    ],
    [
     "2026-12-01",
-    3.565,
-    114009
+    3.62,
+    1408610
    ]
   ],
-  "last": 3.565,
+  "last": 3.62,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -503,11 +503,11 @@
    ],
    [
     "2026-12-01",
-    4.86,
-    100443
+    4.91,
+    2734630
    ]
   ],
-  "last": 4.86,
+  "last": 4.91,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -545,11 +545,11 @@
    ],
    [
     "2026-12-01",
-    47.32,
-    20208
+    47.85,
+    471345
    ]
   ],
-  "last": 47.32,
+  "last": 47.85,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -587,11 +587,11 @@
    ],
    [
     "2026-12-01",
-    85.34,
-    18256
+    85.99,
+    165733
    ]
   ],
-  "last": 85.34,
+  "last": 85.99,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -629,11 +629,11 @@
    ],
    [
     "2026-12-01",
-    68.1,
-    42743
+    68.18,
+    605868
    ]
   ],
-  "last": 68.1,
+  "last": 68.18,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -671,11 +671,11 @@
    ],
    [
     "2026-12-01",
-    57.71,
-    273251
+    59.31,
+    2437649
    ]
   ],
-  "last": 57.71,
+  "last": 59.31,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  },
@@ -713,11 +713,11 @@
    ],
    [
     "2026-12-01",
-    3.8000000000000003,
-    48311
+    3.8200000000000003,
+    5171496
    ]
   ],
-  "last": 3.8000000000000003,
+  "last": 3.8200000000000003,
   "lastDate": "2026-12-01",
   "source": "ASX last price (history builds up each run)"
  }
