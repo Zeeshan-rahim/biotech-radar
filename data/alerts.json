@@ -31,15 +31,30 @@
   "buylvl:EMV:0": "hit",
   "move:NEU:2026-11-27": 1,
   "move:WTC:2026-11-27": 1,
-  "near:DRR": 1,
   "ann:2924-03167692-2A1713364": 1,
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
   "zone:WTC": "Sell",
-  "zone:ASX": "Sell",
-  "ann:2924-03169879-2A1714383": 1
+  "zone:ASX": "Hold",
+  "ann:2924-03169879-2A1714383": 1,
+  "zone:DRR": "Sell"
  },
  "log": [
+  {
+   "at": "2026-12-02T20:42+11:00",
+   "items": [
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is in the hold zone (buy ≤ A$52.494, sell ≥ A$68.816).",
+     "level": "info"
+    },
+    {
+     "key": "zone:DRR",
+     "text": "**SELL / TRIM DRR** (your holding): A$3.880 is at or above your sell price A$3.876. Suggested sell limit **A$3.88** (at or above the last close: no rush, leave it in for a few days).",
+     "level": "action"
+    }
+   ]
+  },
   {
    "at": "2026-12-02T11:22+11:00",
    "items": [

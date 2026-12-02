@@ -297,6 +297,16 @@
  ],
  "CU6": [
   {
+   "id": "2924-03170037-2A1714468",
+   "at": "2026-12-02T15:04:24+11:00",
+   "date": "2026-12-02",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170037-2A1714468?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "293KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03169879-2A1714383",
    "at": "2026-12-02T09:41:58+11:00",
    "date": "2026-12-02",
@@ -1094,6 +1104,16 @@
   }
  ],
  "ASX": [
+  {
+   "id": "2924-03170104-2A1714490",
+   "at": "2026-12-02T17:00:19+11:00",
+   "date": "2026-12-02",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170104-2A1714490?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "391KB",
+   "ticker": "ASX"
+  },
   {
    "id": "2924-03167474-2A1713277",
    "at": "2026-11-26T19:20:13+11:00",
