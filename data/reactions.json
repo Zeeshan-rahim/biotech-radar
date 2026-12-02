@@ -4,8 +4,8 @@
    "base": 21.32,
    "day": "2026-11-26",
    "d1": 0.0,
-   "d5": -14.3,
-   "complete5": false,
+   "d5": -12.8,
+   "complete5": true,
    "headline": "Trading Halt",
    "date": "2026-11-26",
    "kind": "halt"
@@ -14,8 +14,8 @@
    "base": 21.32,
    "day": "2026-11-26",
    "d1": 0.0,
-   "d5": -14.3,
-   "complete5": false,
+   "d5": -12.8,
+   "complete5": true,
    "headline": "Pause in Trading",
    "date": "2026-11-26",
    "kind": "halt"
@@ -24,7 +24,7 @@
    "base": 21.32,
    "day": "2026-11-27",
    "d1": -12.1,
-   "d5": -14.3,
+   "d5": -12.8,
    "complete5": false,
    "headline": "Neuren updates on Pitt Hopkins Phase 3 development program",
    "date": "2026-11-27",
@@ -43,6 +43,16 @@
    "headline": "Chair's Address to Shareholders",
    "date": "2026-11-25",
    "kind": "info"
+  },
+  "2924-03169879-2A1714383": {
+   "base": 1.95,
+   "day": "2026-12-02",
+   "d1": -1.0,
+   "d5": null,
+   "complete5": false,
+   "headline": "SECuRE trial update",
+   "date": "2026-12-02",
+   "kind": "trial"
   }
  },
  "LTP": {
@@ -80,7 +90,7 @@
    "base": 46.81,
    "day": "2026-11-27",
    "d1": 15.1,
-   "d5": 26.7,
+   "d5": 29.1,
    "complete5": false,
    "headline": "2026 AGM addresses, presentation slides and trading update",
    "date": "2026-11-27",
