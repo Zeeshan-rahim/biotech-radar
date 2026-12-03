@@ -297,6 +297,16 @@
  ],
  "CU6": [
   {
+   "id": "2924-03170268-2A1714546",
+   "at": "2026-12-03T08:21:32+11:00",
+   "date": "2026-12-03",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170268-2A1714546?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1281KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03170037-2A1714468",
    "at": "2026-12-02T15:04:24+11:00",
    "date": "2026-12-02",
@@ -490,6 +500,26 @@
   }
  ],
  "ALL": [
+  {
+   "id": "2924-03170397-2A1714610",
+   "at": "2026-12-03T09:29:12+11:00",
+   "date": "2026-12-03",
+   "headline": "Non-Executive Director Changes - Nomination and Retirement",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170397-2A1714610?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "112KB",
+   "ticker": "ALL"
+  },
+  {
+   "id": "2924-03170320-2A1714576",
+   "at": "2026-12-03T08:34:22+11:00",
+   "date": "2026-12-03",
+   "headline": "Update - Notification of buy-back - ALL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170320-2A1714576?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "ALL"
+  },
   {
    "id": "2924-03169107-2A1713999",
    "at": "2026-12-01T08:24:28+11:00",
