@@ -633,6 +633,16 @@
  ],
  "PXA": [
   {
+   "id": "2924-03170561-3A708210",
+   "at": "2026-12-03T14:20:23+11:00",
+   "date": "2026-12-03",
+   "headline": "Notification regarding unquoted securities - PXA",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170561-3A708210?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "PXA"
+  },
+  {
    "id": "2924-03169750-3A708034",
    "at": "2026-12-02T08:21:02+11:00",
    "date": "2026-12-02",
@@ -724,6 +734,16 @@
   }
  ],
  "BHP": [
+  {
+   "id": "2924-03170541-3A708206",
+   "at": "2026-12-03T13:27:48+11:00",
+   "date": "2026-12-03",
+   "headline": "BHP approves Vicuna Stage 1 copper project and investment",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170541-3A708206?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "116KB",
+   "ticker": "BHP"
+  },
   {
    "id": "2924-03164793-3A707123",
    "at": "2026-11-23T08:24:06+11:00",
@@ -858,6 +878,16 @@
   }
  ],
  "VNT": [
+  {
+   "id": "2924-03170542-2A1714693",
+   "at": "2026-12-03T13:28:03+11:00",
+   "date": "2026-12-03",
+   "headline": "Ventia awarded new fibre upgrade contract with NBN Co.",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170542-2A1714693?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "90KB",
+   "ticker": "VNT"
+  },
   {
    "id": "2924-03168183-2A1713602",
    "at": "2026-11-30T07:46:52+11:00",

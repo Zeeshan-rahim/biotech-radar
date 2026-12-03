@@ -698,7 +698,57 @@
    "created": "2026-12-02",
    "reaction": {
     "d1": -5.6,
-    "d5": -3.6
+    "d5": -3.1
+   }
+  },
+  {
+   "id": "BHP:2924-03170541-3A708206",
+   "ticker": "BHP",
+   "company": "bhp",
+   "date": "2026-12-03",
+   "at": "2026-12-03T13:27:48+11:00",
+   "headline": "BHP approves Vicuna Stage 1 copper project and investment",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170541-3A708206?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "regulatory",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-03",
+      "title": "BHP approves Vicuna Stage 1 copper project and investment",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-03"
+  },
+  {
+   "id": "VNT:2924-03170542-2A1714693",
+   "ticker": "VNT",
+   "company": "vnt",
+   "date": "2026-12-03",
+   "at": "2026-12-03T13:28:03+11:00",
+   "headline": "Ventia awarded new fibre upgrade contract with NBN Co.",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170542-2A1714693?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-03",
+      "title": "Ventia awarded new fibre upgrade contract with NBN Co.",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-03",
+   "reaction": {
+    "d1": 3.8,
+    "d5": null
    }
   }
  ]
