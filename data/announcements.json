@@ -663,6 +663,16 @@
  ],
  "PXA": [
   {
+   "id": "2924-03171204_PS-6A1359019",
+   "at": "2026-12-04T17:37:19+11:00",
+   "date": "2026-12-04",
+   "headline": "S&P DJI Announces December 2026 Quarterly Rebalance",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171204_PS-6A1359019?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "109KB",
+   "ticker": "PXA"
+  },
+  {
    "id": "2924-03170940-3A708294",
    "at": "2026-12-04T10:24:07+11:00",
    "date": "2026-12-04",
@@ -918,6 +928,16 @@
   }
  ],
  "VNT": [
+  {
+   "id": "2924-03171204_PS-6A1359019",
+   "at": "2026-12-04T17:37:19+11:00",
+   "date": "2026-12-04",
+   "headline": "S&P DJI Announces December 2026 Quarterly Rebalance",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171204_PS-6A1359019?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "109KB",
+   "ticker": "VNT"
+  },
   {
    "id": "2924-03170542-2A1714693",
    "at": "2026-12-03T13:28:03+11:00",
@@ -1388,6 +1408,16 @@
   }
  ],
  "DRR": [
+  {
+   "id": "2924-03171139-6A1358987",
+   "at": "2026-12-04T16:12:18+11:00",
+   "date": "2026-12-04",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171139-6A1358987?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "811KB",
+   "ticker": "DRR"
+  },
   {
    "id": "2924-03169621-6A1358406",
    "at": "2026-12-01T19:08:30+11:00",

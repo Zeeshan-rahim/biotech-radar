@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-12-04T11:34+11:00",
+ "lastRun": "2026-12-04T19:38+11:00",
  "errors": [],
  "notes": [
   "NEU: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
@@ -84,8 +84,8 @@
    "price": "ASX last price (history builds up each run)"
   }
  },
- "newAnnouncements": 5,
- "newProposals": 1,
- "pendingProposals": 8,
- "alerts": 4
+ "newAnnouncements": 3,
+ "newProposals": 2,
+ "pendingProposals": 10,
+ "alerts": 6
 }

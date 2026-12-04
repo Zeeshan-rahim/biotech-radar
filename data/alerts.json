@@ -3,7 +3,7 @@
   "zone:NEU": "Hold",
   "zone:DXB": "Hold",
   "zone:EMV": "Buy",
-  "zone:CU6": "Hold",
+  "zone:CU6": "Cheap",
   "soon:cu6-c0": 1,
   "zone:LTP": "Cheap",
   "overdue:ltp-c1": 1,
@@ -35,15 +35,52 @@
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
   "zone:WTC": "Sell",
-  "zone:ASX": "Sell",
+  "zone:ASX": "Hold",
   "ann:2924-03169879-2A1714383": 1,
-  "zone:DRR": "Sell",
+  "zone:DRR": "Hold",
   "move:DXB:2026-12-03": 1,
   "ann:2924-03170542-2A1714693": 1,
   "overdue:emv-c1": 1,
-  "ann:2924-03170914-2A1714922": 1
+  "ann:2924-03170914-2A1714922": 1,
+  "near:DRR": 1,
+  "ann:2924-03171204_PS-6A1359019": 1
  },
  "log": [
+  {
+   "at": "2026-12-04T19:38+11:00",
+   "items": [
+    {
+     "key": "zone:CU6",
+     "text": "**CU6** is below your buy price A$1.822 but fails: Market value A$50–500m.",
+     "level": "info"
+    },
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is in the hold zone (buy ≤ A$52.534, sell ≥ A$68.834).",
+     "level": "info"
+    },
+    {
+     "key": "near:DRR",
+     "text": "**GET READY DRR** (your holding): A$3.860 is within 0.4% of your sell price A$3.877. If it closes at or above it you'll get a SELL email with a limit price; you can also pre-set a limit sell at **A$3.88** on CommSec now.",
+     "level": "action"
+    },
+    {
+     "key": "zone:DRR",
+     "text": "**DRR** is in the hold zone (buy ≤ A$2.959, sell ≥ A$3.877).",
+     "level": "info"
+    },
+    {
+     "key": "ann:2924-03171204_PS-6A1359019",
+     "text": "**PXA** price-sensitive: S&P DJI Announces December 2026 Quarterly Rebalance (2026-12-04). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171204_PS-6A1359019?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "2 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-04T11:34+11:00",
    "items": [
