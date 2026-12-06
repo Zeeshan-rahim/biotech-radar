@@ -307,6 +307,26 @@
  ],
  "CU6": [
   {
+   "id": "2924-03171523-2A1715488",
+   "at": "2026-12-07T09:36:15+11:00",
+   "date": "2026-12-07",
+   "headline": "Change of Share Registry",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171523-2A1715488?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "168KB",
+   "ticker": "CU6"
+  },
+  {
+   "id": "2924-03171518-2A1715486",
+   "at": "2026-12-07T09:33:45+11:00",
+   "date": "2026-12-07",
+   "headline": "Updated Securities Trading Policy",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171518-2A1715486?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "341KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03170756-2A1714779",
    "at": "2026-12-04T08:22:02+11:00",
    "date": "2026-12-04",
@@ -857,6 +877,16 @@
  ],
  "CLW": [
   {
+   "id": "2924-03171343-2A1715347",
+   "at": "2026-12-07T08:18:19+11:00",
+   "date": "2026-12-07",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171343-2A1715347?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "344KB",
+   "ticker": "CLW"
+  },
+  {
    "id": "2924-03166180-2A1712769",
    "at": "2026-11-25T09:00:06+11:00",
    "date": "2026-11-25",
@@ -1172,6 +1202,16 @@
   }
  ],
  "VHY": [
+  {
+   "id": "2924-03171438-2A1715397",
+   "at": "2026-12-07T08:55:44+11:00",
+   "date": "2026-12-07",
+   "headline": "Outstanding ETF Securities and Fund Flows Announcement",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171438-2A1715397?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "254KB",
+   "ticker": "VHY"
+  },
   {
    "id": "2924-03158779-2A1708949",
    "at": "2026-11-06T09:09:45+11:00",

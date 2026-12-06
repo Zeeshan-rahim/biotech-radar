@@ -35,7 +35,7 @@
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
   "zone:WTC": "Sell",
-  "zone:ASX": "Hold",
+  "zone:ASX": "Sell",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
   "move:DXB:2026-12-03": 1,
@@ -46,6 +46,16 @@
   "ann:2924-03171204_PS-6A1359019": 1
  },
  "log": [
+  {
+   "at": "2026-12-07T10:29+11:00",
+   "items": [
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is above its sell price A$68.862 — not one to buy now (draft assumptions — review them).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-04T19:38+11:00",
    "items": [
