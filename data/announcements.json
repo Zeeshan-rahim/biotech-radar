@@ -561,6 +561,16 @@
  ],
  "ALL": [
   {
+   "id": "2924-03172041-2A1715822",
+   "at": "2026-12-08T08:47:15+11:00",
+   "date": "2026-12-08",
+   "headline": "Update - Notification of buy-back - ALL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172041-2A1715822?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "ALL"
+  },
+  {
    "id": "2924-03170786-2A1714793",
    "at": "2026-12-04T08:24:32+11:00",
    "date": "2026-12-04",
@@ -988,6 +998,16 @@
   }
  ],
  "VNT": [
+  {
+   "id": "2924-03172026-2A1715820",
+   "at": "2026-12-08T08:34:00+11:00",
+   "date": "2026-12-08",
+   "headline": "Notification of cessation of securities - VNT",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172026-2A1715820?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "9KB",
+   "ticker": "VNT"
+  },
   {
    "id": "2924-03171204_PS-6A1359019",
    "at": "2026-12-04T17:37:19+11:00",

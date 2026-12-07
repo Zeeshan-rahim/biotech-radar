@@ -77,9 +77,14 @@
    "2026-12-07",
    499926.33,
    536397.02
+  ],
+  [
+   "2026-12-08",
+   499360.97,
+   534843.21
   ]
  ],
  "benchStart": 106.19,
  "rules": "Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. Stake brokerage charged.",
- "lastDay": "2026-12-07"
+ "lastDay": "2026-12-08"
 }
