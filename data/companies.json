@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-07",
  "companies": [
   {
    "id": "neu",
@@ -131,8 +131,8 @@
      "desc": "Meeting to align the Phase 3 design, plus a patient-focused drug development meeting.",
      "big": false,
      "event": "meeting",
-     "done": false,
-     "result": ""
+     "done": true,
+     "result": "Neuren updates on Pitt Hopkins Phase 3 development program"
     },
     {
      "id": "neu-c2",
@@ -320,6 +320,21 @@
     {
      "date": "2026-11-26",
      "title": "Pause in Trading",
+     "desc": ""
+    },
+    {
+     "date": "2026-12-04",
+     "title": "US patent allowance for NNZ-2591 in Prader-Willi syndrome",
+     "desc": ""
+    },
+    {
+     "date": "2026-12-02",
+     "title": "Neuren receives US$35m milestone payment for EU first sale",
+     "desc": ""
+    },
+    {
+     "date": "2026-11-27",
+     "title": "Neuren updates on Pitt Hopkins Phase 3 development program",
      "desc": ""
     }
    ],
@@ -1959,8 +1974,8 @@
      "desc": "Cu-67 SAR-bisPSMA in advanced prostate cancer; watch for a move toward Phase III.",
      "big": false,
      "event": "other",
-     "done": false,
-     "result": ""
+     "done": true,
+     "result": "SECuRE trial update"
     },
     {
      "id": "cu6-c3",
@@ -2079,6 +2094,11 @@
     {
      "date": "2026-11-25",
      "title": "Chair's Address to Shareholders",
+     "desc": ""
+    },
+    {
+     "date": "2026-12-02",
+     "title": "SECuRE trial update",
      "desc": ""
     }
    ],
@@ -3089,6 +3109,11 @@
      "date": "2026-11-11",
      "title": "PEXA 2026 AGM Presentation",
      "desc": ""
+    },
+    {
+     "date": "2026-12-04",
+     "title": "S&P DJI Announces December 2026 Quarterly Rebalance",
+     "desc": ""
     }
    ],
    "promises": [],
@@ -3608,7 +3633,18 @@
    ],
    "trials": [],
    "catalysts": [],
-   "history": [],
+   "history": [
+    {
+     "date": "2026-12-04",
+     "title": "S&P DJI Announces December 2026 Quarterly Rebalance",
+     "desc": ""
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Ventia awarded new fibre upgrade contract with NBN Co.",
+     "desc": ""
+    }
+   ],
    "promises": [],
    "finance": [],
    "raises": [],
@@ -3768,7 +3804,13 @@
    ],
    "trials": [],
    "catalysts": [],
-   "history": [],
+   "history": [
+    {
+     "date": "2026-11-27",
+     "title": "Results of 2026 Annual General Meeting",
+     "desc": ""
+    }
+   ],
    "promises": [],
    "finance": [],
    "raises": [],
@@ -4093,6 +4135,11 @@
     {
      "date": "2026-11-25",
      "title": "Richard White confirms conclusion of AFP investigation",
+     "desc": ""
+    },
+    {
+     "date": "2026-11-27",
+     "title": "2026 AGM addresses, presentation slides and trading update",
      "desc": ""
     }
    ],
