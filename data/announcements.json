@@ -307,6 +307,26 @@
  ],
  "CU6": [
   {
+   "id": "2924-03171859-2A1715676",
+   "at": "2026-12-07T18:11:27+11:00",
+   "date": "2026-12-07",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171859-2A1715676?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "253KB",
+   "ticker": "CU6"
+  },
+  {
+   "id": "2924-03171639-2A1715546",
+   "at": "2026-12-07T12:22:55+11:00",
+   "date": "2026-12-07",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171639-2A1715546?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "168KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03171523-2A1715488",
    "at": "2026-12-07T09:36:15+11:00",
    "date": "2026-12-07",
@@ -682,6 +702,16 @@
   }
  ],
  "PXA": [
+  {
+   "id": "2924-03171605-3A708395",
+   "at": "2026-12-07T11:04:25+11:00",
+   "date": "2026-12-07",
+   "headline": "Notification of cessation of securities - PXA",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171605-3A708395?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "8KB",
+   "ticker": "PXA"
+  },
   {
    "id": "2924-03171204_PS-6A1359019",
    "at": "2026-12-04T17:37:19+11:00",
@@ -1347,6 +1377,36 @@
  ],
  "WTC": [
   {
+   "id": "2924-03171865-2A1715679",
+   "at": "2026-12-07T18:16:02+11:00",
+   "date": "2026-12-07",
+   "headline": "WiseTech Global Limited Cleansing Notice",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171865-2A1715679?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "250KB",
+   "ticker": "WTC"
+  },
+  {
+   "id": "2924-03171862-2A1715678",
+   "at": "2026-12-07T18:15:02+11:00",
+   "date": "2026-12-07",
+   "headline": "RealWise Holdings Pty Ltd Cleansing Notice",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171862-2A1715678?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "107KB",
+   "ticker": "WTC"
+  },
+  {
+   "id": "2924-03171855-2A1715672",
+   "at": "2026-12-07T18:08:32+11:00",
+   "date": "2026-12-07",
+   "headline": "Richard White enters new Collar Arrangement via RealWise",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171855-2A1715672?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "546KB",
+   "ticker": "WTC"
+  },
+  {
    "id": "2924-03167998-2A1713500",
    "at": "2026-11-27T16:43:17+11:00",
    "date": "2026-11-27",
@@ -1448,6 +1508,16 @@
   }
  ],
  "DRR": [
+  {
+   "id": "2924-03171767-6A1359284",
+   "at": "2026-12-07T16:40:51+11:00",
+   "date": "2026-12-07",
+   "headline": "Becoming a substantial holder from PPT",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171767-6A1359284?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "713KB",
+   "ticker": "DRR"
+  },
   {
    "id": "2924-03171139-6A1358987",
    "at": "2026-12-04T16:12:18+11:00",
