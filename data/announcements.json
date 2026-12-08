@@ -307,6 +307,26 @@
  ],
  "CU6": [
   {
+   "id": "2924-03172521-2A1716047",
+   "at": "2026-12-08T19:56:12+11:00",
+   "date": "2026-12-08",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172521-2A1716047?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "225KB",
+   "ticker": "CU6"
+  },
+  {
+   "id": "2924-03172325-2A1715977",
+   "at": "2026-12-08T16:03:01+11:00",
+   "date": "2026-12-08",
+   "headline": "Notification regarding unquoted securities - CU6",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172325-2A1715977?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "14KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03171859-2A1715676",
    "at": "2026-12-07T18:11:27+11:00",
    "date": "2026-12-07",
@@ -560,6 +580,16 @@
   }
  ],
  "ALL": [
+  {
+   "id": "2924-03172761-2A1716145",
+   "at": "2026-12-09T10:26:45+11:00",
+   "date": "2026-12-09",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172761-2A1716145?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1056KB",
+   "ticker": "ALL"
+  },
   {
    "id": "2924-03172041-2A1715822",
    "at": "2026-12-08T08:47:15+11:00",
@@ -917,6 +947,16 @@
  ],
  "CLW": [
   {
+   "id": "2924-03172691-2A1716109",
+   "at": "2026-12-09T09:22:05+11:00",
+   "date": "2026-12-09",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172691-2A1716109?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "507KB",
+   "ticker": "CLW"
+  },
+  {
    "id": "2924-03171343-2A1715347",
    "at": "2026-12-07T08:18:19+11:00",
    "date": "2026-12-07",
@@ -1170,6 +1210,26 @@
   }
  ],
  "SOL": [
+  {
+   "id": "2924-03172506-2A1716045",
+   "at": "2026-12-08T19:21:02+11:00",
+   "date": "2026-12-08",
+   "headline": "Change in substantial holding from SOL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172506-2A1716045?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "427KB",
+   "ticker": "SOL"
+  },
+  {
+   "id": "2924-03172446-3A708569",
+   "at": "2026-12-08T18:18:27+11:00",
+   "date": "2026-12-08",
+   "headline": "Notice of Initial Substantial Holding from SOL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172446-3A708569?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "646KB",
+   "ticker": "SOL"
+  },
   {
    "id": "2924-03167839-2A1713444",
    "at": "2026-11-27T13:52:12+11:00",
@@ -1528,6 +1588,16 @@
   }
  ],
  "DRR": [
+  {
+   "id": "2924-03172396-6A1359538",
+   "at": "2026-12-08T17:10:32+11:00",
+   "date": "2026-12-08",
+   "headline": "Notification regarding unquoted securities - DRR",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172396-6A1359538?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "DRR"
+  },
   {
    "id": "2924-03171767-6A1359284",
    "at": "2026-12-07T16:40:51+11:00",
