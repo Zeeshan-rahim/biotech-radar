@@ -775,7 +775,7 @@
    "created": "2026-12-04",
    "reaction": {
     "d1": 0.3,
-    "d5": 3.2
+    "d5": 4.0
    }
   },
   {
@@ -802,7 +802,7 @@
    "created": "2026-12-04",
    "reaction": {
     "d1": -1.1,
-    "d5": 8.5
+    "d5": 7.8
    }
   },
   {
@@ -829,7 +829,7 @@
    "created": "2026-12-04",
    "reaction": {
     "d1": 0.0,
-    "d5": -1.2
+    "d5": -2.0
    }
   },
   {
@@ -856,7 +856,7 @@
    "created": "2026-12-07",
    "reaction": {
     "d1": -7.3,
-    "d5": -10.4
+    "d5": -11.0
    }
   },
   {
@@ -883,7 +883,7 @@
    "created": "2026-12-07",
    "reaction": {
     "d1": -7.3,
-    "d5": -10.4
+    "d5": -11.0
    }
   },
   {
@@ -910,7 +910,34 @@
    "created": "2026-12-07",
    "reaction": {
     "d1": -7.3,
-    "d5": -10.4
+    "d5": -11.0
+   }
+  },
+  {
+   "id": "EMV:2924-03173036-6A1359827",
+   "ticker": "EMV",
+   "company": "emv",
+   "date": "2026-12-10",
+   "at": "2026-12-10T08:19:45+11:00",
+   "headline": "First Responder Progress Update & IGP Grant Received",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173036-6A1359827?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-10",
+      "title": "First Responder Progress Update & IGP Grant Received",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-10",
+   "reaction": {
+    "d1": 2.2,
+    "d5": null
    }
   }
  ]

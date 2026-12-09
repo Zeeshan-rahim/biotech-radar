@@ -185,6 +185,16 @@
  ],
  "EMV": [
   {
+   "id": "2924-03173036-6A1359827",
+   "at": "2026-12-10T08:19:45+11:00",
+   "date": "2026-12-10",
+   "headline": "First Responder Progress Update & IGP Grant Received",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173036-6A1359827?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "196KB",
+   "ticker": "EMV"
+  },
+  {
    "id": "2924-03169112-6A1358185",
    "at": "2026-12-01T08:24:43+11:00",
    "date": "2026-12-01",
