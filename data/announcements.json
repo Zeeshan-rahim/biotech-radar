@@ -307,6 +307,36 @@
  ],
  "CU6": [
   {
+   "id": "2924-03172859-2A1716191",
+   "at": "2026-12-09T14:07:16+11:00",
+   "date": "2026-12-09",
+   "headline": "Change of Director's Interest Notice - Taylor",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172859-2A1716191?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "285KB",
+   "ticker": "CU6"
+  },
+  {
+   "id": "2924-03172857-2A1716190",
+   "at": "2026-12-09T14:06:06+11:00",
+   "date": "2026-12-09",
+   "headline": "Change of Director's Interest Notice - Parker",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172857-2A1716190?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "281KB",
+   "ticker": "CU6"
+  },
+  {
+   "id": "2924-03172774-2A1716154",
+   "at": "2026-12-09T10:51:20+11:00",
+   "date": "2026-12-09",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172774-2A1716154?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "439KB",
+   "ticker": "CU6"
+  },
+  {
    "id": "2924-03172521-2A1716047",
    "at": "2026-12-08T19:56:12+11:00",
    "date": "2026-12-08",
@@ -1456,6 +1486,26 @@
   }
  ],
  "WTC": [
+  {
+   "id": "2924-03172959-2A1716241",
+   "at": "2026-12-09T17:40:27+11:00",
+   "date": "2026-12-09",
+   "headline": "Change of Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172959-2A1716241?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "226KB",
+   "ticker": "WTC"
+  },
+  {
+   "id": "2924-03172931-2A1716228",
+   "at": "2026-12-09T17:04:11+11:00",
+   "date": "2026-12-09",
+   "headline": "Substantial Holding Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172931-2A1716228?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "533KB",
+   "ticker": "WTC"
+  },
   {
    "id": "2924-03171865-2A1715679",
    "at": "2026-12-07T18:16:02+11:00",

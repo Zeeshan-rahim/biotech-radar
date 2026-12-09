@@ -28,7 +28,7 @@
   "move:LTP:2026-11-25": 1,
   "halt:2924-03167012-2A1713114": 1,
   "halt:2924-03166994-2A1713107": 1,
-  "buylvl:EMV:0": "hit",
+  "buylvl:EMV:0": "near",
   "move:NEU:2026-11-27": 1,
   "move:WTC:2026-11-27": 1,
   "ann:2924-03167692-2A1713364": 1,
@@ -50,6 +50,16 @@
   "soon:dxb-c1": 1
  },
  "log": [
+  {
+   "at": "2026-12-09T20:12+11:00",
+   "items": [
+    {
+     "key": "buylvl:EMV:0",
+     "text": "**GET READY EMV**: A$1.360 is within 4.6% of your entry level 'E1 entry (or at a raise)' (A$1.300).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-08T10:42+11:00",
    "items": [
