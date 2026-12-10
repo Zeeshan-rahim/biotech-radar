@@ -34,7 +34,7 @@
   "ann:2924-03167692-2A1713364": 1,
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
-  "zone:WTC": "Sell",
+  "zone:WTC": "Hold",
   "zone:ASX": "Sell",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
@@ -51,6 +51,16 @@
   "ann:2924-03173036-6A1359827": 1
  },
  "log": [
+  {
+   "at": "2026-12-10T20:21+11:00",
+   "items": [
+    {
+     "key": "zone:WTC",
+     "text": "**WTC** is in the hold zone (buy ≤ A$41.359, sell ≥ A$54.111).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-10T10:45+11:00",
    "items": [
