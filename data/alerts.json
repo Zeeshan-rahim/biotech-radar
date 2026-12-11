@@ -16,7 +16,7 @@
   "soon:emv-c1": 1,
   "zone:PXA": "Sell",
   "zone:VNT": "Hold",
-  "zone:VHY": "Sell",
+  "zone:VHY": "Hold",
   "ann:2924-03164860-3A707130": 1,
   "raise:DXB": "2027-03-31",
   "raise:EMV": "2027-06-30",
@@ -28,7 +28,7 @@
   "move:LTP:2026-11-25": 1,
   "halt:2924-03167012-2A1713114": 1,
   "halt:2924-03166994-2A1713107": 1,
-  "buylvl:EMV:0": "near",
+  "buylvl:EMV:0": "hit",
   "move:NEU:2026-11-27": 1,
   "move:WTC:2026-11-27": 1,
   "ann:2924-03167692-2A1713364": 1,
@@ -51,6 +51,21 @@
   "ann:2924-03173036-6A1359827": 1
  },
  "log": [
+  {
+   "at": "2026-12-11T20:03+11:00",
+   "items": [
+    {
+     "key": "buylvl:EMV:0",
+     "text": "**BUY LEVEL EMV**: A$1.300 is at or below your entry level 'E1 entry (or at a raise)' (A$1.300). Check the latest news and the research memo before placing a limit buy at or below A$1.3.",
+     "level": "action"
+    },
+    {
+     "key": "zone:VHY",
+     "text": "**VHY** is in the hold zone (buy ≤ A$81.379, sell ≥ A$86.039).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-10T20:21+11:00",
    "items": [
