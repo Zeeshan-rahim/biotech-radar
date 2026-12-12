@@ -39,11 +39,11 @@ def fake_http(url, binary=False, **kw):
     if 'announcements' in url:
         tk = url.split('/companies/')[1].split('/')[0]
         items = [
-            {'documentKey': f'{tk}-1', 'date': '2026-10-21T22:15:00.000Z', 'headline': 'Quarterly Activities/Appendix 4C Cash Flow Report', 'isPriceSensitive': True},
+            {'documentKey': f'{tk}-1', 'date': (datetime.utcnow() - timedelta(days=45)).strftime('%Y-%m-%dT22:15:00.000Z'), 'headline': 'Quarterly Activities/Appendix 4C Cash Flow Report', 'isPriceSensitive': True},
             {'documentKey': f'{tk}-2', 'date': (datetime.utcnow() - timedelta(days=1)).strftime('%Y-%m-%dT21:30:00.000Z'), 'headline': 'Trading Halt', 'isPriceSensitive': True},
             {'documentKey': f'{tk}-3', 'date': '2026-11-19T22:00:00.000Z', 'headline': 'AMPLIFY Phase III topline results met primary endpoints', 'isPriceSensitive': True},
             {'documentKey': f'{tk}-4', 'date': '2026-11-10T03:00:00.000Z', 'headline': 'Application for quotation of securities - XYZ', 'isPriceSensitive': False},
-            {'documentKey': f'{tk}-5', 'date': '2026-10-02T03:00:00.000Z', 'headline': 'Placement to raise $20 million', 'isPriceSensitive': True},
+            {'documentKey': f'{tk}-5', 'date': (datetime.utcnow() - timedelta(days=40)).strftime('%Y-%m-%dT03:00:00.000Z'), 'headline': 'Placement to raise $20 million', 'isPriceSensitive': True},
         ]
         return json.dumps({'data': {'items': items}})
     if '/file/' in url:
@@ -138,5 +138,39 @@ def test_model():
     print('model tests ok')
 
 
+def test_swing():
+    import swing as SW
+    s = SW.cfg_swing({'swing': {'capital': 50000, 'riskPct': 1, 'minTurnover': 1000}})
+    # 260 days of a steady uptrend, then a 6-day dip and a bounce: should trigger the pullback setup
+    rows, px = [], 10.0
+    for i in range(260):
+        px *= 1.003
+        rows.append(['d%03d' % i, px, px * 1.01, px * 0.99, px, 100000])
+    for i in range(6):
+        px *= 0.975
+        rows.append(['p%d' % i, px, px * 1.005, px * 0.985, px, 120000])
+    px *= 1.02
+    rows.append(['bounce', px * 0.99, px * 1.01, px * 0.985, px, 150000])
+    ind = SW.indicators(rows)
+    assert ind['trend'] == 'up' and ind['rsiPrev'] < 40 < 100 and ind['rsi'] > ind['rsiPrev'], ind
+    su = SW.setups(ind, s, True)
+    assert su and su[0]['type'] == 'pullback', su
+    x = su[0]
+    assert x['stop'] < x['entry'] < x['target'] and abs((x['target'] - x['entry']) - 2 * (x['entry'] - x['stop'])) < 0.03, x
+    assert x['atRisk'] <= 500 + 1e-6 and x['value'] <= 50000 * 0.40 + x['entry'], x
+    half = SW.setups(ind, s, False)[0]
+    assert half['shares'] <= x['shares'] // 2 + 1, (half['shares'], x['shares'])
+    # breakout: flat range then a high-volume close above the 55-day high
+    rows = [['f%03d' % i, 10, 10.1, 9.9, 10 + (0.05 if i % 2 else -0.05), 100000] for i in range(250)]
+    rows.append(['brk', 10.1, 10.6, 10.05, 10.5, 400000])
+    b = SW.setups(SW.indicators(rows), s, True)
+    assert any(z['type'] == 'breakout' for z in b), b
+    # liquidity filter
+    assert SW.setups(SW.indicators(rows), SW.cfg_swing({'swing': {'minTurnover': 10 ** 9}}), True) == []
+    assert SW.rnd(1.2345, up=False) == 1.23 and SW.rnd(1.2345) == 1.235
+    print('swing tests ok')
+
+
 if __name__ == '__main__':
     test_model()
+    test_swing()

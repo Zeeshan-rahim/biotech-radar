@@ -16,6 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
 from model import evaluate, trial_pos, parse_date, suggest_limit, sleeve_rules, round_tick  # noqa: E402
+import swing as SW  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -752,6 +753,141 @@ def update_prices(prices, t):
                  'lastDate': merged[-1][0], 'source': SOURCES.get(t, {}).get('price', '')}
 
 
+# ---------------------------------------------------------------- ASX 300 universe + swing scan
+def _yahoo_ohlc(ticker, rng='1y'):
+    last = None
+    sym = ticker if ticker.startswith('^') else ticker + '.AX'
+    for host in ('query2', 'query1'):
+        try:
+            j = json.loads(http(f'https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d', tries=1, timeout=12))
+            res = j['chart']['result'][0]
+            q = res['indicators']['quote'][0]
+            out = []
+            n = len(q['close'])
+            for i, t in enumerate(res['timestamp']):
+                c = q['close'][i]
+                if c is None:
+                    continue
+                o = (q.get('open') or [None] * n)[i] or c
+                h = (q.get('high') or [None] * n)[i] or c
+                lo = (q.get('low') or [None] * n)[i] or c
+                v = (q.get('volume') or [None] * n)[i] or 0
+                d = datetime.fromtimestamp(t, SYD).date().isoformat()
+                row = [d, round(o, 4), round(h, 4), round(lo, 4), round(c, 4), int(v)]
+                if out and out[-1][0] == d:
+                    out[-1] = row
+                else:
+                    out.append(row)
+            if out:
+                return out
+        except Exception as e:
+            last = e
+    raise last or ValueError('no data')
+
+
+def _stooq_ohlc(ticker):
+    txt = http(f'https://stooq.com/q/d/l/?s={ticker.lower()}.au&i=d', headers={'Accept': 'text/csv'}, tries=1, timeout=12)
+    out = []
+    for line in txt.splitlines()[1:]:
+        p = line.split(',')
+        if len(p) >= 5 and re.match(r'\d{4}-\d\d-\d\d', p[0]):
+            try:
+                out.append([p[0], float(p[1]), float(p[2]), float(p[3]), float(p[4]), int(float(p[5])) if len(p) > 5 and p[5].strip() else 0])
+            except ValueError:
+                pass
+    if not out:
+        raise ValueError('no rows')
+    return out[-260:]
+
+
+def fetch_ohlc(ticker):
+    for fn in (_yahoo_ohlc, _stooq_ohlc):
+        try:
+            return fn(ticker)
+        except Exception:
+            continue
+    return []
+
+
+def swing_scan(cfg, prices, state, today, force=False):
+    """Once per trading day: scan the ASX 300 list for setups that match the swing plan, keep a
+    quote table for the Universe tab, and email stop / target / time-limit alerts for swing trades
+    you chose to publish (ticker + levels only - never share counts or costs)."""
+    s = SW.cfg_swing(cfg)
+    uni = (load('universe.json', {}) or {}).get('stocks') or []
+    out = load('swing.json', {})
+    alerts = []
+    if not uni or not s.get('enabled', True):
+        return alerts
+
+    def fire(key, val, text, level='info'):
+        if state.get(key) == val:
+            return
+        state[key] = val
+        alerts.append({'key': key, 'text': text, 'level': level})
+
+    ltd = _last_trading_day()
+    after_close = datetime.now(SYD).hour >= 16 or datetime.now(SYD).weekday() >= 5
+    if force or (out.get('scanDay') != ltd and (after_close or not out.get('scanDay'))):
+        t0 = time.time()
+        bm = (cfg.get('portfolio') or {}).get('benchmark') or 'VAS'
+        bind = SW.indicators(fetch_ohlc(bm))
+        market_up = bool(bind and bind.get('sma200') and bind['c'] > bind['sma200'])
+        quotes, found, fails = {}, [], 0
+        for st in uni:
+            t = st['t']
+            if time.time() - t0 > 480:  # keep the whole job inside GitHub's time limit
+                fails += 1
+                continue
+            rows = fetch_ohlc(t)
+            ind = SW.indicators(rows) if rows else None
+            if not ind:
+                fails += 1
+                continue
+            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend')}
+            for su in SW.setups(ind, s, market_up):
+                su.update({'t': t, 'name': st.get('name', ''), 'animal': st.get('animal'), 'sector': st.get('sector'), 'd': ind['d']})
+                found.append(su)
+            time.sleep(0.25)
+        if fails > len(uni) * 0.5:
+            ERRORS.append(f'Swing scan: prices missing for {fails} of {len(uni)} stocks (price sources busy) - setups may be incomplete')
+        found.sort(key=lambda x: (x['tooSmall'], -(x['turn20'] or 0)))
+        out = {'scanDay': ltd, 'scannedAt': datetime.now(SYD).isoformat(timespec='minutes'), 'benchmark': bm,
+               'market': {'up': market_up, 'c': bind and bind.get('c'), 'sma200': bind and bind.get('sma200')},
+               'rules': s, 'setups': found, 'quotes': quotes, 'missing': fails}
+        save('swing.json', out)
+        top = [x for x in found if not x['tooSmall']][:s['maxSetupsEmail']]
+        if top:
+            mk = '' if market_up else ' Market is below its 200-day average: plan uses half size.'
+            lines = '; '.join(f"**{x['t']}** {x['type']} - entry ~A${x['entry']:g} (limit ≤ A${x['limit']:g}), stop A${x['stop']:g}, "
+                              f"target A${x['target']:g}, ~{x['shares']:,} sh (risk A${x['atRisk']:,.0f})" for x in top)
+            fire(f'swingscan:{ltd}', 1, f"📈 SWING SETUPS for next session (a plan, not an order; max {s['maxOpen']} open).{mk} {lines}. "
+                 "Check the Swing tab and its checklist before buying.", 'info')
+    quotes = out.get('quotes') or {}
+    watch = (load('swing_watch.json', {}) or {}).get('trades') or []
+    for w in watch:
+        t = w.get('t')
+        if not t:
+            continue
+        q = quotes.get(t) or {}
+        last = q.get('c')
+        if last is None and prices.get(t, {}).get('history'):
+            last = prices[t]['history'][-1][1]
+        if last is None:
+            continue
+        stop, tgt = w.get('stop'), w.get('target')
+        if stop and last <= stop:
+            fire(f"swingstop:{t}:{stop}", 1, f"**SWING STOP {t}**: closed A${last:g} at/below your stop A${stop:g}. "
+                 f"Plan says sell next session (limit ~A${round_tick(last * 0.98, up=False):g}). No averaging down.", 'action')
+        elif tgt and last >= tgt:
+            fire(f"swingtgt:{t}:{tgt}", 1, f"**SWING TARGET {t}**: closed A${last:g}, at/above target A${tgt:g}. "
+                 f"Plan: sell at least half at ≥ A${last:g}, move the stop on the rest to your entry.", 'action')
+        ts = w.get('timeStop')
+        if ts and today.isoformat() >= ts:
+            fire(f"swingtime:{t}:{ts}", 1, f"**SWING TIME LIMIT {t}**: {ts} reached without stop or target. Plan: exit at ≥ A${last:g} next session.", 'action')
+    return alerts
+
+
 # ---------------------------------------------------------------- main
 def main():
     today = datetime.now(SYD).date()
@@ -845,6 +981,10 @@ def main():
         al += twin_step(cfg, companies, prices, twin, today)
     except Exception as e:
         ERRORS.append(f'rules twin: {e}')
+    try:
+        al += swing_scan(cfg, prices, alerts['state'], today, force=os.environ.get('SWING_FORCE') == '1')
+    except Exception as e:
+        ERRORS.append(f'swing scan: {e}')
     if first_run and al:
         al.insert(0, {'key': 'first', 'text': 'First run of your radar: this shows where everything stands today.', 'level': 'info'})
     if al:
