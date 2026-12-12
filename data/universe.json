@@ -1,0 +1,2869 @@
+{
+"asOf": "2026-12-12",
+"source": "S&P/ASX 300 constituents as listed by FNArena (fnarena.com/index/ASX300), fetched 12 Dec 2026. Sectors and animals auto-assigned by Claude from the industry label plus hand overrides; verify before use.",
+"auto": true,
+"stocks": [
+{
+"t": "360",
+"name": "Life360",
+"fn": "Software & Services",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower"
+},
+{
+"t": "4DX",
+"name": "4DMedical",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "Lung imaging, early sales"
+},
+{
+"t": "A2M",
+"name": "a2 Milk Company",
+"fn": "Dairy",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food producer: slow grower"
+},
+{
+"t": "A4N",
+"name": "Alpha HPA",
+"fn": "Aluminium, Bauxite & Alumina",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Aluminium: cyclical"
+},
+{
+"t": "AAI",
+"name": "Alcoa Corporation",
+"fn": "Aluminium, Bauxite & Alumina",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Aluminium: cyclical"
+},
+{
+"t": "ABB",
+"name": "Aussie Broadband",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "ABG",
+"name": "Abacus Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "ACL",
+"name": "Australian Clinical Labs",
+"fn": "Healthcare services",
+"sector": "health",
+"sub": "other",
+"animal": "turtle",
+"why": "Health services: slow grower"
+},
+{
+"t": "AEF",
+"name": "Australian Ethical Investment",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "AEL",
+"name": "Amplitude Energy",
+"fn": "Crude Oil, NatGas",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Oil & gas: price-driven cyclical"
+},
+{
+"t": "AGL",
+"name": "AGL Energy",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "AIA",
+"name": "Auckland International Airport",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "ALD",
+"name": "Ampol",
+"fn": "Crude Oil",
+"sector": "energy",
+"sub": "",
+"animal": "turtle",
+"why": "Fuel retail/refining: slow grower"
+},
+{
+"t": "ALK",
+"name": "Alkane Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "ALL",
+"name": "Aristocrat Leisure",
+"fn": "Gaming",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Gaming: medium grower"
+},
+{
+"t": "ALQ",
+"name": "ALS",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "ALX",
+"name": "Atlas Arteria",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "AMC",
+"name": "Amcor",
+"fn": "Paper & Packaging",
+"sector": "materials",
+"sub": "",
+"animal": "turtle",
+"why": "Packaging: slow, steady grower"
+},
+{
+"t": "AMP",
+"name": "AMP",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "ANN",
+"name": "Ansell",
+"fn": "Commercial Services & Supplies",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Industrial services: medium grower"
+},
+{
+"t": "ANZ",
+"name": "ANZ Group",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "AOV",
+"name": "Amotiv",
+"fn": "Automobiles & Components",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Auto: consumer cycle"
+},
+{
+"t": "APA",
+"name": "APA Group",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "APE",
+"name": "Eagers Automotive",
+"fn": "Automobiles & Components",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Auto: consumer cycle"
+},
+{
+"t": "APZ",
+"name": "Aspen Group",
+"fn": "Real Estate",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "Property: check price vs net assets"
+},
+{
+"t": "ARB",
+"name": "ARB Corporation",
+"fn": "Automobiles & Components",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Auto: consumer cycle"
+},
+{
+"t": "ARF",
+"name": "Arena REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "ARU",
+"name": "Arafura Rare Earths",
+"fn": "Rare Earth Minerals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Rare earths: price-driven cyclical"
+},
+{
+"t": "ASB",
+"name": "Austal",
+"fn": "Aerospace & Defence",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Defence: medium/fast grower"
+},
+{
+"t": "ASX",
+"name": "ASX Limited",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Exchange monopoly: slow grower"
+},
+{
+"t": "AUB",
+"name": "AUB Group",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "AXQ",
+"name": "Aura Consolidated Group",
+"fn": "Cloud services",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Cloud/data: medium/fast grower"
+},
+{
+"t": "AYA",
+"name": "Artrya",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "Heart imaging AI, early sales"
+},
+{
+"t": "AZJ",
+"name": "Aurizon",
+"fn": "Transportation & Logistics",
+"sector": "industrials",
+"sub": "",
+"animal": "turtle",
+"why": "Transport infrastructure: slow grower"
+},
+{
+"t": "BC8",
+"name": "Black Cat Syndicate",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "BEN",
+"name": "Bendigo & Adelaide Bank",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "BGA",
+"name": "Bega Cheese",
+"fn": "Dairy",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food producer: slow grower"
+},
+{
+"t": "BGL",
+"name": "Bellevue Gold",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "BHP",
+"name": "BHP Group",
+"fn": "Bulks",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Diversified miner: commodity cycle"
+},
+{
+"t": "BJY",
+"name": "Barrenjoey Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "BMN",
+"name": "Bannerman Energy",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "BNZ",
+"name": "Benz Mining",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "BOE",
+"name": "Boss Energy",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "BOQ",
+"name": "Bank of Queensland",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "BPT",
+"name": "Beach Energy",
+"fn": "Crude Oil",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Oil & gas: price-driven cyclical"
+},
+{
+"t": "BRE",
+"name": "Brazilian Rare Earths",
+"fn": "Rare Earth Minerals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Rare earths: price-driven cyclical"
+},
+{
+"t": "BRG",
+"name": "Breville Group",
+"fn": "Household & Personal Products",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Consumer brand: medium grower"
+},
+{
+"t": "BSL",
+"name": "BlueScope Steel",
+"fn": "Steel & Scrap",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Steel: cyclical"
+},
+{
+"t": "BVS",
+"name": "Bravura Solutions",
+"fn": "Software & Services",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Software: medium/fast grower"
+},
+{
+"t": "BWP",
+"name": "BWP Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "BXB",
+"name": "Brambles",
+"fn": "Transportation & Logistics",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Pallet pooling: medium grower"
+},
+{
+"t": "CAR",
+"name": "CAR Group",
+"fn": "Online media & mobile platforms",
+"sector": "comms",
+"sub": "",
+"animal": "monkey",
+"why": "Online classifieds: medium grower"
+},
+{
+"t": "CAT",
+"name": "Catapult Sports",
+"fn": "Software & Services",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Sports wearables, fast growth"
+},
+{
+"t": "CBA",
+"name": "Commonwealth Bank",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "CBO",
+"name": "Cobram Estate Olives",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "CCL",
+"name": "Cuscal",
+"fn": "Diversified Financials",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Financial services: medium grower"
+},
+{
+"t": "CCP",
+"name": "Credit Corp Group",
+"fn": "Business & Consumer Credit",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Lender/payments: medium grower"
+},
+{
+"t": "CDA",
+"name": "Codan",
+"fn": "Hardware & Equipment",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Tech hardware: medium grower"
+},
+{
+"t": "CGF",
+"name": "Challenger",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "CHC",
+"name": "Charter Hall Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager more than landlord"
+},
+{
+"t": "CHN",
+"name": "Chalice Mining",
+"fn": "Industrial Metals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Metals developer/miner: cyclical"
+},
+{
+"t": "CIA",
+"name": "Champion Iron",
+"fn": "Iron Ore",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Iron ore: price-driven cyclical"
+},
+{
+"t": "CIP",
+"name": "Centuria Industrial REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "CKF",
+"name": "Collins Foods",
+"fn": "Restaurants",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Restaurant chain: medium grower"
+},
+{
+"t": "CLW",
+"name": "Charter Hall Long WALE REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "CMM",
+"name": "Capricorn Metals",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "CMW",
+"name": "Cromwell Property Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "CNI",
+"name": "Centuria Capital Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "CNU",
+"name": "Chorus",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "COH",
+"name": "Cochlear",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "monkey",
+"why": "Medical device: medium grower"
+},
+{
+"t": "COL",
+"name": "Coles Group",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "CPU",
+"name": "Computershare",
+"fn": "Diversified Financials",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Interest-rate sensitive registry"
+},
+{
+"t": "CQE",
+"name": "Charter Hall Social Infrastructure REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "CQR",
+"name": "Charter Hall Retail REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "CSC",
+"name": "Capstone Copper",
+"fn": "Copper",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Copper: price-driven cyclical"
+},
+{
+"t": "CSL",
+"name": "CSL",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "other",
+"animal": "monkey",
+"why": "Global plasma/vaccines leader"
+},
+{
+"t": "CU6",
+"name": "Clarity Pharmaceuticals",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "other",
+"animal": "insect",
+"why": "Radiopharma, pre-revenue"
+},
+{
+"t": "CUV",
+"name": "Clinuvel Pharmaceuticals",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "rare",
+"animal": "insect",
+"why": "Rare-disease drug company; profitable, vitiligo trial is the growth bet",
+"checked": "2026-12-12"
+},
+{
+"t": "CWY",
+"name": "Cleanaway Waste Management",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "CXO",
+"name": "Core Lithium",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "CYL",
+"name": "Catalyst Metals",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "DBI",
+"name": "Dalrymple Bay Infrastructure",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "DDR",
+"name": "Dicker Data",
+"fn": "Hardware & Equipment",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Tech hardware: medium grower"
+},
+{
+"t": "DGT",
+"name": "DigiCo Infrastructure REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "DMP",
+"name": "Domino's Pizza Enterprises",
+"fn": "Restaurants",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Restaurant chain: medium grower"
+},
+{
+"t": "DNL",
+"name": "Dyno Nobel",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "DOW",
+"name": "Downer EDI",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "DPM",
+"name": "DPM Metals",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "DRO",
+"name": "DroneShield",
+"fn": "Aerospace & Defence",
+"sector": "industrials",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower (defence drones)"
+},
+{
+"t": "DRR",
+"name": "Deterra Royalties",
+"fn": "Iron Ore",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Iron ore royalty: cyclical"
+},
+{
+"t": "DTL",
+"name": "Data#3",
+"fn": "IT & Support",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "IT services/software: medium grower"
+},
+{
+"t": "DVP",
+"name": "Develop Global",
+"fn": "Industrial Metals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Metals developer/miner: cyclical"
+},
+{
+"t": "DXI",
+"name": "Dexus Industria REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "DXS",
+"name": "Dexus",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "DYL",
+"name": "Deep Yellow",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "EBO",
+"name": "EBOS Group",
+"fn": "Healthcare services",
+"sector": "health",
+"sub": "other",
+"animal": "turtle",
+"why": "Health services: slow grower"
+},
+{
+"t": "EDV",
+"name": "Endeavour Group",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "EIQ",
+"name": "EchoIQ",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "Heart AI, early sales"
+},
+{
+"t": "ELD",
+"name": "Elders",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "ELS",
+"name": "Elsight",
+"fn": "Aerospace & Defence",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Defence: medium/fast grower"
+},
+{
+"t": "ELV",
+"name": "Elevra Lithium",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "EMR",
+"name": "Emerald Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "EOS",
+"name": "Electro Optic Systems",
+"fn": "Aerospace & Defence",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Defence: medium/fast grower"
+},
+{
+"t": "EQR",
+"name": "EQ Resources",
+"fn": "Industrial Metals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Metals developer/miner: cyclical"
+},
+{
+"t": "EQT",
+"name": "EQT Holdings",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "EVN",
+"name": "Evolution Mining",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "EVT",
+"name": "EVT Limited",
+"fn": "Travel, Leisure & Tourism",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Travel: economic cycle"
+},
+{
+"t": "FBU",
+"name": "Fletcher Building",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "snake",
+"why": "Turnaround"
+},
+{
+"t": "FFM",
+"name": "FireFly Metals",
+"fn": "Copper",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Copper: price-driven cyclical"
+},
+{
+"t": "FLT",
+"name": "Flight Centre",
+"fn": "Travel, Leisure & Tourism",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Travel: economic cycle"
+},
+{
+"t": "FMG",
+"name": "Fortescue",
+"fn": "Iron Ore",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Iron ore: price-driven cyclical"
+},
+{
+"t": "FPH",
+"name": "Fisher & Paykel Healthcare",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "monkey",
+"why": "Medical device: medium grower"
+},
+{
+"t": "FPR",
+"name": "FleetPartners Group",
+"fn": "Vehicle Leasing & Salary Packaging",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Salary packaging/leasing: medium grower"
+},
+{
+"t": "GDG",
+"name": "Generation Development Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "GGP",
+"name": "Greatland Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "GLF",
+"name": "GemLife Communities",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "GMD",
+"name": "Genesis Minerals",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "GMG",
+"name": "Goodman Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "monkey",
+"why": "Developer/manager: growth, not an asset play"
+},
+{
+"t": "GNC",
+"name": "GrainCorp",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "GNG",
+"name": "GR Engineering Services",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "GNP",
+"name": "GenusPlus Group",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "GOZ",
+"name": "Growthpoint Properties",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "GPT",
+"name": "GPT Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "GQG",
+"name": "GQG Partners",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "snake",
+"why": "Fund manager in a turnaround: funds under management shrinking",
+"checked": "2026-12-12"
+},
+{
+"t": "GWA",
+"name": "GWA Group",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Building products: housing cycle"
+},
+{
+"t": "GYG",
+"name": "Guzman y Gomez",
+"fn": "Restaurants",
+"sector": "discretionary",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower, early profits"
+},
+{
+"t": "HDN",
+"name": "HomeCo Daily Needs REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "HLI",
+"name": "Helia Group",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "HMC",
+"name": "HMC Capital",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager"
+},
+{
+"t": "HSN",
+"name": "Hansen Technologies",
+"fn": "IT & Support",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "IT services/software: medium grower"
+},
+{
+"t": "HUB",
+"name": "HUB24",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower",
+"checked": "2026-12-12"
+},
+{
+"t": "HVN",
+"name": "Harvey Norman",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "IAG",
+"name": "Insurance Australia Group",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "IDX",
+"name": "Integral Diagnostics",
+"fn": "Healthcare services",
+"sector": "health",
+"sub": "other",
+"animal": "turtle",
+"why": "Health services: slow grower"
+},
+{
+"t": "IEL",
+"name": "IDP Education",
+"fn": "Education & Tuition",
+"sector": "discretionary",
+"sub": "",
+"animal": "snake",
+"why": "Visa caps hit volumes"
+},
+{
+"t": "IFT",
+"name": "Infratil",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "IGO",
+"name": "IGO",
+"fn": "Nickel",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Nickel: price-driven cyclical"
+},
+{
+"t": "ILU",
+"name": "Iluka Resources",
+"fn": "Mineral Sands",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Mineral sands: cyclical"
+},
+{
+"t": "IMD",
+"name": "Imdex",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "IMR",
+"name": "Imricor Medical Systems",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "MRI-safe devices, pre-revenue"
+},
+{
+"t": "INA",
+"name": "Ingenia Communities",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "ING",
+"name": "Inghams Group",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "IPH",
+"name": "IPH",
+"fn": "Legal",
+"sector": "industrials",
+"sub": "",
+"animal": "turtle",
+"why": "IP services: slow grower"
+},
+{
+"t": "IPX",
+"name": "IperionX",
+"fn": "Industrial Metals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Metals developer/miner: cyclical"
+},
+{
+"t": "IRE",
+"name": "Iress",
+"fn": "Software & Services",
+"sector": "it",
+"sub": "",
+"animal": "snake",
+"why": "Turnaround"
+},
+{
+"t": "JBH",
+"name": "JB Hi-Fi",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "JDO",
+"name": "Judo Capital",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "JHX",
+"name": "James Hardie",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Building products: housing cycle"
+},
+{
+"t": "KAR",
+"name": "Karoon Energy",
+"fn": "Crude Oil",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Oil & gas: price-driven cyclical"
+},
+{
+"t": "KCN",
+"name": "Kingsgate Consolidated",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "KLS",
+"name": "Kelsian Group",
+"fn": "Transportation & Logistics",
+"sector": "industrials",
+"sub": "",
+"animal": "turtle",
+"why": "Transport infrastructure: slow grower"
+},
+{
+"t": "L1G",
+"name": "L1 Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "LIC",
+"name": "Lifestyle Communities",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "LIN",
+"name": "Lindian Resources",
+"fn": "Rare Earth Minerals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Rare earths: price-driven cyclical"
+},
+{
+"t": "LLC",
+"name": "Lendlease",
+"fn": "Infra & Property Developers",
+"sector": "realestate",
+"sub": "",
+"animal": "snake",
+"why": "Turnaround (simplification)"
+},
+{
+"t": "LNW",
+"name": "Light & Wonder",
+"fn": "Gaming",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Gaming: medium grower"
+},
+{
+"t": "LOV",
+"name": "Lovisa",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "LTR",
+"name": "Liontown",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "LYC",
+"name": "Lynas Rare Earths",
+"fn": "Rare Earth Minerals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Rare earths: price-driven cyclical"
+},
+{
+"t": "MAF",
+"name": "MA Financial Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "MAH",
+"name": "Macmahon Holdings",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "MAQ",
+"name": "Macquarie Technology Group",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "MGH",
+"name": "Maas Group",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Building products: housing cycle"
+},
+{
+"t": "MGR",
+"name": "Mirvac",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "MI6",
+"name": "Minerals 260",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "MIN",
+"name": "Mineral Resources",
+"fn": "Iron Ore",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Iron ore: price-driven cyclical"
+},
+{
+"t": "MLX",
+"name": "Metals X",
+"fn": "Tin",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Tin: cyclical"
+},
+{
+"t": "MMS",
+"name": "McMillan Shakespeare",
+"fn": "Vehicle Leasing & Salary Packaging",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Salary packaging/leasing: medium grower"
+},
+{
+"t": "MND",
+"name": "Monadelphous",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "MP1",
+"name": "Megaport",
+"fn": "Cloud services",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Cloud/data: medium/fast grower"
+},
+{
+"t": "MPL",
+"name": "Medibank",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "MQG",
+"name": "Macquarie Group",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "MSB",
+"name": "Mesoblast",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "other",
+"animal": "insect",
+"why": "Cell therapy, early sales"
+},
+{
+"t": "MTS",
+"name": "Metcash",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "MYS",
+"name": "MyState",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "NAB",
+"name": "National Australia Bank",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "NAN",
+"name": "Nanosonics",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "monkey",
+"why": "Medical device: medium grower"
+},
+{
+"t": "NCK",
+"name": "Nick Scali",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "NEC",
+"name": "Nine Entertainment",
+"fn": "Print, Radio & TV",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Media: slow grower"
+},
+{
+"t": "NEM",
+"name": "Newmont",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "NEU",
+"name": "Neuren Pharmaceuticals",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "rare",
+"animal": "insect",
+"why": "Rare disease royalties + pipeline"
+},
+{
+"t": "NGI",
+"name": "Navigator Global Investments",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "NHC",
+"name": "New Hope",
+"fn": "Coal",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Coal: price-driven cyclical"
+},
+{
+"t": "NHF",
+"name": "nib Holdings",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "NIC",
+"name": "Nickel Industries",
+"fn": "Nickel",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Nickel: price-driven cyclical"
+},
+{
+"t": "NST",
+"name": "Northern Star Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "NUF",
+"name": "Nufarm",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "NWH",
+"name": "NRW Holdings",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "NWL",
+"name": "Netwealth",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower",
+"checked": "2026-12-12"
+},
+{
+"t": "NWS",
+"name": "News Corporation",
+"fn": "Print, Radio & TV",
+"sector": "comms",
+"sub": "",
+"animal": "monkey",
+"why": "Media: slow grower"
+},
+{
+"t": "NXG",
+"name": "NexGen Energy",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "NXT",
+"name": "NextDC",
+"fn": "Cloud services",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Data centres, fast growth, low profit"
+},
+{
+"t": "OBM",
+"name": "Ora Banda Mining",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "OML",
+"name": "oOh!media",
+"fn": "Out of Home Advertising",
+"sector": "comms",
+"sub": "",
+"animal": "bear",
+"why": "Advertising: economic cycle"
+},
+{
+"t": "ORA",
+"name": "Orora",
+"fn": "Paper & Packaging",
+"sector": "materials",
+"sub": "",
+"animal": "turtle",
+"why": "Packaging: slow, steady grower"
+},
+{
+"t": "ORG",
+"name": "Origin Energy",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "ORI",
+"name": "Orica",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "turtle",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "PDI",
+"name": "PDI Gold",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "PDN",
+"name": "Paladin Energy",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "PLS",
+"name": "PLS Group",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "PME",
+"name": "Pro Medicus",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "Fast grower (but A$ billions, not an insect by size)"
+},
+{
+"t": "PMT",
+"name": "PMET Resources",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "PMV",
+"name": "Premier Investments",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "turtle",
+"why": "Retailer: slow/negative growth, high franked yield, Breville stake",
+"checked": "2026-12-12"
+},
+{
+"t": "PNI",
+"name": "Pinnacle Investment Management",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower",
+"checked": "2026-12-12"
+},
+{
+"t": "PNR",
+"name": "Pantoro Gold",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "PNV",
+"name": "PolyNovo",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "insect",
+"why": "Wound care, fast growth"
+},
+{
+"t": "PPT",
+"name": "Perpetual",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "PRN",
+"name": "Perenti",
+"fn": "Mining Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Mining services: follows the mining cycle"
+},
+{
+"t": "PRU",
+"name": "Perseus Mining",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "PWH",
+"name": "PWR Holdings",
+"fn": "Automobiles & Components",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Auto: consumer cycle"
+},
+{
+"t": "PXA",
+"name": "PEXA Group",
+"fn": "Real Estate",
+"sector": "realestate",
+"sub": "",
+"animal": "monkey",
+"why": "Property: check price vs net assets"
+},
+{
+"t": "PYC",
+"name": "PYC Therapeutics",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "rare",
+"animal": "insect",
+"why": "Rare disease RNA drugs, pre-revenue"
+},
+{
+"t": "QAN",
+"name": "Qantas",
+"fn": "Transportation & Logistics",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Airline: economic cycle"
+},
+{
+"t": "QBE",
+"name": "QBE Insurance",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "QRI",
+"name": "Qualitas Real Estate Income Fund",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "RDX",
+"name": "Redox",
+"fn": "Commercial Services & Supplies",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Industrial services: medium grower"
+},
+{
+"t": "REA",
+"name": "REA Group",
+"fn": "Online media & mobile platforms",
+"sector": "comms",
+"sub": "",
+"animal": "monkey",
+"why": "Online classifieds: medium grower"
+},
+{
+"t": "REG",
+"name": "Regis Healthcare",
+"fn": "Aged Care & Seniors",
+"sector": "health",
+"sub": "other",
+"animal": "turtle",
+"why": "Aged care: slow grower"
+},
+{
+"t": "REH",
+"name": "Reece",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Building products: housing cycle"
+},
+{
+"t": "RFF",
+"name": "Rural Funds Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "RGN",
+"name": "Region Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "RHC",
+"name": "Ramsay Health Care",
+"fn": "Healthcare services",
+"sector": "health",
+"sub": "other",
+"animal": "snake",
+"why": "Turnaround (hospitals, UK/Europe)"
+},
+{
+"t": "RIC",
+"name": "Ridley Corporation",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "RIO",
+"name": "Rio Tinto",
+"fn": "Bulks",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Diversified miner: commodity cycle"
+},
+{
+"t": "RMD",
+"name": "ResMed",
+"fn": "Medical Equipment & Devices",
+"sector": "health",
+"sub": "device",
+"animal": "monkey",
+"why": "Medical device: medium grower",
+"checked": "2026-12-12"
+},
+{
+"t": "RMS",
+"name": "Ramelius Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "RPL",
+"name": "Regal Partners",
+"fn": "Wealth Management & Investments",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Fund manager/platform: medium grower"
+},
+{
+"t": "RRL",
+"name": "Regis Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "RSG",
+"name": "Resolute Mining",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "RWC",
+"name": "Reliance Worldwide",
+"fn": "Building Products & Services",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Building products: housing cycle"
+},
+{
+"t": "S32",
+"name": "South32",
+"fn": "Mining",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Miner: commodity cycle"
+},
+{
+"t": "SBM",
+"name": "St Barbara",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "SCG",
+"name": "Scentre Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "SDF",
+"name": "Steadfast Group",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "SDR",
+"name": "SiteMinder",
+"fn": "Cloud services",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Cloud/data: medium/fast grower"
+},
+{
+"t": "SEK",
+"name": "SEEK",
+"fn": "Online media & mobile platforms",
+"sector": "comms",
+"sub": "",
+"animal": "monkey",
+"why": "Online classifieds: medium grower"
+},
+{
+"t": "SFR",
+"name": "Sandfire Resources",
+"fn": "Copper",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Copper: price-driven cyclical"
+},
+{
+"t": "SGH",
+"name": "SGH Limited",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "SGLLV",
+"name": "Ricegrowers",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "SGM",
+"name": "Sims",
+"fn": "Steel & Scrap",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Steel: cyclical"
+},
+{
+"t": "SGP",
+"name": "Stockland",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "SHL",
+"name": "Sonic Healthcare",
+"fn": "Healthcare services",
+"sector": "health",
+"sub": "other",
+"animal": "turtle",
+"why": "Health services: slow grower"
+},
+{
+"t": "SHV",
+"name": "Select Harvests",
+"fn": "Agriculture",
+"sector": "staples",
+"sub": "",
+"animal": "bear",
+"why": "Agriculture: weather and price cycle"
+},
+{
+"t": "SIG",
+"name": "Sigma Healthcare",
+"fn": "Health & Nutrition",
+"sector": "health",
+"sub": "other",
+"animal": "monkey",
+"why": "Pharmacy wholesale/retail"
+},
+{
+"t": "SIQ",
+"name": "Smartgroup",
+"fn": "Vehicle Leasing & Salary Packaging",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Salary packaging/leasing: medium grower"
+},
+{
+"t": "SKG",
+"name": "Storage King Group",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "SKS",
+"name": "SKS Technologies",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "SLC",
+"name": "Superloop",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "SLX",
+"name": "Silex Systems",
+"fn": "Uranium",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Uranium: price-driven cyclical"
+},
+{
+"t": "SMI",
+"name": "Santana Minerals",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "SMR",
+"name": "Stanmore Resources",
+"fn": "Coal",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Coal: price-driven cyclical"
+},
+{
+"t": "SNL",
+"name": "Supply Network",
+"fn": "Automobiles & Components",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Auto: consumer cycle"
+},
+{
+"t": "SOL",
+"name": "Soul Patts",
+"fn": "Diversified Financials",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Financial services: medium grower"
+},
+{
+"t": "SPK",
+"name": "Spark New Zealand",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "SRG",
+"name": "SRG Global",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "SRL",
+"name": "Sunrise Energy Metals",
+"fn": "Nickel",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Nickel: price-driven cyclical"
+},
+{
+"t": "SSM",
+"name": "Service Stream",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "STO",
+"name": "Santos",
+"fn": "NatGas",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Gas: price-driven cyclical"
+},
+{
+"t": "SUL",
+"name": "Super Retail Group",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "SUN",
+"name": "Suncorp Group",
+"fn": "Insurance",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Insurer: slow grower"
+},
+{
+"t": "SX2",
+"name": "Southern Cross Gold",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "SXE",
+"name": "Southern Cross Electrical Engineering",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "TAH",
+"name": "Tabcorp",
+"fn": "Gaming",
+"sector": "discretionary",
+"sub": "",
+"animal": "snake",
+"why": "Turnaround"
+},
+{
+"t": "TCG",
+"name": "Turaco Gold",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "TCL",
+"name": "Transurban",
+"fn": "Infrastructure & Utilities",
+"sector": "utilities",
+"sub": "",
+"animal": "turtle",
+"why": "Utility/infrastructure: slow grower, valued on yield"
+},
+{
+"t": "TEA",
+"name": "Tasmea",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "TLC",
+"name": "Lottery Corporation",
+"fn": "Gaming",
+"sector": "discretionary",
+"sub": "",
+"animal": "turtle",
+"why": "Lottery monopoly: slow grower"
+},
+{
+"t": "TLS",
+"name": "Telstra",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "TLX",
+"name": "Telix Pharmaceuticals",
+"fn": "Pharmaceuticals & Biotech/Lifesciences",
+"sector": "health",
+"sub": "other",
+"animal": "insect",
+"why": "Radiopharma, fast growth"
+},
+{
+"t": "TNE",
+"name": "Technology One",
+"fn": "IT & Support",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower"
+},
+{
+"t": "TPG",
+"name": "TPG Telecom",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "TPW",
+"name": "Temple & Webster",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "TUA",
+"name": "Tuas",
+"fn": "Telecommunication",
+"sector": "comms",
+"sub": "",
+"animal": "turtle",
+"why": "Telco: slow grower"
+},
+{
+"t": "TWE",
+"name": "Treasury Wine Estates",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "snake",
+"why": "Turnaround (US wine slump)"
+},
+{
+"t": "TYR",
+"name": "Tyro Payments",
+"fn": "Business & Consumer Credit",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Lender/payments: medium grower"
+},
+{
+"t": "UNI",
+"name": "Universal Store",
+"fn": "Retailing",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Retailer: medium grower (watch the consumer cycle)"
+},
+{
+"t": "VCX",
+"name": "Vicinity Centres",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "VEA",
+"name": "Viva Energy",
+"fn": "Crude Oil",
+"sector": "energy",
+"sub": "",
+"animal": "turtle",
+"why": "Fuel retail/refining: slow grower"
+},
+{
+"t": "VGN",
+"name": "Virgin Australia",
+"fn": "Transportation & Logistics",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Airline: economic cycle"
+},
+{
+"t": "VNT",
+"name": "Ventia Services",
+"fn": "Industrial Sector Contractors & Engineers",
+"sector": "industrials",
+"sub": "",
+"animal": "monkey",
+"why": "Contractor/services: medium grower"
+},
+{
+"t": "VSL",
+"name": "Vulcan Steel",
+"fn": "Steel & Scrap",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Steel: cyclical"
+},
+{
+"t": "VUL",
+"name": "Vulcan Energy Resources",
+"fn": "New Battery Elements",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Lithium/battery metals: deep cyclical"
+},
+{
+"t": "WA1",
+"name": "WA1 Resources",
+"fn": "Industrial Metals",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Metals developer/miner: cyclical"
+},
+{
+"t": "WAF",
+"name": "West African Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "WBC",
+"name": "Westpac",
+"fn": "Banks",
+"sector": "financials",
+"sub": "",
+"animal": "turtle",
+"why": "Bank: slow grower, valued on yield"
+},
+{
+"t": "WBT",
+"name": "Weebit Nano",
+"fn": "Hardware & Equipment",
+"sector": "it",
+"sub": "",
+"animal": "monkey",
+"why": "Tech hardware: medium grower"
+},
+{
+"t": "WDS",
+"name": "Woodside Energy",
+"fn": "NatGas",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Gas: price-driven cyclical"
+},
+{
+"t": "WEB",
+"name": "WebBeds",
+"fn": "Travel, Leisure & Tourism",
+"sector": "discretionary",
+"sub": "",
+"animal": "bear",
+"why": "Travel: economic cycle"
+},
+{
+"t": "WES",
+"name": "Wesfarmers",
+"fn": "Consumer Products & Services",
+"sector": "discretionary",
+"sub": "",
+"animal": "monkey",
+"why": "Conglomerate retailer: medium grower"
+},
+{
+"t": "WGX",
+"name": "Westgold Resources",
+"fn": "Gold & Silver",
+"sector": "materials",
+"sub": "",
+"animal": "bear",
+"why": "Gold miner: price-driven cyclical"
+},
+{
+"t": "WHC",
+"name": "Whitehaven Coal",
+"fn": "Coal",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Coal: price-driven cyclical"
+},
+{
+"t": "WOR",
+"name": "Worley",
+"fn": "Energy Sector Contracting",
+"sector": "industrials",
+"sub": "",
+"animal": "bear",
+"why": "Energy contractor: follows the capex cycle"
+},
+{
+"t": "WOW",
+"name": "Woolworths",
+"fn": "Food, Beverages & Tobacco",
+"sector": "staples",
+"sub": "",
+"animal": "turtle",
+"why": "Food/drink/grocery: slow grower"
+},
+{
+"t": "WPR",
+"name": "Waypoint REIT",
+"fn": "REITs",
+"sector": "realestate",
+"sub": "",
+"animal": "elephant",
+"why": "REIT: check price vs net tangible assets"
+},
+{
+"t": "WTC",
+"name": "WiseTech Global",
+"fn": "Cloud services",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower (large cap)"
+},
+{
+"t": "XRO",
+"name": "Xero",
+"fn": "Accountancy",
+"sector": "it",
+"sub": "",
+"animal": "insect",
+"why": "Fast grower (large cap)"
+},
+{
+"t": "XYZ",
+"name": "Block Inc",
+"fn": "Business & Consumer Credit",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Lender/payments: medium grower"
+},
+{
+"t": "YAL",
+"name": "Yancoal",
+"fn": "Coal",
+"sector": "energy",
+"sub": "",
+"animal": "bear",
+"why": "Coal: price-driven cyclical"
+},
+{
+"t": "ZIP",
+"name": "Zip Co",
+"fn": "Business & Consumer Credit",
+"sector": "financials",
+"sub": "",
+"animal": "monkey",
+"why": "Lender/payments: medium grower"
+}
+],
+"screen": {
+"asOf": "2026-12-12",
+"rule": "Net profit margin > 15%, gross margin > 20% (or a stated floor), and cheap for an identifiable reason (share price well down / multiple below its own history). Drafts: review before any buy.",
+"items": [
+{
+"t": "GQG",
+"name": "GQG Partners",
+"npm": 0.575,
+"gm": 0.95,
+"pe": "~3x (on run-rate earnings, estimate)",
+"price": 0.57,
+"priceDate": "2026-11-26",
+"why": "Client money is leaving fast: funds under management fell to US$114.7bn at 30 Nov 2026 (from US$131.6bn a month earlier), with US$40.6bn of net outflows in 11 months after underperformance.",
+"risk": "Falling knife: earnings follow FUM down; one star investor (Rajiv Jain); dividends unfranked (US company).",
+"src": [
+"https://kalkine.com.au/news/financial/why-gqg-partners-asxgqg-accelerating-outflows-set-a-test-for-2027",
+"https://investorpa.com/announcement/330653/",
+"https://www.investsmart.com.au/security/asx/gqg/about:blank"
+]
+},
+{
+"t": "RMD",
+"name": "ResMed",
+"npm": 0.278,
+"gm": 0.611,
+"pe": "~22x (vs ~30x usual)",
+"price": 35.9,
+"priceDate": "2026-12-07",
+"why": "Fear that GLP-1 weight-loss drugs shrink sleep apnoea demand; growth slowed to 6% in the Sep-26 quarter. Company data says GLP-1 users are more likely to start CPAP.",
+"risk": "If GLP-1 really cuts new patients, the multiple stays low; US reimbursement and tariff risk.",
+"src": [
+"https://www.sec.gov/Archives/edgar/data/0000943819/000119312526337962/d158732dex991.htm",
+"https://www.macroaxis.com/market-value/RMD",
+"https://finviz.com/news/412009/resmed-inc-announces-results-for-the-first-quarter-of-fiscal-year-2027"
+]
+},
+{
+"t": "CUV",
+"name": "Clinuvel Pharmaceuticals",
+"npm": 0.36,
+"gm": 0.83,
+"pe": "~11x; about 4x after taking out net cash",
+"price": 7.71,
+"priceDate": "2026-12-05",
+"why": "Sales went flat (FY26 revenue A$94m, −1%), profit fell 6%, brokers cut targets; shares fell a third on the result. Net cash ~A$252m is over half the market value.",
+"risk": "Binary: CUV105 vitiligo top-line results are due in December 2026. Wait for the data before buying.",
+"src": [
+"https://announcements.asx.com.au/asxpdf/20260827/pdf/073bcf655rxtd2.pdf",
+"https://kalkinemedia.com/au/news/announcements/clinuvel-reports-progress-on-scenesse-vitiligo-trials-cuv105-topline-data-expected-by-december-2026",
+"https://uk.investing.com/equities/clinuvel-phrm"
+]
+},
+{
+"t": "CAR",
+"name": "CAR Group (carsales)",
+"npm": 0.25,
+"gm": 0.87,
+"pe": "~21x adjusted / ~27x statutory (vs ~35–40x usual)",
+"price": 22.7,
+"priceDate": "late 2026 (check)",
+"why": "AI-disruption fear for online classifieds plus a currency drag; shares near a multi-year low despite FY26 adjusted profit +11% and 100% cash conversion.",
+"risk": "AI agents bypass listing sites; net debt 1.7x EBITDA; offshore (Korea, US, Brazil) execution.",
+"src": [
+"https://announcements.asx.com.au/asxpdf/20260810/pdf/072l1bhtmsqlrr.pdf",
+"https://kalkine.com.au/news/technology/car-group-asxcar-what-is-driving-fy26-revenue-growth",
+"https://www.google.com/finance/quote/CAR:ASX"
+]
+},
+{
+"t": "REA",
+"name": "REA Group",
+"npm": 0.28,
+"gm": 0.62,
+"pe": "~38x trailing, ~29–31x forward (a standard deviation below its 10-year average)",
+"price": 165.56,
+"priceDate": "2026-12-09",
+"why": "CoStar now owns Domain and is spending to compete; listings guided down; AI fears. Shares ~35% below the 52-week high.",
+"risk": "Still not cheap in absolute terms; a real share loss to Domain would hurt pricing power. Gross margin shown is a floor (all costs were 38% of revenue in H1 FY26).",
+"src": [
+"https://stockanalysis.com/quote/asx/rea/",
+"https://fnarena.com/index.php/2026/02/12/ai-fears-overwhelm-reas-operational-resilience/",
+"https://kalkine.com.au/news/real-estate/rea-group-asxrea-how-listing-yields-offset-a-slower-property-market"
+]
+},
+{
+"t": "NWL",
+"name": "Netwealth",
+"npm": 0.155,
+"gm": 0.49,
+"pe": "~35x adjusted (vs ~60x+ before)",
+"price": 19.49,
+"priceDate": "2026-11-03",
+"why": "First Guardian fallout: A$101m compensation paid, then a class action served on 25 Sep 2026. Statutory profit halved; adjusted profit rose 16%.",
+"risk": "Class action size unknown; fee pressure; margin guided down to ~47%. Statutory margin only just passes 15%. Gross margin shown is a floor (adjusted EBITDA margin).",
+"src": [
+"https://announcements.asx.com.au/asxpdf/20260826/pdf/07374n490bdt7q.pdf",
+"https://www.fool.com.au/2026/09/25/why-are-netwealth-shares-crashing-6-on-friday/",
+"https://www.livewiremarkets.com/wires/netwealth-ceo-matt-heine-on-market-share-margins-and-another-four-years-of-growth"
+]
+},
+{
+"t": "HUB",
+"name": "HUB24",
+"npm": 0.24,
+"gm": 0.42,
+"pe": "~42x underlying (vs ~60x+ before)",
+"price": 70.4,
+"priceDate": "2026-09-17 (check)",
+"why": "Platform sector de-rating, a one-off institutional outflow and a softer near-term outlook; shares fell ~35% despite record FY26 (statutory NPAT +51%).",
+"risk": "Still a growth multiple; competition from Netwealth/Macquarie; market-linked revenue. Gross margin shown is a floor (underlying EBITDA margin).",
+"src": [
+"https://announcements.asx.com.au/asxpdf/20260818/pdf/072vtmq8kmqq7g.pdf",
+"https://www.fool.com.au/2026/09/17/hub24-shares-have-fallen-27-in-2026-could-they-really-rebound-38/"
+]
+},
+{
+"t": "PMV",
+"name": "Premier Investments",
+"npm": 0.16,
+"gm": 0.669,
+"pe": "~15x; ~6.8% fully franked yield",
+"price": 11.99,
+"priceDate": "2026-12-08",
+"why": "Smiggle is shrinking: first 18 weeks of 1H27 sales −7.5% (like-for-like −5.7%); shares fell 12% at the 4 Dec AGM and ~40% over the year.",
+"risk": "Retail turnaround may take years; UK consumer weak. Breville stake and A$391m cash are a cushion.",
+"src": [
+"https://kalkine.com.au/news/retail/premier-investments-asxpmv-shares-slide-1232-on-friday-whats-spooking-investors",
+"https://announcements.asx.com.au/asxpdf/20260320/pdf/06xmllzr0ld7r8.pdf",
+"https://www.fool.com.au/2026/09/24/premier-investments-earnings-net-profit-slips-dividend-steady-in-fy26/"
+]
+},
+{
+"t": "PNI",
+"name": "Pinnacle Investment Management",
+"npm": 1.85,
+"gm": 0.47,
+"pe": "~18x statutory (vs high-20s before)",
+"price": 14.0,
+"priceDate": "Aug–Dec 2026 (check)",
+"why": "Performance fees fell (after-tax share A$35.6m vs A$46.6m), parent costs rose, flat dividend; shares fell 21% on the FY26 result.",
+"risk": "Margins look huge only because most profit is its share of affiliates (equity-accounted) — treat the margin tests as a technical pass. Earnings swing with markets.",
+"src": [
+"https://www.investsmart.com.au/investment-tools/shares/asx-price-sensitive-announcements/asx-pni/2556832",
+"https://fnarena.com/stock-price-analysis/sector/PNI",
+"https://www.webull.ca/news-detail/15349551047468032"
+]
+},
+{
+"t": "ALL",
+"name": "Aristocrat Leisure (already on your radar)",
+"npm": 0.238,
+"gm": 0.37,
+"pe": "~26x EPSA",
+"price": 67.77,
+"priceDate": "2026-12-08",
+"why": "Market worried about AI disruption of game design and a CEO change (Dafne Guisard from Apr 2027); Morningstar fair value A$76.",
+"risk": "Unfranked final dividend; litigation; US slot cycle. Gross margin shown is a floor (EBITA margin).",
+"src": [
+"https://kalkine.com.au/news/blue-chip-stocks/what-do-the-fy26-results-show-for-aristocrat-leisure-asxall",
+"https://www.morningstar.com.au/stocks/undervalued-asx-share-hitting-all-cylinders"
+]
+}
+]
+}
+}
