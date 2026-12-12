@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-12",
  "companies": [
   {
    "id": "neu",
@@ -4311,6 +4311,666 @@
    "animal": "bear",
    "tagline": "1.232% royalty on BHP's Mining Area C iron ore, plus Thacker Pass lithium and other royalties",
    "section": "materials"
+  },
+  {
+   "id": "gqg",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 40,
+     "value": 0.75,
+     "success": false,
+     "note": "FUM falls to ~US$75bn; EPS ~A$0.10; P/E 5 = A$0.50 plus ~A$0.25 dividends over 3 years."
+    },
+    {
+     "name": "Base",
+     "prob": 45,
+     "value": 1.4,
+     "success": true,
+     "note": "FUM stabilises ~US$100–115bn; EPS ~A$0.15; P/E 7 = A$1.05 plus ~A$0.35 dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 15,
+     "value": 2.3,
+     "success": true,
+     "note": "Performance recovers and flows turn positive; EPS ~A$0.19; P/E 10 = A$1.90 plus ~A$0.40 dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FUM US$114.7bn at 30 Nov 2026, down from US$131.6bn at 31 Oct; Nov net outflows US$7.7bn; US$40.6bn net outflows in 11 months (10 Dec 2026 update).",
+    "H1 2026: revenue US$397.2m, net profit US$228.4m (57% net margin), operating margin ~76%; 90% of distributable earnings paid as dividends.",
+    "FY2025: revenue US$808.3m, net profit US$463.3m.",
+    "Share price A$0.57 on 26 Nov 2026 (52-week high ~A$1.96)."
+   ],
+   "thesis": {
+    "paragraph": "Castle: a very lean global equities manager (about 240 staff) that earns fees on client money and pays out 90% as dividends. Moat: weak — performance-driven; brand and distribution help but money leaves when returns lag. Lords: founder-CIO Rajiv Jain owns most of the company — aligned, but a single point of failure. The market is pricing GQG as if outflows never stop: about 3x run-rate earnings. This is a turnaround (Snake), which our rules exclude from the plan; it stays on watch and is a possible swing or income idea only after flows stabilise.",
+    "misperception": "That an outflow phase means the franchise is finished. Earnings are still large and cash-backed.",
+    "wrong": "FUM keeps falling >US$5bn a month through mid-2027, or Rajiv Jain steps back.",
+    "premortem": "Bought at A$0.57; outflows continued to US$70bn, the dividend halved and the shares went to A$0.35."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "H1 2026 report (21 Aug 2026), FUM updates to 30 Nov 2026. EPS = my run-rate estimate: FUM now ~30% below the H1 average, so profit ~US$320m a year ≈ US$0.11 per CDI ≈ A$0.17 at 0.65 AUD/USD. Growth −10% = estimate while outflows continue.",
+    "url": "https://investorpa.com/announcement/330653/",
+    "shares": 2960,
+    "eps": 0.17,
+    "growth": -0.1,
+    "netDebt": -90,
+    "npm": 0.575,
+    "gm": 0.95
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "fum|funds under management|outflow|dividend|result",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 2,
+   "ticker": "GQG",
+   "name": "GQG Partners",
+   "sector": "financials",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "snake",
+   "tagline": "Global equities manager with ~76% operating margins — but clients are leaving",
+   "section": "financials"
+  },
+  {
+   "id": "rmd",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 25,
+     "value": 31.5,
+     "success": false,
+     "note": "EPS grows ~4% a year to ~A$1.90; P/E 16 = A$30.4 plus ~A$1.1 dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 55,
+     "value": 48,
+     "success": true,
+     "note": "EPS +10% a year to ~A$2.25; P/E 21 = A$47 plus ~A$1.1 dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 64,
+     "success": true,
+     "note": "EPS +13% to ~A$2.44; P/E 26 = A$63 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26 (to 30 Jun 2026): revenue US$5.65bn (+10%); GAAP gross margin 61.1% (+170bp); free cash flow US$1.6bn; >US$1bn returned.",
+    "Q1 FY27 (Sep-26 qtr): revenue +6% (+7% core constant currency); MatrixCare sold; >US$1bn returned in the quarter.",
+    "Trailing net margin ~27.8%, P/E ~21.8 (early Dec 2026).",
+    "Company data: patients on both GLP-1 and CPAP prescriptions are ~11% more likely to start CPAP.",
+    "ASX CDI price A$35.90 (7 Dec 2026); 10 CDIs = 1 NYSE share."
+   ],
+   "thesis": {
+    "paragraph": "Castle: the world leader in CPAP devices and masks, with a razor-and-blade resupply business (masks ~37% of revenue) and a large installed base of connected devices. Moat: brand with sleep physicians, scale, connected-device data and switching costs for patients. Lords: long-serving CEO Mick Farrell; steady buy-backs and 14 years of dividend increases. Misperception: GLP-1 drugs will shrink the market; so far the data show the opposite (more diagnoses, better resupply). At ~22x earnings it is priced below its usual ~30x. A Monkey candidate for the open Monkey slot after review.",
+    "misperception": "GLP-1 drugs = fewer CPAP patients. Evidence so far: GLP-1 users start CPAP more often.",
+    "wrong": "Two quarters of falling new-patient device sales in the US, or gross margin back below 58%.",
+    "premortem": "GLP-1 pills became cheap and widely used; US device growth went to zero and the P/E fell to 16x."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 results (6 Aug 2026), Q1 FY27 (29 Oct 2026), macroaxis trailing data. Per-CDI EPS = US$10.98 ÷ 10 ÷ 0.65 AUD/USD ≈ A$1.69 (FX is my assumption). Growth 10% = estimate.",
+    "url": "https://www.sec.gov/Archives/edgar/data/0000943819/000119312526337962/d158732dex991.htm",
+    "shares": 1460,
+    "eps": 1.69,
+    "growth": 0.1,
+    "fcf": 2460,
+    "roc": 0.26,
+    "npm": 0.278,
+    "gm": 0.611
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "result|quarter|glp-1|guidance|buy-back|tariff",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 3,
+   "ticker": "RMD",
+   "name": "ResMed",
+   "sector": "health",
+   "sub": "device",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "Sleep apnoea devices and masks — the market fears GLP-1 weight-loss drugs",
+   "section": "device"
+  },
+  {
+   "id": "cuv",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 45,
+     "value": 7,
+     "success": false,
+     "note": "Vitiligo fails; EPP flat; market values it at ~1.3x NTA."
+    },
+    {
+     "name": "Base",
+     "prob": 40,
+     "value": 14,
+     "success": true,
+     "note": "Positive CUV105 signal; CUV107 under way; EPP grows modestly."
+    },
+    {
+     "name": "Bull",
+     "prob": 15,
+     "value": 25,
+     "success": true,
+     "note": "Strong vitiligo data, US/partner deal, earnings growth resumes."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$94.0m (−1%); NPAT A$33.9m (−6%), net margin 36%, gross margin 83%; 10th straight annual profit.",
+    "Cash A$252.1m, no debt; NTA A$5.35 per share; dividend 5c fully franked.",
+    "CUV105 vitiligo top-line results expected December 2026; CUV107 pivotal Phase III (300 patients) planned from Nov 2026.",
+    "Bell Potter cut target to A$11.50 (Speculative Hold); Canaccord to A$9.52 (Hold).",
+    "Price A$7.71 (5 Dec 2026), 52-week range A$6.62–13.48."
+   ],
+   "thesis": {
+    "paragraph": "Castle: sells one approved drug (SCENESSE implant) for a rare light-intolerance disease (EPP) at high prices, profitably, for a decade; now testing it in vitiligo, a far bigger market. Moat: orphan approval, specialist distribution, patents and know-how in peptide implants. Lords: long-serving CEO Philippe Wolgen; conservative with cash (dividends, no raises) but criticised on pay and slow growth. The market pays ~4x earnings for the business after cash — it assumes vitiligo fails and EPP stagnates. Rules: rare-disease readout is binary — wait for the CUV105 data (due this month).",
+    "misperception": "Flat sales = no growth left. Vitiligo, US expansion and new indications are not in the price.",
+    "wrong": "CUV105 misses its primary endpoint, or cash is spent on expansion without sales growth.",
+    "premortem": "Vitiligo failed, EPP sales slipped, management kept spending; the shares fell to cash (~A$5)."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 Appendix 4E and presentation (27 Aug 2026), trial update (28 Jul 2026). Shares 50.5m. EPS A$0.67. Growth 0% = flat FY26 sales.",
+    "url": "https://announcements.asx.com.au/asxpdf/20260827/pdf/073bcf655rxtd2.pdf",
+    "shares": 50.5,
+    "eps": 0.67,
+    "growth": 0,
+    "netDebt": -252,
+    "fcf": 37,
+    "npm": 0.36,
+    "gm": 0.83
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "vitiligo|cuv105|cuv107|scenesse|fda|ema|result",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 5,
+   "ticker": "CUV",
+   "name": "Clinuvel Pharmaceuticals",
+   "sector": "health",
+   "sub": "rare",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "insect",
+   "tagline": "Profitable rare-disease drug (SCENESSE for EPP) with a vitiligo trial due now",
+   "section": "rare"
+  },
+  {
+   "id": "car",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 25,
+     "value": 21,
+     "success": false,
+     "note": "Adjusted EPS ~A$1.15, P/E 16 = A$18.4 plus ~A$2.6 dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 55,
+     "value": 38,
+     "success": true,
+     "note": "Adjusted EPS +11% a year to ~A$1.47; P/E 24 = A$35.3 plus dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 49,
+     "success": true,
+     "note": "EPS ~A$1.60, P/E 29 = A$46.4 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$1,253m; reported NPAT A$314m (+14%, 25% net margin); adjusted NPAT A$407m (+11% cc); EBITDA margin 56%; cash conversion 100%.",
+    "Net debt A$1,198m = 1.7x EBITDA. Dividends 86c (FY26).",
+    "Gross profit ~A$1.07bn on revenue ~A$1.23bn in the prior year (~87% gross margin).",
+    "Share price ~A$22.7, 52-week range A$21.20–37.45; P/E ~27.6 statutory (late 2026)."
+   ],
+   "thesis": {
+    "paragraph": "Castle: owns the leading online car marketplace in Australia (carsales) and in Korea (Encar), plus US powersports/RV (Trader Interactive), Chile and Brazil (webmotors). Moat: network effects — buyers go where sellers list, and vice versa — plus dealer software. Lords: CEO Cameron McIntyre, disciplined acquirer; 100% cash conversion. Misperception: AI chat agents will bypass marketplaces. So far revenue and profit keep growing double digits. At ~21x adjusted earnings vs its usual high-30s, a Monkey candidate.",
+    "misperception": "AI makes listing sites obsolete; evidence so far: record FY26 revenue and profit.",
+    "wrong": "Dealer revenue per listing falls for two halves, or Encar loses share.",
+    "premortem": "AI agents and Google captured car search; yield growth stopped; the P/E fell to 15x."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 results (10 Aug 2026). EPS = adjusted 107.6c (statutory 83c). Growth 11% = FY26 adjusted growth in constant currency.",
+    "url": "https://announcements.asx.com.au/asxpdf/20260810/pdf/072l1bhtmsqlrr.pdf",
+    "shares": 379,
+    "eps": 1.076,
+    "growth": 0.11,
+    "netDebt": 1198,
+    "ebit": 600,
+    "roc": 0.15,
+    "npm": 0.25,
+    "gm": 0.87
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "result|guidance|encar|trader interactive|acquisition",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 0,
+   "ticker": "CAR",
+   "name": "CAR Group",
+   "sector": "comms",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "carsales and global vehicle marketplaces — priced for AI disruption",
+   "section": "comms"
+  },
+  {
+   "id": "rea",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 25,
+     "value": 122,
+     "success": false,
+     "note": "EPS ~A$4.60, P/E 25 = A$115 plus dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 55,
+     "value": 194,
+     "success": true,
+     "note": "EPS +10% a year to ~A$5.80; P/E 32 plus dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 248,
+     "success": true,
+     "note": "EPS ~A$6.30, P/E 38 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$1.98bn; net income A$551.6m (28% margin); EPS A$4.18.",
+    "H1 FY26: revenue A$916m (+5%), operating expenses A$347m; A$200m buy-back.",
+    "CoStar bought Domain (A$3bn) to compete; listings guided lower.",
+    "Price A$165.56 (9 Dec 2026), 52-week range A$131.07–253.66."
+   ],
+   "thesis": {
+    "paragraph": "Castle: Australia's dominant property portal with pricing power from depth and audience. Moat: network effect (agents must list where buyers are) — 6.4m people use it exclusively. Lords: News Corp-controlled; consistent price rises called \"new listing tiers\". Misperception: CoStar money will break the duopoly. It is cheaper than usual (~29–31x forward) but not cheap — the scenarios say Hold unless the price falls further.",
+    "misperception": "Domain under CoStar takes big share; evidence: audience lead intact.",
+    "wrong": "REA audience share falls below 3x Domain or yield growth turns negative.",
+    "premortem": "CoStar subsidised agents for years; REA could not raise prices; the P/E fell to 22x."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "Stockanalysis TTM data, REA H1 FY26 release (6 Feb 2026). Growth 10% = estimate (yield growth with flat listings).",
+    "url": "https://stockanalysis.com/quote/asx/rea/",
+    "shares": 130.7,
+    "eps": 4.18,
+    "growth": 0.1,
+    "npm": 0.28,
+    "gm": 0.62
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "result|listings|domain|costar|guidance",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 7,
+   "ticker": "REA",
+   "name": "REA Group",
+   "sector": "comms",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "realestate.com.au — de-rated by CoStar/Domain competition and AI fears",
+   "section": "comms"
+  },
+  {
+   "id": "nwl",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 25,
+     "value": 15,
+     "success": false,
+     "note": "Adjusted EPS ~A$0.62, P/E 22 plus dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 55,
+     "value": 27,
+     "success": true,
+     "note": "EPS ~A$0.80, P/E 32 plus dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 36.5,
+     "success": true,
+     "note": "EPS ~A$0.88, P/E 40 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$382.9m (+21%); statutory NPAT A$60.7m (−48%, 15.5% margin) after a A$71m post-tax First Guardian charge; adjusted NPAT A$135.4m (+16%).",
+    "Adjusted EBITDA A$192.9m (49.1% margin); FY27 margin guided ~47%; net flows guided A$18–20bn.",
+    "25 Sep 2026: class action served over First Guardian options; Netwealth will defend. A$101m compensation already paid (Jan 2026).",
+    "Price A$19.49 (3 Nov 2026); 52-week high A$33.62."
+   ],
+   "thesis": {
+    "paragraph": "Castle: an independent investment platform used by financial advisers, winning share (9.7%) from the big banks' old platforms. Moat: switching costs (moving hundreds of clients is painful) and a strong service brand. Lords: founder-led (Heine family) — but First Guardian showed weak due diligence on a fund it offered. Misperception: the class action is open-ended; compensation already paid caps much of the loss. Growth (~15–20%) is above the Monkey band, so the check will fail on growth; judge it on the scenarios.",
+    "misperception": "Legal risk will swamp a 20%-growth franchise.",
+    "wrong": "Class action claims exceed ~A$300m, or advisers leave (net flows below A$12bn a year).",
+    "premortem": "More fund failures surfaced on platforms; ASIC tightened rules; margins fell to 40%."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 Appendix 4E (26 Aug 2026), ASX release 25 Sep 2026. EPS = adjusted A$0.55 (statutory A$0.247). Growth 15% = adjusted NPAT growth.",
+    "url": "https://announcements.asx.com.au/asxpdf/20260826/pdf/07374n490bdt7q.pdf",
+    "shares": 245.5,
+    "eps": 0.55,
+    "growth": 0.15,
+    "npm": 0.155,
+    "gm": 0.49
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "first guardian|class action|fua|flows|result",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 5,
+   "ticker": "NWL",
+   "name": "Netwealth",
+   "sector": "financials",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "Fast-growing wealth platform hit by the First Guardian fallout",
+   "section": "financials"
+  },
+  {
+   "id": "hub",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 25,
+     "value": 52,
+     "success": false,
+     "note": "EPS ~A$2.00, P/E 25 plus dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 55,
+     "value": 95,
+     "success": true,
+     "note": "EPS ~A$2.70, P/E 34 plus dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 128,
+     "success": true,
+     "note": "EPS ~A$3.00, P/E 42 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$501.1m (+23%); statutory NPAT A$120.2m (+51%, 24% margin); underlying NPAT A$137.3m; underlying EBITDA margin 42.2%.",
+    "Underlying diluted EPS 167c; dividends 78c fully franked.",
+    "Platform FUA A$139.5bn; net inflows A$18.9bn.",
+    "Price ~A$70 (Sep 2026), 52-week range ~A$68.70–122.03."
+   ],
+   "thesis": {
+    "paragraph": "Castle: adviser platform plus tech solutions (Class, NowInfinity); market share rising each year. Moat: switching costs and scale; Lords: CEO Andrew Alcock (sold shares in 2025). It fell because the market re-priced growth multiples and one institutional client left. Still ~42x earnings — cheaper than its history, not cheap. Hold unless the price falls.",
+    "misperception": "Growth is ending; evidence: record flows and adviser numbers.",
+    "wrong": "Net inflows below A$12bn a year or EBITDA margin below 40%.",
+    "premortem": "Fee war with Netwealth/Macquarie; the P/E fell to 25x."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 results (18 Aug 2026). EPS = underlying 167c. Growth 18% = estimate.",
+    "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072vtmq8kmqq7g.pdf",
+    "shares": 81.8,
+    "eps": 1.67,
+    "growth": 0.18,
+    "npm": 0.24,
+    "gm": 0.42
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "fua|flows|result|outflow",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 0,
+   "ticker": "HUB",
+   "name": "HUB24",
+   "sector": "financials",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "Fast-growing adviser platform; shares down ~35% on a softer outlook",
+   "section": "financials"
+  },
+  {
+   "id": "pmv",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 30,
+     "value": 10.1,
+     "success": false,
+     "note": "EPS ~A$0.65, P/E 11 plus ~A$2.9 grossed-up dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 50,
+     "value": 15.2,
+     "success": true,
+     "note": "EPS ~A$0.85, P/E 14 plus ~A$3.3 grossed-up dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 19.4,
+     "success": true,
+     "note": "Smiggle fixed and Breville value recognised; EPS ~A$1.00, P/E 16 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: revenue A$808m (−2.8%); NPAT A$129.2m (16% margin); retail EBIT margin 22.2%; 1H26 gross margin 66.9%.",
+    "Cash ~A$391m; 25.2% of Breville (A$34.8m share of profit in FY26); A$100m buy-back.",
+    "AGM 4 Dec 2026: first 18 weeks of 1H27 sales −7.5%, like-for-like −5.7%; shares −12% that day.",
+    "FY26 dividends 81c fully franked; final 36c goes ex 10 Dec 2026, paid 22 Jan 2027.",
+    "Price A$11.99 (8 Dec 2026)."
+   ],
+   "thesis": {
+    "paragraph": "Castle: two vertically integrated brands with very high gross margins — Peter Alexander (sleepwear, growing) and Smiggle (kids stationery, shrinking) — plus a quarter of Breville and net cash. Moat: brand (Peter Alexander) and low-cost sourcing. Lords: Solomon Lew controls it; capital returns are generous but strategy changes slowly. This is a Turtle (slow grower, high franked yield) — our rules exclude Turtles from the 10-stock plan, so it stays on watch; it may suit swing trades around the January trading update.",
+    "misperception": "Smiggle's fall means the group is in decline; Peter Alexander and Breville keep growing.",
+    "wrong": "Peter Alexander sales fall, or the dividend is cut below 60c.",
+    "premortem": "Smiggle closed stores for years, Peter Alexander saturated; the P/E sat at 11x."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 Appendix 4E (24 Sep 2026); AGM update (4 Dec 2026). Shares ~160m. EPS A$0.81. Growth −5% = estimate.",
+    "url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074g2gzdq87jph.pdf",
+    "shares": 160,
+    "eps": 0.81,
+    "growth": -0.05,
+    "netDebt": -391,
+    "npm": 0.16,
+    "gm": 0.669
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "smiggle|peter alexander|breville|trading update|dividend|agm",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 5,
+   "ticker": "PMV",
+   "name": "Premier Investments",
+   "sector": "discretionary",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "turtle",
+   "tagline": "Peter Alexander + Smiggle retailer, Breville stake, 7% franked yield",
+   "section": "discretionary"
+  },
+  {
+   "id": "pni",
+   "scenarios": [
+    {
+     "name": "Bear",
+     "prob": 30,
+     "value": 10,
+     "success": false,
+     "note": "EPS ~A$0.55, P/E 15 plus dividends."
+    },
+    {
+     "name": "Base",
+     "prob": 50,
+     "value": 19,
+     "success": true,
+     "note": "EPS ~A$0.85, P/E 20 plus dividends."
+    },
+    {
+     "name": "Bull",
+     "prob": 20,
+     "value": 27,
+     "success": true,
+     "note": "EPS ~A$1.05, P/E 24 plus dividends."
+    }
+   ],
+   "trials": [],
+   "catalysts": [],
+   "history": [],
+   "promises": [],
+   "finance": [],
+   "raises": [],
+   "recurring": [],
+   "facts": [
+    "FY26: statutory NPAT A$176.7m (+31%, includes a one-off gain on Pacific Asset Management); diluted EPS 78.1c; dividends 60c (72% franked).",
+    "Affiliate FUM A$229.4bn (+28%); record net inflows A$33.4bn.",
+    "Performance fees: Pinnacle's after-tax share A$35.6m (vs A$46.6m); parent costs rose.",
+    "Price fell 21% to A$14.01 on 4 Aug 2026."
+   ],
+   "thesis": {
+    "paragraph": "Castle: owns stakes in ~18 boutique fund managers (Hyperion, Metrics, Plato…) and provides them distribution and back office. Moat: scale of distribution and a model boutiques want to join. Lords: Ian Macoun, long record, aligned. Margins pass our test only technically (most profit is its share of affiliates). Cheap vs its history (~18x statutory) because performance fees and markets drive earnings.",
+    "misperception": "Lower performance fees = broken model; base fees +35%.",
+    "wrong": "Net flows turn negative or a big affiliate (Metrics) has credit losses.",
+    "premortem": "A bear market cut FUM 25%, performance fees vanished; EPS fell to 45c."
+   },
+   "fundamentals": {
+    "asOf": "2026-12-12",
+    "source": "FY26 results (4 Aug 2026), FNArena. EPS = underlying ≈ A$138m ÷ ~225m shares ≈ A$0.61 (statutory 0.787 includes one-offs). Growth 12% = estimate.",
+    "url": "https://www.investsmart.com.au/investment-tools/shares/asx-price-sensitive-announcements/asx-pni/2556832",
+    "shares": 225,
+    "eps": 0.61,
+    "growth": 0.12,
+    "npm": 1.85,
+    "gm": 0.47
+   },
+   "levers": {},
+   "checklist": [],
+   "scorecard": {},
+   "keywords": "fum|flows|performance fees|metrics|result",
+   "reporting": "half",
+   "thesisBroken": false,
+   "reviewed": false,
+   "color": 4,
+   "ticker": "PNI",
+   "name": "Pinnacle Investment Management",
+   "sector": "financials",
+   "sub": "",
+   "horizon": "2029-12-12",
+   "sleeve": "watch",
+   "animal": "monkey",
+   "tagline": "Multi-affiliate fund manager; shares fell 21% on a messy FY26",
+   "section": "financials"
   }
  ]
 }
