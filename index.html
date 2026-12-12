@@ -128,6 +128,7 @@ aside .grp{color:var(--g3);font-weight:700}
 .gate b.ok{background:var(--buy-soft);border-radius:50%;padding:0 4px} .gate b.no{background:var(--bad-soft);border-radius:50%;padding:0 4px}
 .foot{border-top:1px solid var(--line);padding-top:12px}
 .drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;background:color-mix(in srgb,var(--g2) 5%,var(--panel))}.drop:hover,.drop.over{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 12%,var(--panel))}
+.kpis{display:flex;gap:18px;flex-wrap:wrap}.kpis>div{display:flex;flex-direction:column}.kpis b{font-size:1.25rem}.kpis span{font-size:.75rem;color:var(--muted,#667)}
 </style>
 </head>
 <body>
@@ -168,12 +169,12 @@ async function load(){
     getJSON('config.json',null),getJSON('companies.json',null),getJSON('prices.json',{}),getJSON('announcements.json',{}),
     getJSON('proposals.json',{items:[]}),getJSON('decisions.json',{}),getJSON('reactions.json',{}),getJSON('alerts.json',{log:[]}),
     getJSON('status.json',{}),getJSON('positions.json',null)]);
-  const [paper,value,twin]=await Promise.all([getJSON('paper.json',null),getJSON('value.json',{}),getJSON('twin.json',null)]);
+  const [paper,value,twin,universe,swing,swingWatch]=await Promise.all([getJSON('paper.json',null),getJSON('value.json',{}),getJSON('twin.json',null),getJSON('universe.json',null),getJSON('swing.json',null),getJSON('swing_watch.json',{trades:[]})]);
   if(!cfg||!data){$('#main').innerHTML='<div class="card"><h3>Data not found</h3><p>This page needs to be opened from your GitHub Pages address (or a local web server), so it can read the <code>data</code> folder. Opening the file directly from your computer won\'t work.</p></div>';$('#status').textContent='';return}
   migrate(data);
   if(cfg.animals&&cfg.animals.insect)cfg.animals.insect.icon='🐝';
   cfg.sleeves=cfg.sleeves||{};cfg.sleeves.core=cfg.sleeves.core||{label:'Core ETF / income (outside the 10-stock plan)',slots:0,weight:0,targetReturn:.07,maxYears:10,note:'Simple franked income; not a value bet.'};
-  Object.assign(S,{twin,cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
+  Object.assign(S,{twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
     paper:paper||{capital:(cfg.portfolio||{}).paperCapital||500000,start:null,cash:(cfg.portfolio||{}).paperCapital||500000,holdings:{},trades:[],benchStart:null}});
   document.title=cfg.appName||'ZRPL Investing';
   const local=LS.get('radar.positions',null);
@@ -320,6 +321,8 @@ function route(){
   else if(view==='settings')m.innerHTML=viewSettings();
   else if(view==='records')m.innerHTML=viewRecords(parts[1]);
   else if(view==='trade')m.innerHTML=viewTrade(parts[1]);
+  else if(view==='universe')m.innerHTML=viewUniverse();
+  else if(view==='swing'){m.innerHTML=viewSwing();if(S.swPlan)swRecalc()}
   else m.innerHTML=viewHome();
   window.scrollTo({top:0});
   if(view==='co')drawChart(parts[1]);
@@ -327,7 +330,7 @@ function route(){
 function pending(){return S.props.items.filter(p=>!S.decisions[p.id])}
 function renderNav(v){
   const n=pending().length;
-  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['alerts','Alerts'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['settings','Settings & positions']];
+  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['alerts','Alerts'],['universe','ASX 300'],['swing','Swing'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['settings','Settings & positions']];
   $('#nav').innerHTML=L.map(([k,l])=>`<a href="#${k}" class="${v===k||(!v&&k==='home')?'on':''}">${l}</a>`).join('');
 }
 const SECC={energy:'#E8590C',materials:'#A0522D',industrials:'#5C6BC0',discretionary:'#D6336C',staples:'#2F9E44',health:'#0CA678',financials:'#1C7ED6',it:'#7048E8',comms:'#F08C00',utilities:'#1098AD',realestate:'#AE3EC9'};
@@ -901,7 +904,7 @@ async function gh(path,opt={}){let r;const url=`https://api.github.com/repos/${e
   if(!r.ok&&r.status!==404)throw new Error(`${r.status} ${(await r.text()).slice(0,140)}`);return r.status===404?null:(r.status===204?{}:r.json())}
 async function putFile(name,content,msg){const p=`contents/data/${name}`;const cur=await gh(p+`?ref=${GH.branch}`);
   await gh(p,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64(content),branch:GH.branch,sha:cur&&cur.sha})})}
-function fileBody(f){return f==='value'?JSON.stringify(S.value,null,1):f==='paper'?JSON.stringify(S.paper,null,1):f==='companies'?JSON.stringify({...S.data,updated:TODAY_ISO},null,1):f==='config'?JSON.stringify(S.cfg,null,1):f==='decisions'?JSON.stringify(S.decisions,null,1):JSON.stringify(positionsForRepo(),null,1)}
+function fileBody(f){return f==='universe'?JSON.stringify(S.universe,null,0):f==='swing_watch'?JSON.stringify({updated:TODAY_ISO,note:'Swing stop/target alerts only - no shares or costs.',trades:S.swingWatch.trades||[]},null,1):f==='value'?JSON.stringify(S.value,null,1):f==='paper'?JSON.stringify(S.paper,null,1):f==='companies'?JSON.stringify({...S.data,updated:TODAY_ISO},null,1):f==='config'?JSON.stringify(S.cfg,null,1):f==='decisions'?JSON.stringify(S.decisions,null,1):JSON.stringify(positionsForRepo(),null,1)}
 function positionsForRepo(){if(GH.sync==='full')return S.positions;const o={};for(const[t,p]of Object.entries(S.positions)){const held=+p.shares>0;if(!held&&!(p.plan&&p.plan.length))continue;o[t]={held,bought:p.bought||'',plan:(p.plan||[]).map(s=>({label:s.label,price:s.price,done:!!s.done}))}}return o}
 async function saveAll(){
   const files=[...S.dirty];
@@ -934,7 +937,7 @@ function ledger(){
     if(t.side==='buy'){(open[t.t]=open[t.t]||[]).push({id:t.id,date:t.date,qty:q,left:q,unit:(q*px+fee)/q});continue}
     let left=q, proceedsUnit=(q*px-fee)/q; const ps=open[t.t]||[];
     while(left>1e-9&&ps.length){const p=ps[0],take=Math.min(left,p.left);
-      realised.push({sellId:t.id,t:t.t,buyDate:p.date,sellDate:t.date,qty:take,cost:r2(take*p.unit),proceeds:r2(take*proceedsUnit),gain:r2(take*(proceedsUnit-p.unit)),fy:fyOf(t.date),days:days(pd(p.date),pd(t.date))});
+      realised.push({sellId:t.id,buyId:p.id,t:t.t,buyDate:p.date,sellDate:t.date,qty:take,cost:r2(take*p.unit),proceeds:r2(take*proceedsUnit),gain:r2(take*(proceedsUnit-p.unit)),fy:fyOf(t.date),days:days(pd(p.date),pd(t.date))});
       p.left-=take;left-=take;if(p.left<=1e-9)ps.shift()}
     if(left>1e-9)realised.push({sellId:t.id,t:t.t,buyDate:null,sellDate:t.date,qty:left,cost:0,proceeds:r2(left*proceedsUnit),gain:r2(left*proceedsUnit),fy:fyOf(t.date),days:0,error:'Sold more shares than the log holds — add the missing buy.'});
   }
@@ -954,6 +957,7 @@ function addTrade(){
   const g=id=>$('#'+id).value.trim();
   const t={id:rid(),date:g('t-date'),t:g('t-tk').toUpperCase(),side:g('t-side'),qty:+g('t-qty'),price:+g('t-px'),fee:+g('t-fee')||0,
     why:g('t-why'),expect:g('t-expect'),wrong:g('t-wrong'),reviewOn:g('t-rev'),created:new Date().toISOString()};
+  swTag(t,g('t-strat'),+g('t-stop')||null,+g('t-tg')||null,g('t-ts')||'');
   if(!t.date||!t.t||!(t.qty>0)||!(t.price>0))return alert('Date, ticker, shares and price are needed.');
   if(!t.why)return alert('Write one line on why — the journal is the point of this log.');
   if(t.side==='sell'){const held=(ledger().open[t.t]||[]).reduce((a,p)=>a+p.left,0);if(t.qty>held+1e-9&&!confirm(`The log only holds ${held} ${t.t}. Record anyway?`))return}
@@ -975,10 +979,10 @@ function addDiv(){
   R.divs.push(d);rSave();toast('Dividend recorded');route();
 }
 function delDiv(id){if(!confirm('Delete this dividend?'))return;R.divs=R.divs.filter(x=>x.id!==id);rSave();route()}
-function backupRecords(){R.lastBackup=TODAY_ISO;LS.set(RK,R);download(`ZRPL-records-backup-${TODAY_ISO}.json`,JSON.stringify({kind:'zrpl-records',saved:new Date().toISOString(),trades:R.trades,divs:R.divs},null,1));route()}
+function backupRecords(){R.lastBackup=TODAY_ISO;LS.set(RK,R);download(`ZRPL-records-backup-${TODAY_ISO}.json`,JSON.stringify({kind:'zrpl-records',saved:new Date().toISOString(),trades:R.trades,divs:R.divs,swing:R.swing,lossesBF:R.lossesBF},null,1));route()}
 function restoreRecords(f){if(!f)return;f.text().then(x=>{try{const j=JSON.parse(x);if(j.kind!=='zrpl-records')throw 0;
   const have=new Set(R.trades.map(t=>t.id)),hd=new Set(R.divs.map(d=>d.id));let n=0;
-  (j.trades||[]).forEach(t=>{if(!have.has(t.id)){R.trades.push(t);n++}});(j.divs||[]).forEach(d=>{if(!hd.has(d.id)){R.divs.push(d);n++}});
+  (j.trades||[]).forEach(t=>{if(!have.has(t.id)){R.trades.push(t);n++}});if(j.swing&&j.swing.plans){R.swing=R.swing||{plans:[]};const hp=new Set(R.swing.plans.map(p=>p.id));j.swing.plans.forEach(p=>{if(!hp.has(p.id))R.swing.plans.push(p)})}(j.divs||[]).forEach(d=>{if(!hd.has(d.id)){R.divs.push(d);n++}});
   rSave();new Set(R.trades.map(t=>t.t)).forEach(syncPositionFromLog);toast(n+' record(s) restored (existing ones kept)');route()}catch(e){alert('Not a ZRPL records backup file')}})}
 function csv(rows){return rows.map(r=>r.map(v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')}
 function dlCsv(name,rows){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv(rows)],{type:'text/csv'}));a.download=name;a.click()}
@@ -1020,7 +1024,7 @@ function viewRecords(pre){
         <input id="rv-lesson-${t.id}" placeholder="Lesson (optional)" style="flex:1"><button class="primary" onclick="saveReview('${t.id}')">Save review</button></div>`:''}</div>`:''}
      </details></td><td><button class="danger" onclick="delTrade('${t.id}')">✕</button></td></tr>`}).join('');
   const drows=[...R.divs].sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`<tr><td>${fmtDate(d.date)}</td><td>${d.t}</td><td class="num">${money(d.cash)}</td><td class="num">${d.frankedPct}%</td><td class="num">${money(d.credit)}</td><td>${d.drp?'DRP':''} <span class="tiny muted">${esc(d.note||'')}</span></td><td><button class="danger" onclick="delDiv('${d.id}')">✕</button></td></tr>`).join('');
-  const t0=pre&&companyById(pre)?pre:'';
+  const t0=pre&&(companyById(pre)||(typeof swActive==='function'&&swActive(pre))||(S.universe&&uniStocks().some(x=>x.t===pre)))?pre:'';
   return `${warn}
   <div class="card"><div class="row"><h3 style="margin:0">Records — Z Rahim Pty Ltd</h3><span class="sp"></span>
    <button onclick="backupRecords()">Download backup</button><label class="btn">Restore backup<input type="file" accept=".json" hidden onchange="restoreRecords(this.files[0])"></label></div>
@@ -1395,6 +1399,7 @@ function cnRecord(i){
   const r=CN_PENDING[i],g=k=>($(`#cn-${k}-${i}`)||{}).value;
   const t={id:r.id||rid(),date:g('date'),t:(g('t')||'').toUpperCase(),side:g('side'),qty:+g('qty'),price:+g('price'),fee:+g('fee')||0,why:(g('why')||'').trim(),expect:(g('expect')||'').trim(),wrong:'',
     reviewOn:iso(new Date(TODAY.getTime()+182*864e5)),created:new Date().toISOString(),source:`CommSec contract note ${r.conf||''} (${r.file})`};
+  swTag(t,g('strat'),null,null,'');
   if(!t.date||!t.t||!(t.qty>0)||!(t.price>0))return alert('Date, ticker, shares and price are needed.');
   if(!t.why)return alert('Write one line on why — the journal is how the platform keeps a check on you.');
   if(R.trades.some(x=>x.id===t.id))return alert('This contract note is already recorded.');
@@ -1411,13 +1416,13 @@ function signalsNow(){
   return {b,s};
 }
 function viewTrade(pre){
-  const coOpts=S.data.companies.map(c=>`<option value="${c.ticker}">`).join(''), t0=pre&&companyById(pre)?pre:'', sig=signalsNow();
+  const coOpts=S.data.companies.map(c=>`<option value="${c.ticker}">`).join(''), t0=pre&&(companyById(pre)||(typeof swActive==='function'&&swActive(pre))||(S.universe&&uniStocks().some(x=>x.t===pre)))?pre:'', sig=signalsNow();
   const rows=CN_PENDING.map((r,i)=>r.bad?`<tr><td colspan="9" class="small" style="color:var(--bad)">${esc(r.file)}: ${esc(r.warn.join('; '))} <button onclick="cnDiscard(${i})">✕</button></td></tr>`:`
    <tr style="${r.dup?'opacity:.6':''}"><td><input type="date" id="cn-date-${i}" value="${r.date||''}"></td><td><input id="cn-t-${i}" value="${r.t||''}" style="width:70px" list="tr-cos"></td>
    <td><select id="cn-side-${i}"><option value="buy" ${r.side==='buy'?'selected':''}>Buy</option><option value="sell" ${r.side==='sell'?'selected':''}>Sell</option></select></td>
    <td><input type="number" id="cn-qty-${i}" value="${r.qty??''}" style="width:90px"></td><td><input type="number" step="0.0001" id="cn-price-${i}" value="${r.price??''}" style="width:95px"></td>
    <td><input type="number" step="0.01" id="cn-fee-${i}" value="${r.fee??''}" style="width:75px"></td>
-   <td><input id="cn-why-${i}" placeholder="Why (one line) — required" style="width:100%;min-width:220px"><input id="cn-expect-${i}" placeholder="What I expect (optional)" style="width:100%;margin-top:4px"></td>
+   <td><input id="cn-why-${i}" placeholder="Why (one line) — required" style="width:100%;min-width:220px"><input id="cn-expect-${i}" placeholder="What I expect (optional)" style="width:100%;margin-top:4px"><select id="cn-strat-${i}" style="margin-top:4px"><option value="">Long-term</option><option value="swing" ${(r.side==='buy'&&typeof swActive==='function'&&r.t&&swActive(r.t))||(r.side==='sell'&&typeof swOpen==='function'&&swOpen().some(o=>o.t===r.t))?'selected':''}>Swing</option></select></td>
    <td>${r.dup?'<span class="pill p-warn">already recorded</span>':`<button class="primary" onclick="cnRecord(${i})">Record</button>`} <button onclick="cnDiscard(${i})">✕</button></td></tr>
    <tr><td colspan="8" class="tiny muted" style="border-top:none">${esc(r.file)} · confirmation ${esc(r.conf||'?')} · ${esc(r.name||'')} ${r.consideration?`· consideration ${money(r.consideration,2)}`:''} ${r.warn.length?`<span style="color:var(--warn)">· ${esc(r.warn.join('; '))}</span>`:'· all fields read ✓'}</td></tr>`).join('');
   const recent=[...R.trades].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(t=>`<tr><td>${fmtDate(t.date)}</td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span> <a href="#co/${t.t}">${t.t}</a></td><td class="num">${(+t.qty).toLocaleString()} @ ${money(t.price)}</td><td class="num">${money(t.fee)}</td><td class="small">${esc(t.why)}</td></tr>`).join('');
@@ -1431,10 +1436,12 @@ function viewTrade(pre){
    ${rows?`<div style="overflow-x:auto"><table style="margin-top:10px"><thead><tr><th>Date</th><th>Stock</th><th></th><th>Units</th><th>Price</th><th>Brokerage</th><th>Journal</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><datalist id="tr-cos">${coOpts}</datalist>
      <p class="tiny muted">Check the figures, write one line on why, then Record. Brokerage is read from the note (total cost − consideration for buys; consideration − net proceeds for sells).</p>`:''}</div>
   <div class="card"><h3>Or type it in</h3>
-   <div class="row"><input type="date" id="t-date" value="${TODAY_ISO}"><input id="t-tk" list="t-cos" placeholder="Ticker" value="${t0}" style="width:90px"><datalist id="t-cos">${coOpts}</datalist>
+   <div class="row"><input type="date" id="t-date" value="${TODAY_ISO}"><input id="t-tk" list="t-cos" placeholder="Ticker" value="${t0}" style="width:90px" onchange="if($('#t-strat').value==='swing')tStrat()"><datalist id="t-cos">${coOpts}</datalist>
    <select id="t-side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
    <input type="number" id="t-qty" placeholder="Shares" oninput="rFeeAuto()" style="width:110px"><input type="number" step="0.001" id="t-px" placeholder="Price A$" oninput="rFeeAuto()" style="width:110px">
    <input type="number" step="0.01" id="t-fee" placeholder="Brokerage A$" style="width:120px" title="Filled with CommSec's fee (A$19.95 to A$10k, A$29.95 to A$25k, then 0.12%) — check your contract note"></div>
+   <div class="row" style="margin-top:6px"><select id="t-strat" onchange="tStrat()"><option value="">Long-term (value plan)</option><option value="swing">Swing trade</option></select>
+    <span id="t-swing" style="display:none"><input type="number" step="0.005" id="t-stop" placeholder="Stop A$" style="width:90px"> <input type="number" step="0.005" id="t-tg" placeholder="Target A$" style="width:90px"> <label class="chk">Time limit <input type="date" id="t-ts"></label></span></div>
    <input id="t-why" placeholder="Why (one line) — e.g. 'Site says Buy, research reviewed, PEG 0.9, trigger: cost-out'" style="width:100%;margin-top:6px">
    <div class="row" style="margin-top:6px"><input id="t-expect" placeholder="What I expect, and by when" style="flex:1"><input id="t-wrong" placeholder="I'm wrong if…" style="flex:1"></div>
    <div class="row" style="margin-top:6px"><label class="chk">Review on <input type="date" id="t-rev" value="${iso(new Date(TODAY.getTime()+182*864e5))}"></label><span class="sp"></span><button class="primary" onclick="addTrade()">Record trade</button></div>
@@ -1443,6 +1450,187 @@ function viewTrade(pre){
   <div class="card"><div class="row"><h3 style="margin:0">Latest trades</h3><span class="sp"></span><a href="#records">All records, parcels, dividends and tax →</a></div>
    <table><thead><tr><th>Date</th><th>Trade</th><th class="num">Units @ price</th><th class="num">Fee</th><th>Why</th></tr></thead><tbody>${recent||'<tr><td colspan="5" class="muted">None yet.</td></tr>'}</tbody></table></div>`;
 }
+/* ====================================================== ASX 300 universe + swing trading (12 Dec 2026)
+   Universe: data/universe.json (list, auto animal/sector, high-margin screen). Quotes and setups: data/swing.json (robot, after the close).
+   Swing plans and the swing journal live in this browser (zrpl.records). Only ticker + stop + target + date go to data/swing_watch.json,
+   and only if you tick "email me". */
+const SWD={enabled:true,capital:50000,riskPct:2,maxOpen:3,maxPosPct:40,minTradeValue:10000,atrMult:2,rr:2,timeStopDays:15,minTurnover:5000000,minPrice:1,volMult:1.5,rsiLow:40,breakoutDays:55,marketFilter:true,maxSetupsEmail:6};
+function swCfg(){return Object.assign({},SWD,(S.cfg&&S.cfg.swing)||{})}
+R.swing=R.swing||{plans:[]};
+const UF=Object.assign({sec:'',ani:'',q:'',only:''},LS.get('zrpl.uf',{}));
+function uniStocks(){return (S.universe&&S.universe.stocks)||[]}
+function uniQuote(t){return ((S.swing||{}).quotes||{})[t]||null}
+function uniSet(k,v){UF[k]=v;LS.set('zrpl.uf',UF);route()}
+function uniAnimal(t,v){const s=uniStocks().find(x=>x.t===t);if(!s)return;s.animal=v;s.manual=true;markDirty('universe');toast(t+' set to '+((S.cfg.animals[v]||{}).label||v)+' — Save to keep it')}
+function aniIcon(a){const x=(S.cfg.animals||{})[a];return x?x.icon:'·'}
+function addFromUniverse(t){
+  if(companyById(t))return location.hash='co/'+t;
+  const u=uniStocks().find(x=>x.t===t)||{t,name:t,sector:'industrials',animal:'monkey'};
+  const hz=new Date(TODAY);hz.setFullYear(hz.getFullYear()+3);const sub=u.sector==='health'?(u.sub||'other'):'';
+  S.data.companies.push({id:t.toLowerCase(),ticker:t,name:u.name,sector:u.sector,sub,section:sub||u.sector,animal:u.animal==='snake'||u.animal==='turtle'?u.animal:(u.animal||'monkey'),sleeve:'watch',color:Math.floor(Math.random()*8),
+    tagline:u.why||'',facts:[],horizon:iso(hz),reviewed:false,scenarios:[{name:'Bear',prob:30,value:null,success:false,note:''},{name:'Base',prob:50,value:null,success:true,note:''},{name:'Bull',prob:20,value:null,success:true,note:''}],
+    thesis:{},fundamentals:{},levers:{},checklist:[],thesisBroken:false,trials:[],catalysts:[],history:[],promises:[],reporting:'half',recurring:[],finance:[],raises:[],scorecard:{},scoreNotes:'',keywords:''});
+  markDirty('companies');S.edit[t.toLowerCase()]=true;location.hash='co/'+t;toast('Added to the watch list from the ASX 300. Fill in thesis, metrics and scenarios, then Save.')}
+
+function viewUniverse(){
+  const U=S.universe;
+  if(!U)return `<div class="card"><h3>ASX 300 list not found</h3><p class="small">Upload <code>universe.json</code> to the <code>data</code> folder on GitHub (it came with this update), then refresh.</p></div>`;
+  const st=uniStocks(), sw=S.swing||{}, setT=new Set((sw.setups||[]).map(x=>x.t));
+  const secName=k=>((S.cfg.sectorList.find(s=>s[0]===k)||[])[1])||k;
+  const cntA={},cntS={};st.forEach(s=>{cntA[s.animal]=(cntA[s.animal]||0)+1;cntS[s.sector]=(cntS[s.sector]||0)+1});
+  const q=(UF.q||'').toLowerCase();
+  const rows=st.filter(s=>(!UF.sec||s.sector===UF.sec)&&(!UF.ani||s.animal===UF.ani)&&(!q||s.t.toLowerCase().includes(q)||(s.name||'').toLowerCase().includes(q)||(s.fn||'').toLowerCase().includes(q))
+     &&(UF.only!=='radar'||companyById(s.t))&&(UF.only!=='setup'||setT.has(s.t)));
+  const aniSel=s=>`<select onchange="uniAnimal('${s.t}',this.value)" title="${esc(s.why||'')}">${Object.entries(S.cfg.animals).map(([k,a])=>`<option value="${k}" ${s.animal===k?'selected':''}>${a.icon} ${a.label}</option>`).join('')}</select>`;
+  const body=rows.map(s=>{const qq=uniQuote(s.t),co=companyById(s.t),off=qq&&qq.hi52?qq.c/qq.hi52-1:null;
+    return `<tr><td><b>${co?`<a href="#co/${s.t}">${s.t}</a>`:s.t}</b>${setT.has(s.t)?' <a href="#swing" class="pill p-buy" title="Swing setup today">setup</a>':''}</td><td class="small">${esc(s.name||'')}</td>
+     <td class="tiny muted">${esc(s.fn||'')}</td><td class="small"><span style="color:${SECC[s.sector]||'inherit'}">●</span> ${esc(secName(s.sector))}${s.sub?' · '+esc(s.sub):''}</td><td>${aniSel(s)}</td>
+     <td class="num">${qq?money(qq.c):'–'}</td><td class="num" style="color:var(--${qq&&qq.chg>=0?'buy':'bad'})">${qq?pct(qq.chg,1):''}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
+     <td class="small">${qq?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[qq.trend]||'–'):'–'}</td><td class="num">${qq&&qq.rsi!=null?Math.round(qq.rsi):'–'}</td>
+     <td class="num">${qq&&qq.turn20?'A$'+(qq.turn20/1e6).toFixed(1)+'m':'–'}</td>
+     <td>${co?'<span class="pill p-hold">on radar</span>':`<button onclick="addFromUniverse('${s.t}')">+ Radar</button>`}</td></tr>`}).join('');
+  const sc=(U.screen&&U.screen.items)||[];
+  const scRows=sc.map(x=>{const co=companyById(x.t),lp=co&&(lastPrice(x.t)||(uniQuote(x.t)&&{v:uniQuote(x.t).c})),e=co&&co.scenarios&&lp?evaluate(co,lp.v):null,u=st.find(s=>s.t===x.t)||{};
+    return `<tr><td>${aniIcon(u.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b><div class="tiny muted">${esc(x.name)}</div></td><td class="num">${x.npm>1?'>100%*':Math.round(x.npm*100)+'%'}</td><td class="num">${Math.round(x.gm*100)}%${/floor/.test(x.risk)?'+':''}</td>
+     <td class="small">${esc(x.pe)}<div class="tiny muted">${money(x.price)} · ${esc(x.priceDate)}</div></td><td class="small">${esc(x.why)}<div class="tiny" style="color:var(--warn)">Risk: ${esc(x.risk)}</div></td>
+     <td>${e?`<span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span><div class="tiny muted">buy ≤ ${money(e.buy)}</div>`:co?'<span class="tiny muted">price at next update</span>':`<button onclick="addFromUniverse('${x.t}')">+ Radar</button>`}</td>
+     <td class="tiny">${(x.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</td></tr>`}).join('');
+  const chip=(k,v,l,n)=>`<button class="${UF[k]===v?'primary':''}" style="padding:3px 8px" onclick="uniSet('${k}','${UF[k]===v?'':v}')">${l}${n!=null?` <span class="tiny">${n}</span>`:''}</button>`;
+  return `<div class="card"><div class="row"><h3 style="margin:0">ASX 300 — allocated by your rules</h3><span class="sp"></span><span class="tiny muted">${st.length} stocks · list as of ${fmtDate(U.asOf)} · quotes ${sw.scanDay?fmtDate(sw.scanDay):'arrive after the next evening update'}</span></div>
+   <p class="small">Every stock gets an ASX sector and an animal from its industry (miners and energy = 🐻 Bear, REITs = 🐘 Elephant to check against asset value, banks/telcos/utilities/staples = 🐢 Turtle, growers = 🐒 Monkey / 🐝 Insect, turnarounds = 🐍 Snake). This is a <b>first sort, auto-assigned — verify</b> before a stock joins the plan. Change any animal in the table and Save. Turtles and Snakes stay outside the 10-stock plan, as agreed.</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(S.cfg.animals).map(([k,a])=>chip('ani',k,a.icon+' '+a.label,cntA[k]||0)).join('')}</div></div>
+  <div class="card"><h3>💎 High margin and cheap for a reason — 10 picks (research ${fmtDate((U.screen||{}).asOf)})</h3>
+   <p class="small muted">${esc((U.screen||{}).rule||'')} Nine are imported as drafts on your radar (sleeve: watch); Aristocrat was already there. “+” after a gross margin = a floor (the company does not report gross profit, so EBITDA/operating margin is shown). *Pinnacle’s margin is a technical pass: most of its profit is its share of affiliates.</p>
+   <div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th class="num">Net margin</th><th class="num">Gross margin</th><th>Valuation</th><th>Why it is cheap</th><th>Site says</th><th>Sources</th></tr></thead><tbody>${scRows||'<tr><td colspan="7" class="muted">No screen in the file.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">
+    <select onchange="uniSet('sec',this.value)"><option value="">All sectors</option>${S.cfg.sectorList.map(([k,l])=>`<option value="${k}" ${UF.sec===k?'selected':''}>${esc(l)} (${cntS[k]||0})</option>`).join('')}</select>
+    <input placeholder="Search code, name, industry" value="${esc(UF.q||'')}" onchange="uniSet('q',this.value)" style="width:220px">
+    ${chip('only','radar','Only on radar')}${chip('only','setup','Only swing setups today',setT.size)}<span class="sp"></span><span class="tiny muted">${rows.length} shown</span></div>
+   <div style="overflow-x:auto;max-height:70vh;overflow-y:auto;margin-top:8px"><table><thead><tr><th>Code</th><th>Name</th><th>Industry (FNArena)</th><th>Sector</th><th>Animal</th><th class="num">Last</th><th class="num">Day</th><th class="num">vs 52w high</th><th>Trend</th><th class="num">RSI</th><th class="num">Turnover/day</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
+   <p class="tiny muted">${esc(U.source||'')}</p></div>`;
+}
+
+/* ---------------- swing */
+function swOpen(){ // open swing parcels from Records (buys tagged swing, not yet sold) + plans not yet bought
+  const L=ledger(),open=[];
+  for(const [t,ps] of Object.entries(L.open))for(const p of ps){const b=R.trades.find(x=>x.id===p.id);if(b&&b.strategy==='swing'&&p.left>1e-9)open.push({t,buy:b,left:p.left,unit:p.unit})}
+  return open;
+}
+function swClosed(){
+  const L=ledger(),byId=Object.fromEntries(R.trades.map(t=>[t.id,t]));const m={};
+  for(const r of L.realised){const b=byId[r.buyId];if(!b||b.strategy!=='swing')continue;const k=r.sellId+'|'+r.buyId;
+    const x=m[k]=m[k]||{t:r.t,buyDate:r.buyDate,sellDate:r.sellDate,qty:0,gain:0,risk:0,days:r.days,entry:+b.price,stop:+b.stop||null};x.qty+=r.qty;x.gain+=r.gain;x.risk+=b.stop?r.qty*Math.max(+b.price-+b.stop,0.0001):0}
+  return Object.values(m).map(x=>Object.assign(x,{R:x.risk?x.gain/x.risk:null})).sort((a,b)=>a.sellDate.localeCompare(b.sellDate));
+}
+function swStats(){
+  const c=swClosed(),n=c.length,w=c.filter(x=>x.gain>0).length,rs=c.filter(x=>x.R!=null).map(x=>x.R);
+  const fees=R.trades.filter(t=>t.strategy==='swing'||(t.side==='sell'&&c.some(x=>x.sellDate===t.date&&x.t===t.t))).reduce((a,t)=>a+(+t.fee||0),0);
+  let streak=0;for(let i=c.length-1;i>=0&&c[i].gain<=0;i--)streak++;
+  const last10=rs.slice(-10),exp10=last10.length?last10.reduce((a,b)=>a+b,0)/last10.length:null;
+  return {c,n,w,win:n?w/n:null,avgR:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,pnl:c.reduce((a,x)=>a+x.gain,0),fees,streak,exp10,avgDays:n?c.reduce((a,x)=>a+x.days,0)/n:null};
+}
+function addTradingDays(d0,n){const d=new Date(d0);let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return iso(d)}
+function swPlanFrom(i){const x=(S.swing.setups||[])[i];if(!x)return;S.swPlan=Object.assign({},x,{timeStop:addTradingDays(TODAY,swCfg().timeStopDays)});route();setTimeout(()=>{const e=$('#swplan');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
+function swPlanBlank(){const t=(prompt('ASX code for a swing plan:')||'').trim().toUpperCase();if(!t)return;const q=uniQuote(t)||{};const s=swCfg();const a=q.atr||((q.c||0)*0.03);
+  const e=q.c||null,stop=e?Math.round((e-s.atrMult*a)*100)/100:null;S.swPlan={t,type:'manual',why:'Your own setup',entry:e,limit:e,stop,target:e&&stop?Math.round((e+s.rr*(e-stop))*100)/100:null,timeStop:addTradingDays(TODAY,s.timeStopDays)};route()}
+function swRecalc(){const s=swCfg(),e=+$('#sp-entry').value,st=+$('#sp-stop').value;if(!(e>st&&st>0))return;const risk=e-st,mk=!S.swing||!S.swing.market||S.swing.market.up||!s.marketFilter;
+  const sh=Math.max(0,Math.min(Math.floor(s.capital*s.riskPct/100*(mk?1:0.5)/risk),Math.floor(s.capital*s.maxPosPct/100/e)));
+  $('#sp-sh').value=sh;$('#sp-tg').value=Math.round((e+s.rr*risk)*100)/100;$('#sp-info').innerHTML=`Risk ${money(sh*risk,0)} (${(sh*risk/s.capital*100).toFixed(1)}% of the swing pot) · position ${money(sh*e,0)}${sh*e<s.minTradeValue?' <b style="color:var(--warn)">— below '+money(s.minTradeValue,0)+': brokerage eats the edge</b>':''}`}
+function swSavePlan(){
+  const g=id=>($('#'+id)||{}).value, s=swCfg();
+  const ok=[...document.querySelectorAll('.sp-chk')].every(x=>x.checked);
+  if(!ok)return alert('Tick every checklist item first — that is the whole point of a plan.');
+  const p={id:rid(),t:(g('sp-t')||'').toUpperCase(),type:(S.swPlan||{}).type||'manual',entry:+g('sp-entry'),stop:+g('sp-stop'),target:+g('sp-tg'),shares:+g('sp-sh'),timeStop:g('sp-ts'),why:g('sp-why'),created:TODAY_ISO,status:'planned'};
+  if(!p.t||!(p.entry>p.stop&&p.stop>0)||!(p.target>p.entry))return alert('Ticker, entry, stop (below entry) and target (above entry) are needed.');
+  if(swOpen().length+R.swing.plans.filter(x=>x.status==='planned').length>=s.maxOpen&&!confirm(`Your plan allows ${s.maxOpen} open swing trades and you already have that many open or planned. Save anyway?`))return;
+  R.swing.plans.push(p);rSave();
+  if($('#sp-mail')&&$('#sp-mail').checked){S.swingWatch.trades=(S.swingWatch.trades||[]).filter(x=>x.t!==p.t);S.swingWatch.trades.push({t:p.t,stop:p.stop,target:p.target,timeStop:p.timeStop});markDirty('swing_watch')}
+  S.swPlan=null;toast('Swing plan saved. Place a limit buy ≤ '+money(p.entry)+' in CommSec, then record the contract note as a Swing trade.');route()}
+function swCancel(id){const p=R.swing.plans.find(x=>x.id===id);if(!p||!confirm('Remove this plan?'))return;p.status='cancelled';rSave();swUnwatch(p.t);route()}
+function swUnwatch(t){if(!S.swingWatch||!(S.swingWatch.trades||[]).some(x=>x.t===t))return;S.swingWatch.trades=S.swingWatch.trades.filter(x=>x.t!==t);markDirty('swing_watch')}
+function swCfgSet(k,v){S.cfg.swing=Object.assign({},swCfg(),{[k]:typeof SWD[k]==='boolean'?!!v:+v});markDirty('config');route()}
+function swActive(t){return R.swing.plans.find(p=>p.t===t&&(p.status==='planned'||p.status==='open'))}
+
+function viewSwing(){
+  swHousekeep();
+  const s=swCfg(),sw=S.swing||{},mk=sw.market||{},st=swStats(),open=swOpen(),plans=R.swing.plans.filter(p=>p.status==='planned');
+  const room=s.maxOpen-open.length-plans.length;
+  const banners=[];
+  if(st.exp10!=null&&st.c.length>=10&&st.exp10<0)banners.push(`<div class="banner b-bad"><b>Stop swing trading for a month.</b> Your last 10 swing trades averaged ${st.exp10.toFixed(2)}R — the plan is losing money. Review the journal before the next trade.</div>`);
+  else if(st.streak>=3)banners.push(`<div class="banner b-warn"><b>${st.streak} losses in a row — pause for a week.</b> Check you followed the plan (entry, stop, size) before trading again.</div>`);
+  if(sw.market&&!mk.up)banners.push(`<div class="banner b-warn"><b>Market filter:</b> ${esc(sw.benchmark||'VAS')} is below its 200-day average (${money(mk.c)} vs ${money(mk.sma200)}). The plan uses <b>half size</b> and favours fewer trades.</div>`);
+  const setRows=(sw.setups||[]).map((x,i)=>{const co=companyById(x.t),e=co&&co.scenarios?evaluate(co,x.entry):null,act=swActive(x.t);
+    return `<tr style="${x.tooSmall?'opacity:.6':''}"><td>${aniIcon(x.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b><div class="tiny muted">${esc(x.name||'')}</div></td>
+     <td><span class="pill ${x.type==='breakout'?'p-buy':'p-hold'}">${x.type}</span><div class="tiny muted">${esc(x.why)}</div></td>
+     <td class="num">${money(x.entry)}<div class="tiny muted">limit ≤ ${money(x.limit)}</div></td><td class="num" style="color:var(--bad)">${money(x.stop)}</td><td class="num" style="color:var(--buy)">${money(x.target)}</td>
+     <td class="num">${(+x.shares).toLocaleString()}<div class="tiny muted">${money(x.value,0)}</div></td><td class="num">${money(x.atRisk,0)}</td><td class="num">${x.rsi!=null?Math.round(x.rsi):'–'}</td>
+     <td class="small">${e?`value view: <span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span>`:''}${x.tooSmall?'<div class="tiny" style="color:var(--warn)">below minimum trade size</div>':''}</td>
+     <td>${act?'<span class="pill p-hold">planned</span>':`<button ${room<=0?'title="Max open reached"':''} onclick="swPlanFrom(${i})">Plan →</button>`}</td></tr>`}).join('');
+  const P=S.swPlan;
+  const plan=P?`<div class="card" id="swplan" style="border:2px solid var(--sc)"><h3>📝 Swing plan: ${esc(P.t)} (${esc(P.type)})</h3><p class="small muted">${esc(P.why||'')}</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="chk">Stock <input id="sp-t" value="${esc(P.t)}" style="width:70px"></label>
+    <label class="chk">Buy limit ≤ <input type="number" step="0.005" id="sp-entry" value="${P.limit||P.entry||''}" oninput="swRecalc()" style="width:90px"></label>
+    <label class="chk">Stop <input type="number" step="0.005" id="sp-stop" value="${P.stop||''}" oninput="swRecalc()" style="width:90px"></label>
+    <label class="chk">Target <input type="number" step="0.005" id="sp-tg" value="${P.target||''}" style="width:90px"></label>
+    <label class="chk">Shares <input type="number" id="sp-sh" value="${P.shares||''}" style="width:90px"></label>
+    <label class="chk">Time limit <input type="date" id="sp-ts" value="${P.timeStop||''}"></label></div>
+   <div class="small" id="sp-info" style="margin:6px 0"></div>
+   <input id="sp-why" placeholder="Why this trade, in one line (goes in the journal)" value="${esc(P.why||'')}" style="width:100%">
+   <div class="small" style="margin-top:8px"><b>Checklist — all must be true:</b>
+    ${[`Market filter checked (${mk.up===false?'market weak → half size':'market above 200-day'})`,`No results, AGM, trading update or ex-dividend for ${esc(P.t)} in the next 5 trading days (check its announcements)`,
+       `This keeps me at or under ${s.maxOpen} open swing trades`,`I will put the stop in CommSec as a conditional sell (stop-loss) at ${money(P.stop)} — or act on the email the same day`,
+       `The loss if stopped is OK and I will not average down or move the stop lower`,`Buy is a limit order; if it is not filled in 2 sessions, the plan expires`].map(x=>`<label class="chk" style="display:block;margin:3px 0"><input type="checkbox" class="sp-chk"> ${x}</label>`).join('')}</div>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="sp-mail" checked> Email me when the stop, target or time limit is hit <span class="tiny muted">(publishes only ticker, stop, target and date to the public repo — no shares, no cost)</span></label>
+   <div class="row" style="margin-top:8px"><button class="primary" onclick="swSavePlan()">Save plan</button><button onclick="S.swPlan=null;route()">Cancel</button></div></div>`:'';
+  const openRows=open.map(o=>{const q=uniQuote(o.t),lp=q?q.c:(lastPrice(o.t)||{}).v,b=o.buy,risk=b.stop?(+b.price-b.stop):null,r=lp&&risk?(lp-b.price)/risk:null,held=days(pd(b.date),TODAY);
+    let act='Hold — stop and target in place';if(lp&&b.stop&&lp<=b.stop)act='<b style="color:var(--bad)">Stop hit — sell next session</b>';else if(lp&&b.target&&lp>=b.target)act='<b style="color:var(--buy)">Target hit — sell half or all, move stop to entry</b>';else if(b.timeStop&&TODAY_ISO>=b.timeStop)act='<b style="color:var(--warn)">Time limit — exit</b>';else if(r!=null&&r>=1)act='Up 1R+: move the stop to your entry';
+    return `<tr><td><b>${o.t}</b></td><td>${fmtDate(b.date)}<div class="tiny muted">${held} days</div></td><td class="num">${(+o.left).toLocaleString()} @ ${money(b.price)}</td><td class="num">${money(b.stop)}</td><td class="num">${money(b.target)}</td><td class="num">${lp?money(lp):'–'}</td><td class="num">${r!=null?r.toFixed(2)+'R':'–'}</td><td class="small">${b.timeStop?fmtDate(b.timeStop):'–'}</td><td class="small">${act}</td></tr>`}).join('');
+  const planRows=plans.map(p=>`<tr><td><b>${p.t}</b> <span class="tiny muted">${esc(p.type)}</span></td><td class="small">${fmtDate(p.created)}</td><td class="num">≤ ${money(p.entry)} × ${(+p.shares).toLocaleString()}</td><td class="num">${money(p.stop)}</td><td class="num">${money(p.target)}</td><td class="small">${fmtDate(p.timeStop)}</td><td class="small">${esc(p.why||'')}</td><td><a href="#trade/${p.t}">Record buy →</a> <button onclick="swCancel('${p.id}')">✕</button></td></tr>`).join('');
+  const closed=st.c.slice(-12).reverse().map(x=>`<tr><td><b>${x.t}</b></td><td class="small">${fmtDate(x.buyDate)} → ${fmtDate(x.sellDate)}</td><td class="num">${(+x.qty).toLocaleString()}</td><td class="num" style="color:var(--${x.gain>=0?'buy':'bad'})">${money(x.gain,0)}</td><td class="num">${x.R!=null?x.R.toFixed(2)+'R':'–'}</td><td class="num">${x.days}</td></tr>`).join('');
+  const inp=(k,l,step,w)=>`<label class="chk">${l} <input type="number" step="${step||1}" value="${s[k]}" onchange="swCfgSet('${k}',this.value)" style="width:${w||80}px"></label>`;
+  return banners.join('')+`
+  <div class="card"><div class="row"><h3 style="margin:0">📈 Swing trading — a small, separate pot with hard rules</h3><span class="sp"></span><button onclick="swPlanBlank()">+ Plan my own setup</button></div>
+   <p class="small">Swing trades last days to a few weeks and are about <b>price behaviour</b>, not value. They sit outside the 10-stock value plan, in their own pot of <b>${money(s.capital,0)}</b>. Each trade risks <b>${money(s.capital*s.riskPct/100,0)}</b> (${s.riskPct}% of the pot ≈ ${(s.capital*s.riskPct/100/((S.cfg.portfolio||{}).paperCapital||500000)*100).toFixed(2)}% of the A$500k plan). At most <b>${s.maxOpen}</b> open trades. Scan: ${sw.scannedAt?`${fmtDate(sw.scanDay)} (${(sw.setups||[]).length} setups; ${sw.missing||0} stocks without prices)`:'runs after the evening update once <code>universe.json</code> is uploaded'} · market: ${sw.market?(mk.up?'<span class="pill p-buy">above 200-day</span>':'<span class="pill p-warn">below 200-day</span>'):'–'}</p></div>
+  ${plan}
+  <div class="card"><h3>🔎 Setups for the next session</h3>${setRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Setup</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Shares</th><th class="num">Risk</th><th class="num">RSI</th><th>Notes</th><th></th></tr></thead><tbody>${setRows}</tbody></table></div>`:'<p class="small muted">No setups today. No setup = no trade.</p>'}
+   <p class="tiny muted">Sizes follow your plan (risk ÷ (entry − stop), capped at ${s.maxPosPct}% of the pot). Liquidity filter: average turnover ≥ ${money(s.minTurnover,0)} a day, price ≥ ${money(s.minPrice)}. A setup is a candidate, not an order.</p></div>
+  <div class="card"><h3>Open swing trades</h3>${openRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Bought</th><th class="num">Units @</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Last</th><th class="num">Now</th><th>Time limit</th><th>Plan says</th></tr></thead><tbody>${openRows}</tbody></table></div>`:'<p class="small muted">None. Record a buy in Buy & Sell with strategy “Swing” to track it here.</p>'}
+    ${planRows?`<h4 style="margin:12px 0 4px">Planned (not bought yet)</h4><table><tbody>${planRows}</tbody></table>`:''}</div>
+   <div class="card"><h3>Your swing results</h3>${st.n?`<div class="kpis"><div><b>${st.n}</b><span>closed</span></div><div><b>${st.win!=null?Math.round(st.win*100)+'%':'–'}</b><span>win rate</span></div><div><b>${st.avgR!=null?st.avgR.toFixed(2)+'R':'–'}</b><span>average R</span></div><div><b style="color:var(--${st.pnl>=0?'buy':'bad'})">${money(st.pnl,0)}</b><span>net P&L</span></div><div><b>${st.avgDays!=null?Math.round(st.avgDays):'–'}</b><span>days held</span></div></div>
+     <table style="margin-top:8px"><thead><tr><th>Stock</th><th>Dates</th><th class="num">Units</th><th class="num">P&L</th><th class="num">R</th><th class="num">Days</th></tr></thead><tbody>${closed}</tbody></table>`:'<p class="small muted">No closed swing trades yet. The plan is judged on <b>average R</b> after 20+ trades: above +0.3R is working; below 0 means stop.</p>'}</div>
+  <div class="card"><h3>The plan (edit the numbers; Save to keep)</h3>
+   <div class="row" style="gap:10px;flex-wrap:wrap">${inp('capital','Swing pot A$',1000,100)}${inp('riskPct','Risk per trade %',0.25)}${inp('maxOpen','Max open',1,60)}${inp('atrMult','Stop = ATR ×',0.25)}${inp('rr','Target = risk ×',0.25)}${inp('timeStopDays','Time limit (trading days)',1)}${inp('minTradeValue','Min trade A$',1000,90)}${inp('minTurnover','Min turnover A$/day',500000,110)}</div>
+   <ol class="small" style="margin-top:10px">
+    <li><b>Setup A — pullback in an uptrend:</b> price above its 200-day average and the 50-day above the 200-day; RSI(14) dips under ${s.rsiLow} and turns up on an up-day. Buy next session with a limit ≤ close + ¼ ATR.</li>
+    <li><b>Setup B — breakout:</b> close above the highest close of the last ${s.breakoutDays} days on at least ${s.volMult}× normal volume, above the 50-day average.</li>
+    <li><b>Stop:</b> entry − ${s.atrMult} × ATR(14), entered in CommSec as a conditional (stop-loss) order. Never moved down.</li>
+    <li><b>Exit:</b> sell half at the target (${s.rr}R) and move the stop to entry on the rest; or exit everything at the stop, or after ${s.timeStopDays} trading days — whichever comes first.</li>
+    <li><b>Size:</b> shares = risk ÷ (entry − stop); never more than ${s.maxPosPct}% of the pot in one stock; skip trades under ${money(s.minTradeValue,0)} (CommSec’s A$19.95–29.95 each way is ~0.4–0.6% of a small trade).</li>
+    <li><b>Market filter:</b> when ${esc(sw.benchmark||'VAS')} is below its 200-day average, half size.</li>
+    <li><b>Avoid:</b> results, AGMs, trading updates, ex-dividend dates, rare-disease readouts and trading halts inside the holding window.</li>
+    <li><b>Journal:</b> every swing trade is recorded with strategy “Swing”, its stop and target. Review the stats monthly. Stop after 3 losses in a row (one week) or if the last 10 trades average below 0R (one month).</li></ol>
+   <details class="small"><summary><b>Honest notes before you start</b></summary>
+    <ul><li>Your CommSec statement shows <b>35 trades in about five months</b> and <b>A$949 of brokerage</b>. Swing trading adds turnover by design, so it is fenced off here: a fixed pot, a maximum of ${s.maxOpen} trades, and automatic pauses. If the long-term plan starts getting traded like a swing pot, that is the warning sign.</li>
+     <li>Most retail swing traders lose money after costs. Expect a win rate around 40–50%; the edge has to come from winners (2R) being bigger than losers (1R). Judge it after 20+ trades, not 3.</li>
+     <li><b>Tax:</b> ZRPL gets no CGT discount either way, but frequent trading can lead the ATO to treat the company as a share <i>trader</i> (gains become ordinary income and shares trading stock). That changes how your capital losses brought forward can be used. Ask your accountant before the first swing trade.</li>
+     <li>The robot scans after the close using free data (Yahoo/Stooq). Prices can be missing or a day late. Always check the live price in CommSec before placing an order.</li></ul></details></div>`;
+}
+function tStrat(){const sw=$('#t-strat').value==='swing';$('#t-swing').style.display=sw?'':'none';if(sw){const p=swActive(($('#t-tk').value||'').trim().toUpperCase());if(p){$('#t-stop').value=p.stop;$('#t-tg').value=p.target;$('#t-ts').value=p.timeStop}else if(!$('#t-ts').value)$('#t-ts').value=addTradingDays(TODAY,swCfg().timeStopDays)}}
+function swTag(t,strat,stop,tg,ts){
+  if(strat!=='swing')return;
+  t.strategy='swing';
+  if(t.side==='buy'){const p=swActive(t.t)||{};t.stop=stop||p.stop||null;t.target=tg||p.target||null;t.timeStop=ts||p.timeStop||addTradingDays(pd(t.date)||TODAY,swCfg().timeStopDays);
+    if(!t.stop){const v=+prompt(`Swing trades need a stop. Stop price for ${t.t}?`,'');if(v>0)t.stop=v}
+    t.reviewOn=t.timeStop||t.reviewOn}
+}
+function swHousekeep(){ // plans that became trades, and email watches with nothing left open
+  const open=swOpen();let ch=false;
+  for(const p of R.swing.plans)if(p.status==='planned'&&open.some(o=>o.t===p.t&&o.buy.date>=p.created)){p.status='open';ch=true}
+  for(const p of R.swing.plans)if(p.status==='open'&&!open.some(o=>o.t===p.t)){p.status='closed';ch=true;swUnwatch(p.t)}
+  for(const p of R.swing.plans)if(p.status==='planned'&&days(pd(p.created),TODAY)>4){p.status='expired';ch=true;swUnwatch(p.t)}
+  if(ch)LS.set(RK,R);
+}
+
 </script>
 </body>
 </html>
