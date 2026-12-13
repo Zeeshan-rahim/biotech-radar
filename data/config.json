@@ -55,8 +55,8 @@
   "phaseAdj": {
    "P1": 0.35,
    "P2": 0.55,
-   "P3": 1.0,
-   "DEV": 1.0,
+   "P3": 1,
+   "DEV": 1,
    "NDA": 1.6
   },
   "mods": {
@@ -66,7 +66,7 @@
    },
    "samePos3": {
     "label": "Same drug already won a Phase 3",
-    "odds": 3.0
+    "odds": 3
    },
    "partner": {
     "label": "Big-pharma partner involved",
@@ -412,7 +412,7 @@
    "type": "Medium grower (8–15%)"
   },
   "insect": {
-   "icon": "🐜",
+   "icon": "🐝",
    "label": "Insect",
    "type": "Fast grower (15%+)"
   }
@@ -473,10 +473,18 @@
    "targetReturn": 0.15,
    "maxYears": 3,
    "note": "Tracked, not a portfolio slot."
+  },
+  "core": {
+   "label": "Core ETF / income (outside the 10-stock plan)",
+   "slots": 0,
+   "weight": 0,
+   "targetReturn": 0.07,
+   "maxYears": 10,
+   "note": "Simple franked income; not a value bet."
   }
  },
  "portfolio": {
-  "paperCapital": 500000,
+  "paperCapital": 50000,
   "cashWeight": 6,
   "minWeight": 2,
   "maxWeight": 18,
@@ -486,7 +494,10 @@
   "insectMcapMin": 50,
   "insectMcapMax": 500,
   "benchmark": "VAS",
-  "benchmarkLabel": "Vanguard Australian Shares ETF (ASX 300)"
+  "benchmarkLabel": "Vanguard Australian Shares ETF (ASX 300)",
+  "capital": 50000,
+  "minPosition": 5000,
+  "maxStocks": 6
  },
  "gates": {
   "monkey": [
@@ -534,7 +545,7 @@
    [
     "peg",
     "<=",
-    1.0,
+    1,
     "PEG ≤ 1.0"
    ],
    [
@@ -678,5 +689,32 @@
    "close",
    "Close or dispose of a losing operation"
   ]
- ]
+ ],
+ "swing": {
+  "enabled": true,
+  "capital": 20000,
+  "riskPct": 2.5,
+  "maxOpen": 2,
+  "maxPosPct": 40,
+  "minTradeValue": 5000,
+  "atrMult": 2,
+  "rr": 2,
+  "timeStopDays": 15,
+  "minTurnover": 5000000,
+  "minPrice": 1,
+  "volMult": 1.5,
+  "rsiLow": 40,
+  "breakoutDays": 55,
+  "marketFilter": true,
+  "maxSetupsEmail": 6,
+  "dipEnabled": true,
+  "dipFallPct": 8,
+  "dipSize": 10000,
+  "dipSizeWeak": 10000,
+  "dipStopPct": 8,
+  "dipTakePct": 5,
+  "dipStretchPct": 10,
+  "dipDays": 10,
+  "dipNewsDayPct": 6
+ }
 }
