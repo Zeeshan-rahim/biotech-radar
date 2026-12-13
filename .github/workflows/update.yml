@@ -2,6 +2,7 @@ name: Update radar
 
 on:
   schedule:
+    - cron: '40 21 * * 0-4'   # 7:40 am Brisbane, Mon-Fri: pre-open plan email (after Wall Street closes)
     - cron: '47 22 * * 0-4'   # 8:47 am Brisbane, Mon-Fri (after pre-open announcements)
     - cron: '17 7 * * 1-5'    # 5:17 pm Brisbane, Mon-Fri (after the close)
   workflow_dispatch: {}        # "Run workflow" button, and the page's "Update now"
@@ -30,7 +31,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           STOOQ_APIKEY: ${{ secrets.STOOQ_APIKEY }}   # optional: free key from stooq.com
-        run: python scripts/update.py
+        run: python scripts/update.py ${{ github.event.schedule == '40 21 * * 0-4' && '--preopen' || '' }}
       - name: Save data back to the repository
         run: |
           git config user.name "radar-bot"
