@@ -1,34 +1,32 @@
 {
- "lastRun": "2026-12-13T11:40+11:00",
- "errors": [
-  "Swing scan: prices missing for 299 of 299 stocks (price sources busy) - setups may be incomplete"
- ],
+ "lastRun": "2026-12-13T17:37+11:00",
+ "errors": [],
  "notes": [
   "NEU: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "DXB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "EMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CU6: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "LTP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "ALL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PXA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "BHP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CLW: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VNT: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "SOL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VHY: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "ASX: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "WTC: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "DRR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "GQG: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "RMD: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CUV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CAR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "REA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "NWL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "HUB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PNI: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VAS: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price"
+  "DXB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "EMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "CU6: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "LTP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "ALL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "PXA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "BHP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "CLW: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "VNT: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "SOL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "VHY: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "ASX: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "WTC: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "DRR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "GQG: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "RMD: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "CUV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "CAR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "REA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "NWL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "HUB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "PMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "PNI: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price",
+  "VAS: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: <urlopen error timed out>) - used ASX last price"
  ],
  "sources": {
   "NEU": {
@@ -131,8 +129,8 @@
    "price": "ASX last price (history builds up each run)"
   }
  },
- "newAnnouncements": 3,
- "newProposals": 6,
+ "newAnnouncements": 0,
+ "newProposals": 0,
  "pendingProposals": 10,
- "alerts": 4
+ "alerts": 0
 }

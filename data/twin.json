@@ -1,105 +1,17 @@
 {
- "capital": 500000.0,
- "cash": 479997.39,
- "start": "2026-11-23",
- "holdings": {
-  "EMV": {
-   "shares": 14134,
-   "cost": 1.4152122541389558,
-   "date": "2026-11-23",
-   "sleeve": "device"
-  }
- },
- "trades": [
-  {
-   "date": "2026-11-23",
-   "priceDate": "2026-11-23",
-   "t": "EMV",
-   "side": "buy",
-   "shares": 14134,
-   "price": 1.415,
-   "fee": 3.0,
-   "reason": "signal Buy at A$1.415 (insect, device sleeve, 4% weight)"
-  }
- ],
+ "capital": 50000.0,
+ "cash": 50000.0,
+ "start": "2026-12-13",
+ "holdings": {},
+ "trades": [],
  "history": [
   [
-   "2026-11-23",
-   499997.0,
-   500000.0
-  ],
-  [
-   "2026-11-24",
-   500209.01,
-   506686.13
-  ],
-  [
-   "2026-11-25",
-   500209.01,
-   507345.32
-  ],
-  [
-   "2026-11-26",
-   499572.98,
-   508098.69
-  ],
-  [
-   "2026-11-27",
-   498159.58,
-   515585.27
-  ],
-  [
-   "2026-11-30",
-   497664.89,
-   518410.4
-  ],
-  [
-   "2026-12-01",
-   500067.67,
-   522365.57
-  ],
-  [
-   "2026-12-02",
-   499572.98,
-   529428.38
-  ],
-  [
-   "2026-12-03",
-   499926.33,
-   532677.28
-  ],
-  [
-   "2026-12-04",
-   499643.65,
-   535596.57
-  ],
-  [
-   "2026-12-07",
-   499926.33,
-   536397.02
-  ],
-  [
-   "2026-12-08",
-   499360.97,
-   534843.21
-  ],
-  [
-   "2026-12-09",
-   500067.67,
-   532018.08
-  ],
-  [
-   "2026-12-10",
-   499643.65,
-   532959.79
-  ],
-  [
    "2026-12-11",
-   498371.59,
-   518080.8
+   50000.0,
+   50000.0
   ]
  ],
- "benchStart": 106.19,
- "rules": "Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. Stake brokerage charged.",
+ "benchStart": 110.03,
+ "rules": "Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. CommSec brokerage charged.",
  "lastDay": "2026-12-11"
 }
