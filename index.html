@@ -1650,7 +1650,7 @@ function viewSwing(){
   ${preopenCard()}
   ${plan}
   ${robotCard()}
-  ${swDipCard()}
+  ${dipSummaryCard()}
   <div class="card"><h3>🔎 Setups for the next session</h3>${setRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Setup</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Shares</th><th class="num">Risk</th><th class="num">RSI</th><th>Notes</th><th></th></tr></thead><tbody>${setRows}</tbody></table></div>`:'<p class="small muted">No setups today. No setup = no trade.</p>'}
    <p class="tiny muted">Sizes follow your plan (risk ÷ (entry − stop), capped at ${s.maxPosPct}% of the pot). Liquidity filter: average turnover ≥ ${money(s.minTurnover,0)} a day, price ≥ ${money(s.minPrice)}. A setup is a candidate, not an order.</p></div>
   <div class="card"><h3>Open swing trades</h3>${openRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Bought</th><th class="num">Units @</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Last</th><th class="num">Now</th><th>Time limit</th><th>Plan says</th></tr></thead><tbody>${openRows}</tbody></table></div>`:'<p class="small muted">None. Record a buy in Buy & Sell with strategy “Swing” to track it here.</p>'}
@@ -1701,6 +1701,10 @@ function swHousekeep(){ // plans that became trades, and email watches with noth
 }
 
 
+function dipSummaryCard(){const s=swCfg(),q=uniStocks().filter(dipOK).map(x=>({t:x.t,d:uniQuote(x.t)?dipStatus(x.t,uniQuote(x.t),s):null})),k=v=>q.filter(x=>x.d&&x.d.st===v).map(x=>x.t);
+  const Q=k('qualifies'),A=k('armed'),open=swOpen().filter(o=>o.buy.setup==='dip').length;
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:10px"><h3 style="margin:0">📉 Dip trades</h3><span class="small">${Q.length?`<span class="pill p-buy">${Q.length} qualify</span> ${Q.join(', ')}`:'<span class="muted">none qualify</span>'}${A.length?` · <span class="pill p-warn">${A.length} armed</span> ${A.join(', ')}`:''} · ${open} open</span><span class="sp"></span><a href="#asx100"><button class="primary">Open the ASX 100 dips list →</button></a></div>
+   <p class="tiny muted" style="margin:6px 0 0">One list for dips, on the ASX 100 dips tab. This Swing tab is for swing setups A and B only.</p></div>`}
 function swDipCard(){
   const s=swCfg(),U=S.universe||{},dw=U.dipWatch,st=uniStocks(),by=Object.fromEntries(st.map(x=>[x.t,x]));
   const live=st.filter(x=>dipOK(x)&&uniQuote(x.t)&&uniQuote(x.t).chg5!=null).map(x=>({t:x.t,chg5:dipFell(uniQuote(x.t)),c:uniQuote(x.t).c})).sort((a,b)=>a.chg5-b.chg5).slice(0,8);
@@ -1768,13 +1772,16 @@ function viewAsx100(){
   const U=S.universe;
   if(!U)return `<div class="card"><h3>ASX list not found</h3><p class="small">Upload <code>universe.json</code> to the <code>data</code> folder on GitHub, then refresh.</p></div>`;
   const s=swCfg(),sw=S.swing||{},mk=sw.market||{},fall=s.dipFallPct/100,near=Math.min(0.05,fall*0.6);
-  const dw=U.dipWatch,dwFresh=dw&&dw.asOf&&days(pd(dw.asOf),TODAY)<=7,res=Object.fromEntries(((dw&&dw.items)||[]).map(x=>[x.t,x]));
+  const dw=U.dipWatch,dwAge=dw&&dw.asOf?days(pd(dw.asOf),TODAY):99,dwFresh=dwAge<=7,res=Object.fromEntries(((dw&&dw.items)||[]).map(x=>[x.t,x]));
   const open=swOpen().filter(o=>o.buy.setup==='dip'),plans=R.swing.plans.filter(p=>p.status==='planned'&&p.type==='dip');
   const heldT=new Set(open.map(o=>o.t)),planT=new Set(plans.map(p=>p.t)),setT=new Set((sw.setups||[]).filter(x=>x.type==='dip').map(x=>x.t));
   const room=swRoom('dip');
   const all=uniStocks().filter(dipOK).map(x=>{const q=uniQuote(x.t);const c5=q&&q.chg5!=null?q.chg5:null;
     const ds=q?dipStatus(x.t,q,s):null;const ck={why:ds?ds.why:''};const st=heldT.has(x.t)?'held':planT.has(x.t)?'planned':ds?(ds.st==='qualifies'&&dipSectorTaken(x.t)?'sector':ds.st):c5!=null&&c5<=-near?'near':'';return Object.assign({},x,{q,c5:q?dipFell(q):c5,st,ck})});
-  all.sort((a,b)=>(a.c5==null)-(b.c5==null)||(a.c5||0)-(b.c5||0));
+  const RANK={qualifies:0,armed:1,sector:2,near:3,held:4,planned:5,bounced:6,skip:7,'':8};
+  const priced=all.filter(x=>x.q).length,noPrices=priced<all.length*0.2;
+  const rRank=x=>{const v=((dwFresh&&res[x.t])||{}).verdict||'';return /qualif/.test(v)?0:/near/.test(v)?1:/skip/.test(v)?2:3};
+  all.sort((a,b)=>(RANK[a.st]??8)-(RANK[b.st]??8)||(!a.q)-(!b.q)||(noPrices?rRank(a)-rRank(b):0)||(a.c5==null)-(b.c5==null)||(a.c5||0)-(b.c5||0)||a.t.localeCompare(b.t));
   const n=k=>all.filter(x=>x.st===k).length;
   const rows=all.filter(x=>!A1F.f||(A1F.f==='etf'?x.etf:x.st===A1F.f)).map(x=>{const q=x.q,co=companyById(x.t),r=dwFresh?res[x.t]:null,off=q&&q.hi52?q.c/q.hi52-1:null;
     const news=q&&q.worstDay5!=null&&q.worstDay5<=-s.dipNewsDayPct/100;
@@ -1785,7 +1792,7 @@ function viewAsx100(){
      <td class="num">${q?money(q.c):'–'}</td><td class="num" style="color:var(--${q&&q.chg>=0?'buy':'bad'})">${q?pct(q.chg,1):''}</td>
      <td class="num" style="${x.st==='qualifies'?'color:var(--bad);font-weight:700':''}">${x.c5!=null?pct(x.c5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
      <td class="small">${q?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[q.trend]||'–'):'–'}</td><td class="num">${q&&q.rsi!=null?Math.round(q.rsi):'–'}</td>
-     <td class="small">${pill}${news&&x.st==='qualifies'?' <span class="tiny" style="color:var(--warn)">one day fell '+pct(-q.worstDay5,1).replace('+','')+' — check news</span>':''}${r?`<div class="tiny"><b>${esc(r.verdict)}</b>: ${esc(r.why)}</div>`:''}</td><td>${btn}</td></tr>`}).join('');
+     <td class="small">${pill}${news&&x.st==='qualifies'?' <span class="tiny" style="color:var(--warn)">one day fell '+pct(-q.worstDay5,1).replace('+','')+' — check news</span>':''}${r?`<div class="tiny muted" style="margin-top:2px">📝 <i>Research ${fmtDate(dw.asOf)}${dwAge>2?' (old)':''}:</i> ${esc(r.verdict)} — ${esc(r.why)}</div>`:''}${!q?'<span class="tiny muted">no price yet</span>':''}</td><td>${btn}</td></tr>`}).join('');
   const openRows=open.map(o=>{const q=uniQuote(o.t),lp=q?q.c:(lastPrice(o.t)||{}).v,b=o.buy,ch=lp?lp/b.price-1:null,held=days(pd(b.date),TODAY);
     const left=b.timeStop?Math.max(0,Math.round(days(TODAY,pd(b.timeStop))*5/7)):null;
     return `<tr><td><b>${o.t}</b></td><td>${fmtDate(b.date)}<div class="tiny muted">${held} days ago</div></td><td class="num">${(+o.left).toLocaleString()} @ ${money(b.price)}</td><td class="num" style="color:var(--bad)">${money(b.stop)}</td><td class="num" style="color:var(--buy)">${money(b.target)}–${money(b.stretch)}</td><td class="num">${lp?money(lp):'–'}</td><td class="num" style="color:var(--${ch>=0?'buy':'bad'})">${ch!=null?pct(ch,1):'–'}</td><td class="small">${b.timeStop?fmtDate(b.timeStop)+`<div class="tiny muted">~${left} trading days left</div>`:'–'}</td><td class="small">${dipAct(b,lp)}</td></tr>`}).join('');
@@ -1807,6 +1814,7 @@ function viewAsx100(){
     <li><b>Limits:</b> all open trades together may lose at most ${s.heatPct}% of ZRPL capital (${money(swHeatCap(),0)}) if every stop is hit; max ${s.dipMaxOpenWeak} dips when the market is weak; no new trades for ${s.ddPauseDays} trading days after a ${s.ddPausePct}% fall from your best result.</li>
     <li><b>Never</b> add to a position that is falling.</li></ol>
    <div class="kpis" style="margin-top:10px"><div><b>${n('qualifies')}</b><span>qualify now</span></div><div><b>${n('near')}</b><span>near (−${Math.round(near*100)}% or more)</span></div><div><b>${open.length}</b><span>open dips</span></div><div><b>${plans.length}</b><span>planned</span></div><div><b>${sw.market?(mk.up?'▲':'▼'):'–'}</b><span>market ${sw.market?(mk.up?'above':'below')+' 200-day':''}</span></div></div></div>
+  ${noPrices?`<div class="banner b-warn"><b>No closing prices yet${sw.scanDay?' (last scan '+fmtDate(sw.scanDay)+')':''}.</b> Statuses (qualifies / armed / near) need the evening scan, which runs after the close (about 5:20 pm Brisbane). Until then the counts show 0 and the list below is sorted by the dated research notes (📝), which are <b>not</b> live signals.</div>`:''}
   ${routineCard()}
   ${preopenCard(i=>i.type==='dip'||(i.hold&&i.hold.kind==='dip'))}
   ${swPlanForm()}
