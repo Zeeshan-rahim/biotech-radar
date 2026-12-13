@@ -709,15 +709,16 @@
   "maxSetupsEmail": 6,
   "dipEnabled": true,
   "dipFallPct": 8,
-  "dipSize": 10000,
+  "dipSize": 15000,
   "dipSizeWeak": 10000,
   "dipStopPct": 8,
   "dipTakePct": 5,
   "dipStretchPct": 10,
-  "dipDays": 63,
+  "dipDays": 20,
   "dipNewsDayPct": 6,
   "dipPot": 30000,
   "dipMaxOpen": 3,
-  "dipRulesV": 2
+  "dipRulesV": 4,
+  "dipRisk": 800
  }
 }
