@@ -1784,6 +1784,9 @@ Please research with current sources:
 6. Verdict for my dip rules: "buy", "wait" or "skip", with the buy limit, stop and take-profit prices.
 Reply with a short summary AND an import block for my app:
 {"kind":"zrpl-update","label":"Research ${t} ${TODAY_ISO}","research":{"${t}":{"asOf":"YYYY-MM-DD","verdict":"buy|wait|skip","summary":"","whyFell":"","news":[""],"dates":[{"date":"YYYY-MM-DD","what":""}],"valuation":"","bull":[""],"bear":[""],"plan":{"buyBelow":0,"stop":0,"takeProfit":0,"sellBy":0},"sources":[""]}}}`}
+function importFile(f){if(!f)return;f.text().then(t=>importUpdate(t)).catch(e=>alert('Could not read that file: '+e.message))}
+function rqPaste(e){const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length){e.preventDefault();return importFile(fs[0])}
+  setTimeout(()=>{const v=$('#rq-imp').value;if(/zrpl-update/.test(v))importUpdate(v);else if(v.trim())toast('That text has no import block — copy the whole block that starts with {"kind":"zrpl-update"')},30)}
 function copyResearch(t){const p=researchPrompt(t);const box=$('#rq-box');if(box){box.style.display='block';box.querySelector('textarea').value=p}
   (navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>toast('Research request copied — paste it into Claude (ZRPL investing project)'),()=>toast('Select the text below and copy it'))}
 function viewStock(t){
@@ -1824,7 +1827,11 @@ function viewStock(t){
      ${(r.sources||[]).length?`<p class="tiny muted">Sources: ${(r.sources||[]).map((z,i)=>`<a href="${esc(z)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`
     :dwi?'':'<p class="small muted" style="margin-top:8px">No deep research yet. Press the button, or ask in the Monday review.</p>'}
    ${dwi?`<p class="small"><span class="pill ${/qualif/.test(dwi.verdict)?'p-buy':/skip/.test(dwi.verdict)?'p-sell':'p-hold'}">${esc(dwi.verdict)}</span> <b>Dip research list ${fmtDate(dw.asOf)}:</b> ${esc(dwi.why)}</p>`:''}
-   <div class="row" style="gap:6px;margin-top:8px"><textarea id="rq-imp" placeholder="Paste Claude's import block here" style="min-height:50px;flex:1"></textarea><button onclick="importUpdate($('#rq-imp').value)">Import</button></div>
+   <div id="rq-drop" class="row" style="gap:8px;margin-top:10px;padding:10px;border:2px dashed var(--line);border-radius:12px;align-items:center;flex-wrap:wrap" ondragover="event.preventDefault();this.style.borderColor='var(--sc)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';importFile(event.dataTransfer.files[0])">
+     <label class="btn primary" style="cursor:pointer;display:inline-block;padding:7px 12px;border-radius:9px;background:var(--sc);color:#fff;font-weight:600">📂 Choose Claude's file…<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importFile(this.files[0]);this.value=''"></label>
+     <span class="small muted">or drag the downloaded <b>.json</b> file here, or paste its text below (it imports as soon as you paste)</span>
+     <textarea id="rq-imp" placeholder="…or paste Claude's import block here" style="min-height:50px;flex:1 1 100%" onpaste="rqPaste(event)"></textarea>
+     <button onclick="importUpdate($('#rq-imp').value)">Import pasted text</button></div>
    <p class="small" style="margin-top:10px"><b>Check it yourself:</b> ${stockLinks(t).map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</p></div>
   <div class="card"><h3>Trades in ${esc(t)}</h3>
    <p class="small"><b>You:</b> ${mine.length?mine.map(z=>`${fmtDate(z.date)} ${z.side} ${(+z.qty).toLocaleString()} @ ${money(+z.price)}`).join(' · '):'none'} ${open?' — open now':''}</p>
