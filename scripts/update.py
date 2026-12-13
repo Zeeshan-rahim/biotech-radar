@@ -468,15 +468,17 @@ def stake_fee(value):
 
 
 def twin_step(cfg, companies, prices, twin, today):
-    """Trade the A$500k plan strictly by the rules, at the latest close. Returns list of alert dicts.
+    """Trade the value plan (your capital minus the swing pot) strictly by the rules, at the latest close. Returns list of alert dicts.
     Buys: signal Buy + research reviewed + plan sleeve + free slot + caps; rare/insect wait if a raise window opens within ~2 quarters.
     Sells: thesis broken, at/above sell price, or holding limit reached."""
     pf = cfg.get('portfolio') or {}
     sleeves = cfg.get('sleeves') or {}
     bm = pf.get('benchmark')
     last = lambda t: ((prices.get(t, {}).get('history') or [[None, None]])[-1])
+    cap = float(pf.get('capital') or pf.get('paperCapital', 500000)) - float(((cfg.get('swing') or {}).get('capital') or 0) if pf.get('capital') else 0)
+    if twin.get('start') and abs(float(twin.get('capital') or 0) - cap) > 1:
+        twin.clear()   # capital changed (e.g. A$500k model -> real A$50k start): restart the twin at the new size
     if not twin.get('start'):
-        cap = float(pf.get('paperCapital', 500000))
         twin.update({'capital': cap, 'cash': cap, 'start': today.isoformat(), 'holdings': {}, 'trades': [], 'history': [],
                      'benchStart': last(bm)[1] if bm else None,
                      'rules': 'Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. CommSec brokerage charged.'})
@@ -550,8 +552,13 @@ def twin_step(cfg, companies, prices, twin, today):
             amt = min(amt, total * pf.get('healthCap', 30) / 100 - health)
         amt = min(amt, twin['cash'] - 50)   # weights leave ~6% cash by design; never go negative
         sh = int(amt // px)
-        if sh <= 0 or sh * px < total * pf.get('minWeight', 2) / 100 * 0.5:
+        if pf.get('minPosition') and amt < pf['minPosition'] <= twin['cash'] - 50:
+            amt = float(pf['minPosition'])   # small account: buy the minimum parcel or nothing
+            sh = int(amt // px)
+        if sh <= 0 or sh * px < min(total * pf.get('minWeight', 2) / 100 * 0.5, pf.get('minPosition') or 1e12):
             continue
+        if pf.get('maxStocks') and len(H) >= pf['maxStocks']:
+            break
         trade(t, 'buy', sh, px, f"signal Buy at A${px:.3f} ({co.get('animal','')}, {co.get('sleeve')} sleeve, {w*100:g}% weight)")
         if co.get('sector') == 'health':
             health += sh * px
@@ -844,8 +851,8 @@ def swing_scan(cfg, prices, state, today, force=False):
             if not ind:
                 fails += 1
                 continue
-            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend')}
-            for su in SW.setups(ind, s, market_up):
+            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'chg5', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend')}
+            for su in SW.setups(ind, s, market_up, st):
                 su.update({'t': t, 'name': st.get('name', ''), 'animal': st.get('animal'), 'sector': st.get('sector'), 'd': ind['d']})
                 found.append(su)
             time.sleep(0.25)
@@ -858,9 +865,12 @@ def swing_scan(cfg, prices, state, today, force=False):
         save('swing.json', out)
         top = [x for x in found if not x['tooSmall']][:s['maxSetupsEmail']]
         if top:
-            mk = '' if market_up else ' Market is below its 200-day average: plan uses half size.'
-            lines = '; '.join(f"**{x['t']}** {x['type']} - entry ~A${x['entry']:g} (limit ≤ A${x['limit']:g}), stop A${x['stop']:g}, "
-                              f"target A${x['target']:g}, ~{x['shares']:,} sh (risk A${x['atRisk']:,.0f})" for x in top)
+            mk = '' if market_up else ' Market is below its 200-day average: smaller sizes (half risk; dips A$10k).'
+            lines = '; '.join((f"**{x['t']}** DIP {abs(x['chg5']) * 100:.0f}% in 5 days - buy ≤ A${x['entry']:g}, stop A${x['stop']:g} (−{s['dipStopPct']}%), "
+                               f"take profit A${x['target']:g}–{x['stretch']:g}, out after {s['dipDays']} trading days, ~{x['shares']:,} sh"
+                               + (' ⚠ check news' if x.get('newsCheck') else '')) if x['type'] == 'dip' else
+                              (f"**{x['t']}** {x['type']} - entry ~A${x['entry']:g} (limit ≤ A${x['limit']:g}), stop A${x['stop']:g}, "
+                              f"target A${x['target']:g}, ~{x['shares']:,} sh (risk A${x['atRisk']:,.0f})") for x in top)
             fire(f'swingscan:{ltd}', 1, f"📈 SWING SETUPS for next session (a plan, not an order; max {s['maxOpen']} open).{mk} {lines}. "
                  "Check the Swing tab and its checklist before buying.", 'info')
     quotes = out.get('quotes') or {}
@@ -879,6 +889,11 @@ def swing_scan(cfg, prices, state, today, force=False):
         if stop and last <= stop:
             fire(f"swingstop:{t}:{stop}", 1, f"**SWING STOP {t}**: closed A${last:g} at/below your stop A${stop:g}. "
                  f"Plan says sell next session (limit ~A${round_tick(last * 0.98, up=False):g}). No averaging down.", 'action')
+        elif w.get('stretch') and last >= w['stretch']:
+            fire(f"swingstretch:{t}:{w['stretch']}", 1, f"**DIP EXIT {t}**: closed A${last:g}, at/above +10% (A${w['stretch']:g}). Plan: sell the rest at ≥ A${last:g}.", 'action')
+        elif tgt and last >= tgt and w.get('kind') == 'dip':
+            fire(f"swingtgt:{t}:{tgt}", 1, f"**DIP TAKE-PROFIT {t}**: closed A${last:g}, in the +5–10% zone (from A${tgt:g}). "
+                 f"Plan: sell now, or hold for at most +10% (A${w.get('stretch') or '?'}) / the time limit. Never add to it.", 'action')
         elif tgt and last >= tgt:
             fire(f"swingtgt:{t}:{tgt}", 1, f"**SWING TARGET {t}**: closed A${last:g}, at/above target A${tgt:g}. "
                  f"Plan: sell at least half at ≥ A${last:g}, move the stop on the rest to your entry.", 'action')
