@@ -17,6 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 from model import evaluate, trial_pos, parse_date, suggest_limit, sleeve_rules, round_tick  # noqa: E402
 import swing as SW  # noqa: E402
+import preopen as PO  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -501,8 +502,8 @@ def raise_window(co, today):
 
 # ------------------------------------------------------------------ automatic rules twin
 def stake_fee(value):
-    """CommSec online brokerage (matches the user's contract notes)."""
-    return 10.0 if value <= 1000 else 19.95 if value <= 10000 else 29.95 if value <= 25000 else round(value * 0.0012, 2)
+    """Stake AUS brokerage: A$3 per trade up to A$30,000, 0.01% above (ZRPL trades via Stake from 13 Dec 2026)."""
+    return 3.0 if value <= 30000 else round(value * 0.0001, 2)
 
 
 def twin_step(cfg, companies, prices, twin, today):
@@ -526,7 +527,7 @@ def twin_step(cfg, companies, prices, twin, today):
     if not twin.get('start'):
         twin.update({'capital': cap, 'cash': cap, 'start': today.isoformat(), 'holdings': {}, 'trades': [], 'history': [],
                      'benchStart': last(bm)[1] if bm else None,
-                     'rules': 'Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. CommSec brokerage charged.'})
+                     'rules': 'Buy at the close when a reviewed stock signals Buy (sized by its sleeve weight, slot/2–18%/Health Care 30% limits; rare & Insects wait for the raise). Sell at the close on thesis broken, sell price reached, or holding limit. Stake brokerage charged.'})
     day = max((last(c['ticker'])[0] or '') for c in companies) if companies else ''
     if not day or day <= (twin.get('lastDay') or ''):
         return []
@@ -658,7 +659,7 @@ def build_alerts(cfg, companies, prices, positions, new_anns, new_props, state, 
                     fire(f'zone:{t}', 'Sell', f"**{t}** is above its sell price A${ev['sell']:.3f} — not one to buy now{tag}.")
             elif sig == 'Hold' and held and ev.get('sell') and last >= ev['sell'] * (1 - A.get('nearSellPct', 5) / 100):
                 gap = (ev['sell'] / last - 1) * 100
-                fire(f'near:{t}', 1, f"**GET READY {t}** ({who}): A${last:.3f} is within {gap:.1f}% of your sell price A${ev['sell']:.3f}{tag}. If it closes at or above it you'll get a SELL email with a limit price; you can also pre-set a limit sell at **A${round_tick(ev['sell']):g}** on CommSec now.", 'action')
+                fire(f'near:{t}', 1, f"**GET READY {t}** ({who}): A${last:.3f} is within {gap:.1f}% of your sell price A${ev['sell']:.3f}{tag}. If it closes at or above it you'll get a SELL email with a limit price; you can also pre-set a limit sell at **A${round_tick(ev['sell']):g}** now.", 'action')
             elif sig == 'Buy':
                 chk = f"passes the {co.get('animal','')} checks" if ev['gates'] else 'speculative sleeve: judged on the scenarios and success odds'
                 fire(f'zone:{t}', 'Buy', f"**BUY ZONE {t}**: A${last:.3f} is at or below your buy price A${ev['buy']:.3f} ({chk}){tag}.", 'action')
@@ -681,7 +682,7 @@ def build_alerts(cfg, companies, prices, positions, new_anns, new_props, state, 
         if last and plan:
             for i, tr in enumerate(plan):
                 if not tr.get('done') and tr.get('price') and float(tr['price']) * (1 - A.get('nearSellPct', 5) / 100) <= last < float(tr['price']):
-                    fire(f'ladnear:{t}:{i}', 1, f"**GET READY {t}**: A${last:.3f} is within {(float(tr['price'])/last-1)*100:.1f}% of sell-ladder step '{tr.get('label','')}' (A${float(tr['price']):.2f}). Consider pre-setting a limit sell at A${float(tr['price']):.2f} on CommSec.", 'action')
+                    fire(f'ladnear:{t}:{i}', 1, f"**GET READY {t}**: A${last:.3f} is within {(float(tr['price'])/last-1)*100:.1f}% of sell-ladder step '{tr.get('label','')}' (A${float(tr['price']):.2f}). Consider pre-setting a limit sell at A${float(tr['price']):.2f}.", 'action')
                 if not tr.get('done') and tr.get('price') and last >= float(tr['price']):
                     amt = f"{tr['shares']:,} shares" if tr.get('shares') else 'your planned amount'
                     lim, why = suggest_limit('ladder', last, float(tr['price']), cfg)
@@ -917,9 +918,51 @@ def save_closes():
             json.dump(CLOSES['data'], f, separators=(',', ':'))
 
 
+def _add_trading_days(day, n):
+    d = date.fromisoformat(day)
+    k = 0
+    while k < n:
+        d += timedelta(days=1)
+        if d.weekday() < 5 and d.strftime('%m-%d') not in ('01-01', '01-26', '04-25', '12-25', '12-26'):
+            k += 1
+    return d.isoformat()
+
+
+RESULTS_RE = re.compile(r'appendix\s*4[de]|half[- ]?year(ly)?\s+(results|report|financial)|full[- ]?year\s+(results|report)|annual\s+report|(fy|h1|1h|hy)\s?\d{2,4}\s+results|results\s+(presentation|announcement)', re.I)
+
+
+def entry_checks(su, today, s):
+    """Automatic news and results checks for a setup (rules v4). Sets su['skip'] with a reason, or notes."""
+    try:
+        anns = fetch_announcements(su['t'])
+    except Exception:
+        anns = []
+    if not anns:
+        su['checks'] = 'announcements unavailable - check them yourself'
+        return su
+    recent = [a for a in anns if (today - date.fromisoformat(a['date'])).days <= s['newsDays'] and a.get('sensitive')]
+    if su['type'] == 'dip' and recent:
+        su['skip'] = f"price-sensitive announcement {recent[0]['date']}: {recent[0]['headline'][:70]}"
+        return su
+    res = [a for a in anns if RESULTS_RE.search(a.get('headline') or '') and 'meeting' not in (a.get('headline') or '').lower()]
+    hold = int((s['dipDays'] if su['type'] == 'dip' else s['timeStopDays']) * 7 / 5) + 3
+    if res:
+        last = date.fromisoformat(res[0]['date'])
+        nxt = last + timedelta(days=182)
+        su['nextResults'] = nxt.isoformat()
+        if -14 <= (nxt - today).days <= hold:
+            su['skip'] = f"results likely around {nxt.strftime('%d %b')} (inside the holding period)"
+            return su
+    else:
+        su['checks'] = 'no recent results found in its announcements - check the next results date'
+    if recent:
+        su['checks'] = f"recent price-sensitive news: {recent[0]['headline'][:60]}"
+    return su
+
+
 def swing_robot(cfg, out, today):
     """Robot paper trader for ZRPL: trades the same swing (40%) and dip (60%) rules on paper with the same capital,
-    once per scan day, at the scan's closing prices, with CommSec brokerage. Saved to data/swing_robot.json so the
+    once per scan day, at the scan's closing prices, with Stake brokerage. Saved to data/swing_robot.json so the
     Swing tab can compare it with your real ZRPL trades. Returns alert dicts."""
     s = SW.cfg_swing(cfg)
     pf = cfg.get('portfolio') or {}
@@ -945,7 +988,7 @@ def swing_robot(cfg, out, today):
     if not rb.get('start'):
         rb = {'start': day, 'capital': cap, 'pots': {k: {'cash': v} for k, v in pots_target.items()}, 'open': [], 'trades': [],
               'history': [], 'benchStart': mk.get('c'), 'lastDay': None,
-              'rules': 'Paper trades every setup the scan finds, within the same limits as you (max open per pot, sizes, stops, take-profit, time limits), at the closing price, with CommSec brokerage.'}
+              'rules': 'Paper trades every setup the scan finds, within the same limits as you (max open per pot, one dip per sector, total risk 4%, sizes, stops, take-profit, time limits). Buys at the next day\'s opening price (skips if it opens above the don\'t-chase price), sells at the close, with Stake brokerage.'}
     if day <= (rb.get('lastDay') or ''):
         return []
     rb['lastDay'] = day
@@ -988,36 +1031,77 @@ def swing_robot(cfg, out, today):
                 sell(pos, pos['shares'] // 2 or pos['shares'], c, 'target 2R (half)')
                 pos['half'] = True
                 pos['stop'] = max(pos['stop'], pos['entry'])
-            elif pos['days'] >= s['timeStopDays']:
+            elif pos['days'] >= s['timeStopDays'] and not (pos.get('trail') and pos['half']):
                 sell(pos, pos['shares'], c, f"{s['timeStopDays']}-day time limit")
             elif c >= pos['entry'] + (pos['entry'] - pos['stop0']):
                 pos['stop'] = max(pos['stop'], pos['entry'])
+            if pos['shares'] > 0 and pos.get('trail') and pos['half'] and q.get('atr'):
+                pos['hi'] = max(pos.get('hi') or c, c)        # breakout runner: stop trails 3 x ATR below the highest close
+                pos['stop'] = max(pos['stop'], SW.rnd(pos['hi'] - s['trailAtrMult'] * q['atr'], up=False))
         if pos['shares'] <= 0:
             rb['open'].remove(pos)
-    # 2) new entries from today's setups
+    # 2) yesterday's setups are bought at today's OPEN (what you can actually get), within every limit
     held = {p['t'] for p in rb['open']}
-    for x in out.get('setups') or []:
+    eq_now = sum(p['cash'] for p in rb['pots'].values()) + sum(p['shares'] * ((quotes.get(p['t']) or {}).get('c') or p['entry']) for p in rb['open'])
+    rb['peak'] = max(rb.get('peak') or cap, eq_now)
+    if eq_now < rb['peak'] * (1 - s['ddPausePct'] / 100) and not rb.get('pausedUntil'):
+        rb['pausedUntil'] = _add_trading_days(day, s['ddPauseDays'])
+        acts.append(f"PAUSE: equity A${eq_now:,.0f} is {s['ddPausePct']}%+ below its peak A${rb['peak']:,.0f} - no new trades until {rb['pausedUntil']}")
+    if rb.get('pausedUntil') and day >= rb['pausedUntil']:
+        rb['pausedUntil'] = None
+        rb['peak'] = eq_now
+    pend, rb['pending'] = rb.get('pending') or [], []
+    market_up = mk.get('up') is not False
+    heat_cap = cap * s['heatPct'] / 100
+    for x in ([] if rb.get('pausedUntil') else pend):
         kind = 'dip' if x['type'] == 'dip' else 'swing'
         nopen = sum(1 for p in rb['open'] if (p['type'] == 'dip') == (kind == 'dip'))
-        limit = int(s.get('dipMaxOpen', 3)) if kind == 'dip' else int(s['maxOpen'])
+        limit = (int(s.get('dipMaxOpen', 3)) if market_up else int(s.get('dipMaxOpenWeak', 2))) if kind == 'dip' else int(s['maxOpen'])
         if x['t'] in held or nopen >= limit or x.get('tooSmall'):
+            continue
+        q = quotes.get(x['t']) or {}
+        opx = q.get('o') or q.get('c')        # no opening price in the data: use today's close
+        if not opx:
+            continue
+        chase = x['entry'] * (1 + s['chaseDipPct'] / 100) if kind == 'dip' else (x.get('limit') or x['entry'])
+        if opx > chase:
+            acts.append(f"SKIP {x['t']} (opened A${opx:g}, above don't-chase A${chase:g})")
+            continue
+        if opx <= x['stop']:
+            acts.append(f"SKIP {x['t']} (opened below its stop)")
+            continue
+        if kind == 'dip':   # re-base the dip levels on the fill
+            f = opx / x['entry']
+            x = dict(x, stop=SW.rnd(x['stop'] * f, up=False), target=SW.rnd(x['target'] * f), stretch=SW.rnd(x['stretch'] * f) if x.get('stretch') else None)
+        x = dict(x, entry=SW.rnd(opx, up=False))
+        if kind == 'dip' and s.get('dipOnePerSector', True) and x.get('sector') and any(
+                p['type'] == 'dip' and p.get('sector') == x['sector'] for p in rb['open']):
             continue
         px = x['entry']
         cash = rb['pots'][kind]['cash']
-        sh = int(min(x['shares'] * px, cash - 40) // px)
+        sh = int(min(x['shares'] * px, cash - 10) // px)
+        heat = sum(p['shares'] * max(p['entry'] - p['stop'], 0) for p in rb['open'])
+        room = heat_cap - heat
+        if sh * (px - x['stop']) > room:              # total-risk cap: shrink the trade to fit, or skip it
+            sh = int(max(room, 0) // max(px - x['stop'], 1e-9))
         if sh <= 0 or sh * px < min(s['minTradeValue'], 5000):
+            if room < heat_cap:
+                acts.append(f"SKIP {x['t']} (total open risk is at the {s['heatPct']}% limit)")
             continue
         amt = sh * px
         fee = stake_fee(amt)
         rb['pots'][kind]['cash'] -= amt + fee
         pos = {'t': x['t'], 'type': x['type'], 'pot': kind, 'date': day, 'shares': sh, 'shares0': sh, 'entry': px, 'cost': amt + fee,
-               'stop': x['stop'], 'stop0': x['stop'], 'target': x['target'], 'stretch': x.get('stretch'), 'half': False, 'days': 0}
+               'stop': x['stop'], 'stop0': x['stop'], 'target': x['target'], 'stretch': x.get('stretch'), 'half': False, 'days': 0,
+               'sector': x.get('sector'), 'trail': bool(x.get('trail'))}
         rb['open'].append(pos)
         held.add(x['t'])
         rb['trades'].append({'date': day, 't': x['t'], 'side': 'buy', 'type': x['type'], 'shares': sh, 'price': px, 'fee': fee,
                              'stop': x['stop'], 'target': x['target'], 'reason': x['why']})
         acts.append(f"BUY {sh:,} {x['t']} @ A${px:g} ({x['type']}, stop A${x['stop']:g})")
-    # 3) equity history
+    # 3) today's setups wait for tomorrow's open
+    rb['pending'] = [x for x in (out.get('setups') or []) if not x.get('skip')]
+    # 4) equity history
     eq = sum(p['cash'] for p in rb['pots'].values()) + sum(p['shares'] * ((quotes.get(p['t']) or {}).get('c') or p['entry']) for p in rb['open'])
     bench = (cap * mk['c'] / rb['benchStart']) if rb.get('benchStart') and mk.get('c') else None
     rb['history'] = [h for h in rb['history'] if h[0] != day] + [[day, round(eq, 2), round(bench, 2) if bench else None]]
@@ -1053,7 +1137,7 @@ def swing_scan(cfg, prices, state, today, force=False):
         bm = (cfg.get('portfolio') or {}).get('benchmark') or 'VAS'
         bind = SW.indicators(fetch_ohlc(bm))
         market_up = bool(bind['c'] > bind['sma200']) if bind and bind.get('sma200') else True   # unknown -> no half-size
-        quotes, found, fails = {}, [], 0
+        quotes, found, fails, armed = {}, [], 0, []
         for st in uni:
             t = st['t']
             if time.time() - t0 > 480:  # keep the whole job inside GitHub's time limit
@@ -1064,8 +1148,10 @@ def swing_scan(cfg, prices, state, today, force=False):
             if not ind:
                 fails += 1
                 continue
-            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'chg5', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend', 'worstDay5')}
-            for su in SW.setups(ind, s, market_up, st):
+            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'chg5', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend', 'worstDay5', 'o', 'bars', 'chg5Min4', 'low4')}
+            if SW.dip_armed(ind, s, st) and SW.dip_check(ind, s, dict(st, mkt5=(bind or {}).get('chg5')))[0]:
+                armed.append({'t': t, 'name': st.get('name', ''), 'chg5': ind['chg5'], 'c': ind['c'], 'sector': st.get('sector')})
+            for su in SW.setups(ind, s, market_up, dict(st, mkt5=(bind or {}).get('chg5'))):
                 su.update({'t': t, 'name': st.get('name', ''), 'animal': st.get('animal'), 'sector': st.get('sector'), 'd': ind['d']})
                 found.append(su)
             time.sleep(0.05 if _YH['off'] else 0.25)
@@ -1076,9 +1162,13 @@ def swing_scan(cfg, prices, state, today, force=False):
         if fails > len(uni) * 0.5:
             ERRORS.append(f'Swing scan: prices missing for {fails} of {len(uni)} stocks (Yahoo blocked, no Stooq key, and under 6 days of own history yet) - setups may be incomplete')
         found.sort(key=lambda x: (x['tooSmall'], -(x['turn20'] or 0)))
+        for su in found[:12]:               # automatic news / results checks (rules v4)
+            entry_checks(su, today, s)
+        skipped = [x for x in found if x.get('skip')]
+        found = [x for x in found if not x.get('skip')]
         out = {'scanDay': ltd, 'scannedAt': datetime.now(SYD).isoformat(timespec='minutes'), 'benchmark': bm,
                'market': {'up': market_up if bind and bind.get('sma200') else None, 'c': bind and bind.get('c'), 'sma200': bind and bind.get('sma200')},
-               'rules': s, 'setups': found, 'quotes': quotes, 'missing': fails}
+               'rules': s, 'setups': found, 'skipped': skipped, 'armed': armed, 'quotes': quotes, 'missing': fails}
         save('swing.json', out)
         try:
             for a in swing_robot(cfg, out, today):
@@ -1087,14 +1177,16 @@ def swing_scan(cfg, prices, state, today, force=False):
             ERRORS.append(f'swing robot: {e}')
         top = [x for x in found if not x['tooSmall']][:s['maxSetupsEmail']]
         if top:
-            mk = '' if market_up else ' Market is below its 200-day average: smaller sizes (half risk; dips A$10k).'
-            lines = '; '.join((f"**{x['t']}** DIP {abs(x['chg5']) * 100:.0f}% in 5 days - buy ≤ A${x['entry']:g}, stop A${x['stop']:g} (−{s['dipStopPct']}%), "
-                               f"take profit A${x['target']:g}–{x['stretch']:g}, out after {s['dipDays']} trading days, ~{x['shares']:,} sh"
+            mk = '' if market_up else ' Market is below its 200-day average: half risk on every trade.'
+            lines = '; '.join((f"**{x['t']}** DIP fell {abs(x['chg5']) * 100:.0f}% and turned up - buy ≤ A${x['entry']:g}, stop A${x['stop']:g} (−{x.get('stopPct', s['dipStopPct']):g}%), "
+                               f"take profit A${x['target']:g}–{x['stretch']:g}, out after {s['dipDays']} trading days, ~{x['shares']:,} sh (~A${x['value']:,.0f})"
                                + (' ⚠ check news' if x.get('newsCheck') else '')) if x['type'] == 'dip' else
                               (f"**{x['t']}** {x['type']} - entry ~A${x['entry']:g} (limit ≤ A${x['limit']:g}), stop A${x['stop']:g}, "
                               f"target A${x['target']:g}, ~{x['shares']:,} sh (risk A${x['atRisk']:,.0f})") for x in top)
-            fire(f'swingscan:{ltd}', 1, f"📈 SWING SETUPS for next session (a plan, not an order; max {s['maxOpen']} open).{mk} {lines}. "
-                 "Check the Swing tab and its checklist before buying.", 'info')
+            fire(f'swingscan:{ltd}', 1, f"📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max {s['maxOpen']} swing / {s.get('dipMaxOpen', 3)} dip open, one dip per sector).{mk} {lines}. "
+                 "Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake."
+                 + (f" Skipped by the automatic checks: " + '; '.join(f"{x['t']} ({x['skip']})" for x in skipped[:4]) + '.' if skipped else '')
+                 + (f" Watching (fell 8%+, waiting for an up close): " + ', '.join(x['t'] for x in armed[:6]) + '.' if armed else ''), 'info')
     quotes = out.get('quotes') or {}
     watch = (load('swing_watch.json', {}) or {}).get('trades') or []
     for w in watch:
@@ -1118,14 +1210,56 @@ def swing_scan(cfg, prices, state, today, force=False):
                  f"Plan: sell now, or hold for at most +10% (A${w.get('stretch') or '?'}) / the time limit. Never add to it.", 'action')
         elif tgt and last >= tgt:
             fire(f"swingtgt:{t}:{tgt}", 1, f"**SWING TARGET {t}**: closed A${last:g}, at/above target A${tgt:g}. "
-                 f"Plan: sell at least half at ≥ A${last:g}, move the stop on the rest to your entry.", 'action')
+                 f"Plan: sell at least half at ≥ A${last:g}, move the stop on the rest to your entry"
+                 + (", then let it run: the robot emails a higher stop as it climbs (3 × its daily move below the highest close)." if w.get('kind') == 'breakout' else '.'), 'action')
+        if w.get('kind') == 'breakout' and tgt and q.get('atr'):
+            hk = f"trailhi:{t}:{w.get('date')}"
+            hi = max(state.get(hk) or 0, last) if (state.get(hk) or last >= tgt) else None
+            if hi:
+                state[hk] = hi
+                ns = SW.rnd(hi - s['trailAtrMult'] * q['atr'], up=False)
+                if stop and ns > stop and ns > (state.get(f'trail:{t}:{w.get("date")}') or 0):
+                    state[f'trail:{t}:{w.get("date")}'] = ns
+                    fire(f"trail:{t}:{ns}", 1, f"**RAISE STOP {t}**: highest close A${hi:g}. Move your Stake stop order up to **A${ns:g}** "
+                         f"(3 × its daily move below the high). Never move a stop down.", 'action')
         ts = w.get('timeStop')
         if ts and today.isoformat() >= ts:
-            fire(f"swingtime:{t}:{ts}", 1, f"**SWING TIME LIMIT {t}**: {ts} reached without stop or target. Plan: exit at ≥ A${last:g} next session.", 'action')
+            if not (w.get('kind') == 'breakout' and state.get(f"trailhi:{t}:{w.get('date')}")):
+              fire(f"swingtime:{t}:{ts}", 1, f"**SWING TIME LIMIT {t}**: {ts} reached without stop or target. Plan: exit at ≥ A${last:g} next session.", 'action')
     return alerts
 
 
 # ---------------------------------------------------------------- main
+def preopen_main():
+    """7:40 am Brisbane: estimate the open for tonight's setups and open positions, email a buy/sell plan."""
+    now = datetime.now(SYD)
+    today = now.date()
+    if today.weekday() >= 5:
+        return
+    items, out = PO.run(sys.modules[__name__], today, now)
+    if not items:
+        log('Pre-open: nothing to plan')
+        return
+    owner = os.environ.get('GITHUB_REPOSITORY_OWNER', '')
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    page = f'https://{owner}.github.io/{repo.split("/")[-1]}/' if owner and repo else ''
+    nb = sum(1 for i in items if i.get('plan'))
+    nh = sum(1 for i in items if i.get('hold'))
+    title = f"☀️ ZRPL pre-open plan {today.strftime('%a %d %b')}: {nb} buy idea{'s' if nb != 1 else ''}, {nh} position check{'s' if nh != 1 else ''}"
+    body = PO.email_body(out, page) + (f'\n\n@{owner}' if owner else '')
+    tok = os.environ.get('GITHUB_TOKEN')
+    if tok and repo and os.environ.get('RADAR_ISSUES', '1') == '1':
+        try:
+            http(f'https://api.github.com/repos/{repo}/issues', method='POST',
+                 data=json.dumps({'title': title, 'body': body, 'labels': ['radar-alert']}).encode(),
+                 headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, tries=1)
+            log('Pre-open issue created')
+        except Exception as e:
+            log(f'Could not create pre-open issue ({e})')
+    else:
+        log(title + '\n' + body)
+
+
 def main():
     today = datetime.now(SYD).date()
     cfg = load('config.json', {})
@@ -1244,4 +1378,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    preopen_main() if '--preopen' in sys.argv else main()

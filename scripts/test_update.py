@@ -153,93 +153,162 @@ def test_swing():
     rows.append(['bounce', px * 0.99, px * 1.01, px * 0.985, px, 150000])
     ind = SW.indicators(rows)
     assert ind['trend'] == 'up' and ind['rsiPrev'] < 40 < 100 and ind['rsi'] > ind['rsiPrev'], ind
-    su = SW.setups(ind, s, True)
-    assert su and su[0]['type'] == 'pullback', su
+    su = SW.setups(ind, s, True, {'idx100': True})
+    assert not [z for z in SW.setups(ind, s, True, {}) if z['type'] != 'dip'], 'swing setups only for ASX 100'
+    su = [z for z in su if z['type'] == 'pullback']
+    assert su, su
     x = su[0]
     assert x['stop'] < x['entry'] < x['target'] and abs((x['target'] - x['entry']) - 2 * (x['entry'] - x['stop'])) < 0.03, x
     assert x['atRisk'] <= 500 + 1e-6 and x['value'] <= 50000 * 0.40 + x['entry'], x
-    half = SW.setups(ind, s, False)[0]
+    half = [z for z in SW.setups(ind, s, False, {'idx100': True}) if z['type'] == 'pullback'][0]
     assert half['shares'] <= x['shares'] // 2 + 1, (half['shares'], x['shares'])
     # breakout: flat range then a high-volume close above the 55-day high
     rows = [['f%03d' % i, 10, 10.1, 9.9, 10 + (0.05 if i % 2 else -0.05), 100000] for i in range(250)]
     rows.append(['brk', 10.1, 10.6, 10.05, 10.5, 400000])
-    b = SW.setups(SW.indicators(rows), s, True)
-    assert any(z['type'] == 'breakout' for z in b), b
+    brk_rows = list(rows)
+    b = SW.setups(SW.indicators(rows), s, True, {'idx100': True})
+    assert any(z['type'] == 'breakout' and z['trail'] for z in b), b
     # liquidity filter
     assert SW.setups(SW.indicators(rows), SW.cfg_swing({'swing': {'minTurnover': 10 ** 9}}), True) == []
     assert SW.rnd(1.2345, up=False) == 1.23 and SW.rnd(1.2345) == 1.235
-    # dip: ASX 100 share down ~10% in 5 days
-    rows = [['q%03d' % i, 20, 20.2, 19.8, 20, 500000] for i in range(250)]
+    # dip (rules v3): a flat-then-falling stock is below its 200-day average and at a 52-week low -> skipped
+    flat = [['q%03d' % i, 20, 20.2, 19.8, 20, 500000] for i in range(250)]
     px = 20.0
     for i in range(5):
         px *= 0.979
+        flat.append(['dd%d' % i, px, px * 1.005, px * 0.99, px, 900000])
+    flat.append(['up', px, px * 1.012, px * 0.998, px * 1.01, 900000])
+    knife = SW.indicators(flat)
+    assert knife['chg5Min4'] < -0.08
+    assert not [z for z in SW.setups(knife, s, True, {'idx100': True}) if z['type'] == 'dip'], 'falling knife skipped'
+    assert [z for z in SW.setups(knife, s, True, {'idx100': True, 'mkt5': -0.06}) if z['type'] == 'dip'], 'allowed when the whole market fell'
+    # an uptrending ASX 100 share that drops ~10% in 5 days qualifies
+    rows, px = [], 10.0
+    for i in range(250):
+        px *= 1.003
+        rows.append(['u%03d' % i, px, px * 1.01, px * 0.99, px, 500000])
+    for i in range(5):
+        px *= 0.979
         rows.append(['dd%d' % i, px, px * 1.005, px * 0.99, px, 900000])
+    falling = SW.indicators(rows)
+    assert falling['chg5'] < -0.08 and falling['c'] > falling['sma200'], falling
+    assert not [z for z in SW.setups(falling, s, True, {'idx100': True}) if z['type'] == 'dip'], 'still falling: wait for an up close'
+    assert SW.dip_armed(falling, s, {'idx100': True})
+    rows.append(['up', px, px * 1.012, px * 0.998, px * 1.01, 900000])     # first up close -> buy signal
     ind = SW.indicators(rows)
-    assert ind['chg5'] < -0.08, ind['chg5']
-    d = [z for z in SW.setups(ind, s, True, {'idx100': True}) if z['type'] == 'dip']
+    d = [z for z in SW.setups(ind, s, True, {'idx100': True, 'sector': 'materials'}) if z['type'] == 'dip']
     assert d, 'dip expected'
     d = d[0]
-    assert abs(d['stop'] / d['entry'] - 0.92) < 0.002 and abs(d['target'] / d['entry'] - 1.05) < 0.002 and abs(d['stretch'] / d['entry'] - 1.10) < 0.002, d
-    assert 9000 < d['value'] <= 10000 and not d['newsCheck'], d
-    assert SW.setups(ind, s, False, {'idx100': True})[0]['value'] <= 10000
+    sp = 1 - d['stop'] / d['entry']
+    assert 0.05 - 0.002 <= sp <= 0.12 and abs(sp * 100 - d['stopPct']) < 0.3, d
+    assert abs(d['target'] / d['entry'] - 1 - max(0.05, sp)) < 0.003 and abs(d['stretch'] / d['entry'] - 1 - max(0.10, 2 * sp)) < 0.003, d
+    # bounced too far (more than 4% above the low) -> no signal
+    far = rows[:-1] + [['up', px, px * 1.06, px, px * 1.05, 900000]]
+    assert not [z for z in SW.setups(SW.indicators(far), s, True, {'idx100': True}) if z['type'] == 'dip']
+    assert 5000 <= d['value'] <= 20000 and (abs(d['atRisk'] - 800) < d['entry'] + 1 or d['value'] in (5000, 20000)), d
+    assert d['sector'] == 'materials' and not d['newsCheck'], d
+    weak = [z for z in SW.setups(ind, s, False, {'idx100': True}) if z['type'] == 'dip'][0]
+    assert weak['atRisk'] <= 400 + weak['entry'] and weak['value'] <= 10000, weak
+    assert not [z for z in SW.setups(SW.indicators(brk_rows), s, False, {'idx100': True}) if z['type'] == 'breakout'], 'no breakouts in a weak market'
+    assert SW.fee(10000) == 3 and abs(SW.fee(50000) - 5) < 1e-9
     assert not [z for z in SW.setups(ind, s, True, {}) if z['type'] == 'dip'], 'dip only for ASX 100 / ETFs'
     assert [z for z in SW.setups(ind, s, True, {'etf': True}) if z['type'] == 'dip']
     # funds with US shares are never a dip buy
     assert not [z for z in SW.setups(ind, s, True, {'etf': True, 'name': 'iShares S&P 500 ETF'}) if z['type'] == 'dip']
     assert not [z for z in SW.setups(ind, s, True, {'etf': True, 'name': 'X', 'usExposure': True}) if z['type'] == 'dip']
-    # 3-month dip hold: old saved configs (dipDays 10) move to 63; a deliberate value after the change is kept
-    assert SW.cfg_swing({'swing': {'dipDays': 10}})['dipDays'] == 63
-    assert SW.cfg_swing({'swing': {'dipDays': 40, 'dipRulesV': 2}})['dipDays'] == 40
+    # rules v3: old saved configs move to the 20-day hold; a deliberate value after the change is kept
+    assert SW.cfg_swing({'swing': {'dipDays': 63, 'dipRulesV': 2}})['dipDays'] == 20
+    assert SW.cfg_swing({'swing': {'dipRulesV': 3}})['dipRulesV'] == 4
+    assert SW.cfg_swing({'swing': {'dipDays': 40, 'dipRulesV': 3}})['dipDays'] == 40
     print('swing tests ok')
 
 
 def test_robot():
     import tempfile
     import update as U
-    from datetime import date as D
+    from datetime import date as D, timedelta
     U.DATA = tempfile.mkdtemp()
-    cfg = {'portfolio': {'capital': 50000}, 'swing': {'capital': 20000, 'dipPot': 30000, 'dipSize': 10000, 'dipMaxOpen': 3, 'maxOpen': 2}}
+    cfg = {'portfolio': {'capital': 50000}, 'swing': {'capital': 20000, 'dipPot': 30000, 'dipSize': 15000, 'dipMaxOpen': 3, 'maxOpen': 2}}
     setup = {'t': 'JHX', 'type': 'dip', 'entry': 20.0, 'stop': 18.4, 'target': 21.0, 'stretch': 22.0, 'shares': 500, 'tooSmall': False, 'why': 'dip'}
-    out = {'scanDay': '2027-01-04', 'quotes': {'JHX': {'c': 20.0}}, 'setups': [setup], 'market': {'c': 100}}
-    a = U.swing_robot(cfg, out, D(2027, 1, 4))
+    run = lambda d, q, su=(), m=100: U.swing_robot(cfg, {'scanDay': d.isoformat(), 'quotes': q, 'setups': list(su), 'market': {'c': m}}, d)
+    # day 1: setup found at the close -> nothing bought yet; day 2: bought at the open
+    assert run(D(2027, 1, 4), {'JHX': {'c': 20.0}}, [setup]) == []
+    a = run(D(2027, 1, 5), {'JHX': {'o': 19.9, 'c': 20.1}})
     rb = U.load('swing_robot.json', {})
-    assert rb['open'] and rb['open'][0]['shares'] == 500 and a and 'BUY 500 JHX' in a[0]['text'], (rb, a)
-    assert abs(rb['pots']['dip']['cash'] - (30000 - 10000 - 19.95)) < 0.01, rb['pots']
+    assert rb['open'] and rb['open'][0]['entry'] == 19.9 and rb['open'][0]['shares'] == 500 and 'BUY 500 JHX' in a[0]['text'], (rb, a)
+    assert abs(rb['open'][0]['stop'] - 18.3) < 0.011, rb['open'][0]          # stop re-based on the fill (same %)
+    assert abs(rb['pots']['dip']['cash'] - (30000 - 500 * 19.9 - 3)) < 0.01, rb['pots']
     # +5%: half sold, stop moves to entry; same day again does nothing
-    out2 = {'scanDay': '2027-01-05', 'quotes': {'JHX': {'c': 21.1}}, 'setups': [setup], 'market': {'c': 101}}
-    U.swing_robot(cfg, out2, D(2027, 1, 5))
-    assert U.swing_robot(cfg, out2, D(2027, 1, 5)) == []
+    run(D(2027, 1, 6), {'JHX': {'c': 21.0}})
+    assert run(D(2027, 1, 6), {'JHX': {'c': 21.0}}) == []
     rb = U.load('swing_robot.json', {})
-    assert rb['open'][0]['shares'] == 250 and rb['open'][0]['stop'] == 20.0 and rb['open'][0]['half'], rb['open']
-    # back to entry: rest stopped out at entry; no re-buy of the same setup while held, buys again after
-    out3 = {'scanDay': '2027-01-06', 'quotes': {'JHX': {'c': 19.9}}, 'setups': [], 'market': {'c': 99}}
-    U.swing_robot(cfg, out3, D(2027, 1, 6))
+    assert rb['open'][0]['shares'] == 250 and rb['open'][0]['stop'] == 19.9 and rb['open'][0]['half'], rb['open']
+    # back to entry: rest stopped out at entry
+    run(D(2027, 1, 7), {'JHX': {'c': 19.85}}, m=99)
     rb = U.load('swing_robot.json', {})
     sells = [t for t in rb['trades'] if t['side'] == 'sell']
     assert not rb['open'] and len(sells) == 2 and sells[0]['gain'] > 0, rb
-    assert len(rb['history']) == 3 and rb['history'][-1][2] == 50000 * 99 / 100
     # capital added: cash split 40/60, history kept
     cfg['portfolio']['capital'] = 60000
-    out4 = {'scanDay': '2027-01-07', 'quotes': {'JHX': {'c': 19.9}}, 'setups': [], 'market': {'c': 99}}
-    U.swing_robot(cfg, out4, D(2027, 1, 7))
+    run(D(2027, 1, 8), {'JHX': {'c': 19.9}}, m=99)
     rb = U.load('swing_robot.json', {})
-    assert rb['capital'] == 60000 and len(rb['history']) == 4 and rb['start'] == '2027-01-04', rb
-    # dip held for weeks below +5% is not sold at 10 days any more; sold at the 63-day limit
+    assert rb['capital'] == 60000 and len(rb['history']) == 5 and rb['start'] == '2027-01-04', rb
+    cfg['portfolio']['capital'] = 50000
+    # don't chase: opens more than 2% above the signal close -> skipped
     U.DATA = tempfile.mkdtemp()
-    cfg = {'portfolio': {'capital': 50000}, 'swing': {'capital': 20000, 'dipPot': 30000, 'dipSize': 10000, 'dipMaxOpen': 3, 'maxOpen': 2}}
+    run(D(2027, 1, 4), {'JHX': {'c': 20.0}}, [setup])
+    a = run(D(2027, 1, 5), {'JHX': {'o': 20.6, 'c': 20.7}})
+    assert not U.load('swing_robot.json', {})['open'] and "don't-chase" in a[0]['text'], a
+    # one dip per sector, and the 4% total-risk cap (A$2,000 at A$50k)
+    U.DATA = tempfile.mkdtemp()
+    a1 = dict(setup, t='PLS', sector='materials', entry=2.4, stop=2.2, target=2.52, stretch=2.64, shares=4000)
+    a2 = dict(setup, t='MIN', sector='materials', entry=30.0, stop=27.6, target=31.5, stretch=33.0, shares=300)
+    a3 = dict(setup, t='WOW', sector='staples', entry=30.0, stop=27.6, target=31.5, stretch=33.0, shares=300)
+    a4 = dict(setup, t='TLS', sector='telecom', entry=4.0, stop=3.68, target=4.2, stretch=4.4, shares=3000)
+    q = {'PLS': {'c': 2.4}, 'MIN': {'c': 30.0}, 'WOW': {'c': 30.0}, 'TLS': {'c': 4.0}}
+    run(D(2027, 1, 4), q, [a1, a2, a3, a4])
+    run(D(2027, 1, 5), q)
+    op = U.load('swing_robot.json', {})['open']
+    assert sorted(p['t'] for p in op) == ['PLS', 'TLS', 'WOW'][:len(op)] and 'MIN' not in [p['t'] for p in op], op
+    heat = sum(p['shares'] * (p['entry'] - p['stop']) for p in op)
+    assert heat <= 2000 + 1e-6, heat
+    # breakout runner: after half at 2R the stop trails 3 x ATR under the highest close, no time limit
+    U.DATA = tempfile.mkdtemp()
+    br = {'t': 'CAR', 'type': 'breakout', 'entry': 30.0, 'limit': 30.2, 'stop': 28.0, 'target': 34.0, 'shares': 300, 'tooSmall': False, 'why': 'b', 'trail': True}
+    run(D(2027, 1, 4), {'CAR': {'c': 30.0, 'atr': 0.6}}, [br])
+    day = D(2027, 1, 4)
+    for px in [30.0, 34.5] + [35 + i * 0.2 for i in range(25)]:
+        day += timedelta(days=1)
+        run(day, {'CAR': {'o': px, 'c': px, 'atr': 0.6}})
+    pos = U.load('swing_robot.json', {})['open'][0]
+    assert pos['half'] and abs(pos['stop'] - (pos['hi'] - 1.8)) < 0.011 and pos['days'] > 15, pos
+    # drawdown pause: equity 10% below peak -> no new trades
+    U.DATA = tempfile.mkdtemp()
+    big = dict(setup, t='XYZ', entry=10.0, stop=5.0, target=11, stretch=12, shares=1500)
+    run(D(2027, 1, 4), {'XYZ': {'c': 10.0}}, [big])
+    cfg['swing']['heatPct'] = 100
+    run(D(2027, 1, 5), {'XYZ': {'o': 10.0, 'c': 10.0}})
+    a = run(D(2027, 1, 6), {'XYZ': {'c': 5.5}, 'ABC': {'c': 10}}, [dict(setup, t='ABC', entry=10, stop=9.2, target=10.5, stretch=11, shares=500)])
+    rb = U.load('swing_robot.json', {})
+    run(D(2027, 1, 7), {'ABC': {'o': 10, 'c': 10}})
+    assert rb.get('pausedUntil') and not [p for p in U.load('swing_robot.json', {})['open'] if p['t'] == 'ABC'], rb
+    cfg['swing'].pop('heatPct')
+    # dip held below +5% is sold at the 20-day limit
+    U.DATA = tempfile.mkdtemp()
     d0 = D(2027, 2, 1)
-    U.swing_robot(cfg, {'scanDay': d0.isoformat(), 'quotes': {'JHX': {'c': 20.0}}, 'setups': [setup], 'market': {'c': 100}}, d0)
-    from datetime import timedelta
-    day, n, sold_at = d0, 0, None
-    while n < 70 and sold_at is None:
+    run(d0, {'JHX': {'c': 20.0}}, [setup])
+    day, n, sold_at, bought = d0, 0, None, False
+    while n < 40 and sold_at is None:
         day += timedelta(days=1)
         if day.weekday() >= 5:
             continue
         n += 1
-        U.swing_robot(cfg, {'scanDay': day.isoformat(), 'quotes': {'JHX': {'c': 20.4}}, 'setups': [], 'market': {'c': 100}}, day)
-        if not U.load('swing_robot.json', {})['open']:
-            sold_at = n
-    assert sold_at == 63, sold_at
+        run(day, {'JHX': {'o': 20.0, 'c': 20.4}})
+        op = U.load('swing_robot.json', {})['open']
+        bought = bought or bool(op)
+        if bought and not op:
+            sold_at = n - 1
+    assert sold_at == 20, sold_at
     print('robot tests ok')
 
 
@@ -260,7 +329,7 @@ def test_price_fallback():
     ind = SW.indicators(rows)
     assert len(rows) == 9 and ind and abs(ind['chg5'] + 0.10) < 1e-9 and ind['trend'] == 'n/a', ind
     s = SW.cfg_swing({})
-    assert [z for z in SW.setups(ind, s, True, {'idx100': True}) if z['type'] == 'dip'], 'dip found from own history'
+    assert SW.dip_armed(ind, s, {'idx100': True}), 'dip armed from own history (waits for an up close)'
     U.save_closes()
     assert J.load(open(U.DATA + '/closes.json'))['PLS'][-1] == ['2026-12-14', 9.0, 1000000]
     # a good Yahoo answer is copied into the history
@@ -285,8 +354,61 @@ def test_price_fallback():
     print('price fallback tests ok')
 
 
+def test_entry_checks():
+    import swing as SW
+    import update as U
+    from datetime import date as D, timedelta
+    s = SW.cfg_swing({})
+    today = D(2027, 2, 1)
+    ago = lambda n: (today - timedelta(days=n)).isoformat()
+    def feed(items):
+        U.fetch_announcements = lambda t: [{'date': d, 'headline': h, 'sensitive': sens} for d, h, sens in items]
+    feed([(ago(2), 'Guidance downgrade', True), (ago(60), 'Half Year Results', True)])
+    assert 'price-sensitive' in U.entry_checks({'t': 'X', 'type': 'dip'}, today, s).get('skip', '')
+    assert not U.entry_checks({'t': 'X', 'type': 'pullback'}, today, s).get('skip'), 'swing setups only flagged for news'
+    feed([(ago(170), 'Appendix 4E and Annual Report', True)])
+    assert 'results likely' in U.entry_checks({'t': 'X', 'type': 'dip'}, today, s).get('skip', '')
+    feed([(ago(60), 'FY26 Results Presentation', True), (ago(30), 'Results of Meeting', False)])
+    r = U.entry_checks({'t': 'X', 'type': 'dip'}, today, s)
+    assert not r.get('skip') and r['nextResults'] == (today - timedelta(days=60) + timedelta(days=182)).isoformat(), r
+    print('entry check tests ok')
+
+
+def test_preopen():
+    import tempfile, json as J
+    from datetime import date as D, datetime as DT
+    import update as U, preopen as PO
+    U.DATA = tempfile.mkdtemp()
+    moves = {'^GSPC': (100, 101), 'AUDUSD=X': (0.66, 0.66), 'LIT': (10, 9.5), 'JHX': (25.0, 26.0), 'GC=F': (2000, 2000)}
+    def fake_yget(url):
+        sym = url.split('/chart/')[1].split('?')[0]
+        if sym not in moves:
+            raise ValueError('no')
+        a, b = moves[sym]
+        return J.dumps({'chart': {'result': [{'meta': {'regularMarketPrice': b}, 'indicators': {'quote': [{'close': [a, b]}]}}]}})
+    U.yget = fake_yget
+    U.fetch_announcements = lambda t: [{'headline': 'Trading halt', 'sensitive': True, 'at': '2026-12-14T09:30:00+11:00'}] if t == 'PLS' else []
+    U.save('universe.json', {'stocks': [{'t': 'PLS', 'name': 'PLS Group', 'fn': 'New Battery Elements lithium'}, {'t': 'JHX', 'name': 'James Hardie'},
+                                        {'t': 'CBA', 'name': 'CBA', 'fn': 'Banks'}]})
+    U.save('swing.json', {'scanDay': '2026-12-11', 'quotes': {'PLS': {'c': 2.40, 'atr': 0.09}, 'JHX': {'c': 38.42, 'atr': 0.9}, 'CBA': {'c': 150, 'atr': 2}},
+                          'setups': [{'t': 'PLS', 'type': 'dip', 'why': 'Dip', 'entry': 2.40, 'limit': 2.40, 'stop': 2.205, 'target': 2.52, 'value': 10000},
+                                     {'t': 'JHX', 'type': 'dip', 'why': 'Dip', 'entry': 38.42, 'limit': 38.42, 'stop': 35.34, 'target': 40.35, 'value': 10000}]})
+    U.save('swing_watch.json', {'trades': [{'t': 'CBA', 'stop': 150.2, 'target': 160}]})
+    items, out = PO.run(U, D(2026, 12, 14), DT(2026, 12, 14, 8, 40))
+    by = {i['t']: i for i in items}
+    assert by['JHX']['est'] > 38.42 * 1.03 and 'probably no trade' in by['JHX']['plan']['note'], by['JHX']
+    assert by['PLS']['est'] < 2.40 and by['PLS']['plan']['limit'] <= 2.40 and 'Price-sensitive' in by['PLS']['plan']['note'], by['PLS']
+    assert by['CBA']['kind'] == 'hold' and 'stop' in by['CBA']['holdNote'], by['CBA']
+    body = PO.email_body(out, 'https://x/')
+    assert 'Buy plan' in body and 'sell check' in body
+    print(body)
+    print('preopen tests ok')
+
+
 if __name__ == '__main__':
     test_model()
     test_swing()
     test_robot()
     test_price_fallback()
+    test_preopen()
+    test_entry_checks()
