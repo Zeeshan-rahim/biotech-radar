@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZRPL Investing</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
 <style>
 :root{
   --bg:#F3F5FA; --panel:#FFFFFF; --panel2:#F7F8FC; --line:#D5DBEA; --text:#111A33; --muted:#5A6485;
@@ -72,6 +73,18 @@ aside{position:sticky;top:10px;background:var(--panel);border:1px solid var(--li
 aside a{display:flex;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:7px;text-decoration:none;color:var(--text);font-size:14px}
 aside a:hover{background:var(--panel2)} aside a.on{background:var(--hold-soft);color:var(--hold);font-weight:650}
 aside a.sub{padding-left:22px;font-size:13px} aside .cnt{color:var(--muted);font-size:12px}
+aside details.sd>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:9px;cursor:pointer;font-size:14px}
+aside details.sd>summary::-webkit-details-marker{display:none}
+aside details.sd>summary::after{content:'▸';color:var(--muted);font-size:11px;margin-left:4px}
+aside details.sd[open]>summary::after{content:'▾'}
+aside details.sd>summary:hover,aside details.sd>summary.on{background:var(--panel2)}
+aside details.sd>summary .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--scx);margin-right:8px}
+aside .sdl{max-height:340px;overflow-y:auto;margin:0 0 6px 10px;border-left:2px solid var(--scx)}
+aside a.stk{display:flex;justify-content:space-between;gap:4px;padding:3px 8px;font-size:12.5px;text-decoration:none;color:var(--text);border-radius:6px}
+aside a.stk:hover,aside a.stk.on{background:var(--panel2)}
+aside a.stk .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside a.stk>span:last-child{flex:none}
+aside a.stk.on{outline:1px solid var(--scx)}
 aside .grp{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 9px 2px}
 .ani{font-size:16px;line-height:1}
 .gate{display:flex;gap:8px;align-items:baseline;font-size:13.5px;padding:3px 0}
@@ -89,7 +102,10 @@ svg text{fill:var(--muted);font-size:11px}
 body{background:radial-gradient(1200px 500px at 10% -10%,color-mix(in srgb,var(--g3) 14%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--g2) 14%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
 header{background:linear-gradient(120deg,var(--g1),var(--g3) 55%,var(--g2));color:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 8px 24px -12px color-mix(in srgb,var(--g1) 70%,transparent)}
 header h1{color:#fff;font-weight:750;letter-spacing:-.02em}
-header h1::before{content:"◆ ";color:#FFD166}
+header h1{display:flex;align-items:center;gap:12px}
+.zoo{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;padding:4px 7px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:17px;line-height:1.15}
+.zoo span{display:block;text-align:center}
+header h1 small{display:block;font-size:12px;font-weight:500;letter-spacing:.02em;opacity:.85}
 header .muted,header #status{color:rgba(255,255,255,.85)!important}
 header button,header .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 header button:hover{background:rgba(255,255,255,.24);border-color:#fff}
@@ -134,7 +150,7 @@ aside .grp{color:var(--g3);font-weight:700}
 <body>
 <div class="wrap">
 <header>
-  <div><h1>ZRPL Investing</h1><div class="small muted" id="status">Loading…</div></div>
+  <div><h1><span class="zoo" title="The ZRPL zoo: Monkey, Insect, Bear, Elephant, Snake, Turtle"><span>🐒</span><span>🐝</span><span>🐻</span><span>🐘</span><span>🐍</span><span>🐢</span></span><span>ZRPL Investing<small>the ZRPL zoo</small></span></h1><div class="small muted" id="status">Loading…</div></div>
   <div class="row" id="topbtns"></div>
 </header>
 <nav id="nav"></nav>
@@ -315,7 +331,7 @@ function route(){
   renderTop(); renderNav(view); renderSide(parts); renderBanners();
   const m=$('#main');
   if(view==='co'&&parts[1])m.innerHTML=viewCompany(parts[1]);
-  else if(view==='sector')m.innerHTML=viewGroup(parts[1],parts[2]);
+  else if(view==='sector')m.innerHTML=viewGroup(parts[1],parts[2])+(parts[2]?'':uniSectorTable(parts[1]));
   else if(['rare','device','other'].includes(view))m.innerHTML=viewGroup('health',view);
   else if(view==='calendar')m.innerHTML=viewCalendar();
   else if(view==='review')m.innerHTML=viewReview();
@@ -334,21 +350,29 @@ function route(){
 function pending(){return S.props.items.filter(p=>!S.decisions[p.id])}
 function renderNav(v){
   const n=pending().length;
-  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['alerts','Alerts'],['universe','ASX 300'],['asx100','ASX 100 dips'],['swing','Swing'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['settings','Settings & positions']];
+  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['alerts','Alerts'],['universe','ASX 300'],['asx100','ASX 100 dips'],['swing','Swing'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['settings','Settings & positions']];
   $('#nav').innerHTML=L.map(([k,l])=>`<a href="#${k}" class="${v===k||(!v&&k==='home')?'on':''}">${l}</a>`).join('');
 }
 const SECC={energy:'#E8590C',materials:'#A0522D',industrials:'#5C6BC0',discretionary:'#D6336C',staples:'#2F9E44',health:'#0CA678',financials:'#1C7ED6',it:'#7048E8',comms:'#F08C00',utilities:'#1098AD',realestate:'#AE3EC9'};
+const SIDE_OPEN=new Set(LS.get('zrpl.side',[]));
+function sideToggle(k,el){el.open?SIDE_OPEN.add(k):SIDE_OPEN.delete(k);LS.set('zrpl.side',[...SIDE_OPEN])}
 function renderSide(parts){
-  let sec=null,sub=null;
+  let sec=null,sub=null,cur=null;
   if(parts[0]==='sector'){sec=parts[1];sub=parts[2]}
-  else if(parts[0]==='co'){const c=companyById(parts[1]);if(c){sec=c.sector;sub=c.sector==='health'?c.sub:null}}
-  const cnt=k=>S.data.companies.filter(c=>c.sector===k).length, cs=(k)=>S.data.companies.filter(c=>c.sector==='health'&&c.sub===k).length;
-  let h='<div class="grp">ASX sectors</div>';
-  for(const [k,l] of S.cfg.sectorList){
-    h+=`<a href="#sector/${k}" style="--scx:${SECC[k]||'#2457C5'}" class="${sec===k&&!sub?'on':''}"><span><i class="sw"></i>${esc(l)}</span><span class="cnt">${cnt(k)||''}</span></a>`;
-    if(k==='health')for(const [sk,sl] of S.cfg.healthSubs)h+=`<a style="--scx:${SECC.health}" class="sub ${sec==='health'&&sub===sk?'on':''}" href="#sector/health/${sk}"><span>${esc(sl)}</span><span class="cnt">${cs(sk)||''}</span></a>`;
-  }
+  else if(parts[0]==='co'){const c=companyById(parts[1]);if(c){sec=c.sector;sub=c.sector==='health'?c.sub:null;cur=c.ticker}}
+  else if(parts[0]==='stock'){cur=decodeURIComponent(parts[1]||'').toUpperCase();const u=uniStocks().find(x=>x.t===cur);if(u)sec=u.sector;else{const c=companyById(cur);if(c)sec=c.sector}}
+  const uni=uniStocks(),radar=k=>S.data.companies.filter(c=>c.sector===k).length,cs=k=>S.data.companies.filter(c=>c.sector==='health'&&c.sub===k).length;
+  const list=k=>uni.filter(x=>x.sector===k).sort((a,b)=>a.t.localeCompare(b.t));
+  const item=x=>{const q=uniQuote(x.t);return `<a class="stk ${cur===x.t?'on':''}" href="#stock/${x.t}" title="${esc(x.name||'')}"><span class="nm">${aniIcon(x.animal)} <b>${x.t}</b> <span class="tiny muted">${esc(x.name||'')}</span></span><span class="tiny" style="color:var(--${q&&q.chg5!=null?(q.chg5<0?'bad':'buy'):'muted'})">${q&&q.chg5!=null?pct(q.chg5,0):''}</span></a>`};
+  let h=`<div class="grp">ASX 300 by sector <span class="tiny">(${uni.length})</span></div>`;
+  const secs=[...S.cfg.sectorList];if(uni.some(x=>x.sector==='etf'))secs.push(['etf','Broad ETFs']);
+  for(const [k,l] of secs){const L=list(k),open=SIDE_OPEN.has(k)||(sec===k&&parts[0]!=='home');
+    h+=`<details class="sd" ${open?'open':''} style="--scx:${SECC[k]||'#2457C5'}"><summary onclick="setTimeout(()=>sideToggle('${k}',this.parentNode))" class="${sec===k&&!sub?'on':''}"><span><i class="sw"></i>${esc(l)}</span><span class="cnt">${L.length||''}</span></summary>
+     <div class="sdl">${k!=='etf'?`<a class="stk" href="#sector/${k}"><span>📋 Radar companies (${radar(k)}) and sector table →</span></a>`:''}
+     ${k==='health'?S.cfg.healthSubs.map(([sk,sl])=>`<a class="stk sub ${sec==='health'&&sub===sk?'on':''}" href="#sector/health/${sk}"><span>${esc(sl)}</span><span class="cnt">${cs(sk)||''}</span></a>`).join(''):''}
+     ${L.map(item).join('')||'<div class="tiny muted" style="padding:4px 9px">No ASX 300 stocks</div>'}</div></details>`}
   $('#side').innerHTML=h;
+  const on=$('#side a.stk.on');if(on)on.scrollIntoView({block:'nearest'});
   document.documentElement.style.setProperty('--sc',SECC[sec]||'#2457C5');
 }
 function renderTop(){
@@ -1593,7 +1617,7 @@ function viewSwing(){
   const banners=[];
   if(st.exp10!=null&&st.c.length>=10&&st.exp10<0)banners.push(`<div class="banner b-bad"><b>Stop swing trading for a month.</b> Your last 10 swing trades averaged ${st.exp10.toFixed(2)}R — the plan is losing money. Review the journal before the next trade.</div>`);
   else if(st.streak>=3)banners.push(`<div class="banner b-warn"><b>${st.streak} losses in a row — pause for a week.</b> Check you followed the plan (entry, stop, size) before trading again.</div>`);
-  if(sw.market&&!mk.up)banners.push(`<div class="banner b-warn"><b>Market filter:</b> ${esc(sw.benchmark||'VAS')} is below its 200-day average (${money(mk.c)} vs ${money(mk.sma200)}). The plan uses <b>half size</b> and favours fewer trades.</div>`);
+  if(sw.market&&mk.up===false&&mk.sma200)banners.push(`<div class="banner b-warn"><b>Market filter:</b> ${esc(sw.benchmark||'VAS')} is below its 200-day average (${money(mk.c)} vs ${money(mk.sma200)}). The plan uses <b>half size</b> and favours fewer trades.</div>`);
   const setRows=(sw.setups||[]).map((x,i)=>{const co=companyById(x.t),e=co&&co.scenarios?evaluate(co,x.entry):null,act=swActive(x.t);
     return `<tr style="${x.tooSmall?'opacity:.6':''}"><td>${aniIcon(x.animal)} <b><a href="#stock/${x.t}">${x.t}</a></b><div class="tiny muted">${esc(x.name||'')}</div></td>
      <td><span class="pill ${x.type==='breakout'?'p-buy':x.type==='dip'?'p-warn':'p-hold'}">${x.type}</span><div class="tiny muted">${esc(x.why)}</div>${x.type==='dip'?`<div class="tiny">take profit ${money(x.target)}–${money(x.stretch)} · out after ${x.days||swCfg().dipDays} days</div>`:''}</td>
@@ -1741,6 +1765,10 @@ function viewAsx100(){
    <p class="tiny muted">Status uses the last evening's closing prices. “near” = down ${Math.round(near*100)}–${s.dipFallPct}% in 5 days: watch, don't buy. A research note shows when the list is under a week old${dw?` (last research ${fmtDate(dw.asOf)})`:''}. A qualifying stock is a candidate, not an order: tick the checklist first.</p></div>`;
 }
 
+function uniSectorTable(k){const L=uniStocks().filter(x=>x.sector===k).sort((a,b)=>a.t.localeCompare(b.t));if(!L.length)return '';
+  const rows=L.map(x=>{const q=uniQuote(x.t),co=companyById(x.t);return `<tr><td>${aniIcon(x.animal)} <b><a href="#stock/${x.t}">${x.t}</a></b>${x.idx100?' <span class="tiny muted">100</span>':''}</td><td class="small">${esc(x.name||'')}<div class="tiny muted">${esc(x.fn||'')}</div></td><td class="num">${q?money(q.c):'–'}</td><td class="num" style="color:var(--${q&&q.chg>=0?'buy':'bad'})">${q?pct(q.chg,1):''}</td><td class="num" style="color:var(--${q&&q.chg5<0?'bad':'buy'})">${q&&q.chg5!=null?pct(q.chg5,1):'–'}</td><td class="small">${q?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[q.trend]||'–'):'–'}</td><td>${co?'<span class="pill p-hold">on radar</span>':''}</td></tr>`}).join('');
+  return `<div class="card"><h3>All ASX 300 stocks in this sector (${L.length})</h3><div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Name</th><th class="num">Last</th><th class="num">Day</th><th class="num">5 days</th><th>Trend</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="tiny muted">Click a code for its research page. Animals are auto-assigned — change them on the ASX 300 tab.</p></div>`}
+
 /* ---------------- Stock research page (13 Dec 2026): click any code */
 function stockLinks(t,etf){const l=t.toLowerCase();return [['ASX announcements',`https://www.asx.com.au/markets/company/${t}`],['Market Index (news, chart, results dates)',`https://www.marketindex.com.au/asx/${l}`],['Yahoo chart',`https://finance.yahoo.com/quote/${t}.AX`],['Google News',`https://news.google.com/search?q=${encodeURIComponent(t+' ASX')}&hl=en-AU&gl=AU&ceid=AU:en`]]}
 function researchPrompt(t){const u=uniStocks().find(x=>x.t===t)||{t},q=uniQuote(t)||{},s=swCfg();
@@ -1764,7 +1792,8 @@ function viewStock(t){
   const x=u||{t,name:co?co.name:t},us=usFund(x),ok=dipOK(x),fall=s.dipFallPct/100;
   const open=swOpen().find(o=>o.t===t),plan=R.swing.plans.find(p=>p.t===t&&p.status==='planned');
   const st=open?'held':plan?'planned':!ok?(us?'us':'no'):q&&q.chg5!=null&&q.chg5<=-fall?'qualifies':q&&q.chg5!=null&&q.chg5<=-Math.min(0.05,fall*0.6)?'near':'none';
-  const stTxt={held:'<span class="pill p-hold">holding</span> You hold a dip/swing trade — see the ASX 100 dips or Swing tab.',planned:'<span class="pill p-hold">planned</span> A plan is saved.',us:'<span class="pill p-sell">not a dip buy</span> Holds US shares.',no:'<span class="pill p-hold">not a dip buy</span> Only ASX 100 shares and Australian-share ETFs qualify.',qualifies:`<span class="pill p-buy">qualifies</span> Down ${pct(-q.chg5,1).replace('+','')} in 5 trading days. Read the research and tick the checklist before planning.`,near:`<span class="pill p-warn">near</span> Down ${pct(-q.chg5,1).replace('+','')} — watch; it needs ${s.dipFallPct}%.`,none:'No dip signal now.'}[st];
+  const stF={held:'<span class="pill p-hold">holding</span> You hold a dip/swing trade — see the ASX 100 dips or Swing tab.',planned:'<span class="pill p-hold">planned</span> A plan is saved.',us:'<span class="pill p-sell">not a dip buy</span> Holds US shares.',no:'<span class="pill p-hold">not a dip buy</span> Only ASX 100 shares and Australian-share ETFs qualify.',qualifies:q?`<span class="pill p-buy">qualifies</span> Down ${pct(-q.chg5,1).replace('+','')} in 5 trading days. Read the research and tick the checklist before planning.`:'',near:q?`<span class="pill p-warn">near</span> Down ${pct(-q.chg5,1).replace('+','')} — watch; it needs ${s.dipFallPct}%.`:'',none:'No dip signal now.'};
+  const stTxt=(st==='qualifies'||st==='near')&&!(q&&q.chg5!=null)?'No price yet.':stF[st];
   const c=q&&q.c,tk=c<0.1?1000:c<2?200:100,stop=c?Math.floor(c*(1-s.dipStopPct/100)*tk)/tk:null,tp=c?Math.ceil(c*(1+s.dipTakePct/100)*tk)/tk:null,tp2=c?Math.ceil(c*(1+s.dipStretchPct/100)*tk)/tk:null,sh=c?Math.floor(s.dipSize/c):0;
   const setups=(sw.setups||[]).filter(z=>z.t===t);
   const dw=((S.universe||{}).dipWatch||{}),dwi=(dw.items||[]).find(z=>z.t===t);
@@ -1775,7 +1804,7 @@ function viewStock(t){
   const kv=(l,v,col)=>`<div><b${col?` style="color:var(--${col})"`:''}>${v}</b><span>${l}</span></div>`;
   return `<div class="card"><div class="row"><h2 style="margin:0">${aniIcon(x.animal)} ${esc(t)} <span class="small muted">${esc(x.name||'')}</span></h2><span class="sp"></span>
      ${x.idx100?'<span class="pill p-hold">ASX 100</span> ':''}${x.etf?'<span class="pill p-hold">ETF</span> ':''}${us?'<span class="pill p-sell">US shares</span> ':''}${co?`<a href="#co/${t}"><button>Value plan page →</button></a>`:x.etf?'':`<button onclick="addFromUniverse('${t}')">+ Radar (value research)</button>`}</div>
-   <p class="tiny muted">${esc(x.fn||'')}${x.sector?' · '+esc(x.etf?'Broad ETF':((S.cfg.sectorList.find(z=>z[0]===x.sector)||[])[1])||x.sector):''}${q?' · closing prices '+fmtDate(sw.scanDay):' · prices arrive after the next evening update'}</p>
+   <p class="tiny muted">${esc(x.fn||'')}${x.sector?' · '+esc(x.etf?'Broad ETF':((S.cfg.sectorList.find(z=>z[0]===x.sector)||[])[1])||x.sector):''}${q?' · closing prices '+fmtDate(sw.scanDay):' · <b>no price yet</b> — the evening scan could not get prices (see Settings → source warnings); research and links below still work'}</p>
    ${q?`<div class="kpis">${kv('last',money(q.c))}${kv('day',pct(q.chg,1))}${kv('5 days',pct(q.chg5,1),q.chg5<0?'bad':'buy')}${kv('worst day (5d)',pct(q.worstDay5,1))}${kv('vs 52w high',q.hi52?pct(q.c/q.hi52-1,0):'–')}${kv('RSI',q.rsi!=null?Math.round(q.rsi):'–')}${kv('trend',{up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[q.trend]||'–')}${kv('daily move (ATR)',q.atr&&q.c?pct(q.atr/q.c,1):'–')}${kv('turnover/day',q.turn20?'A$'+(q.turn20/1e6).toFixed(1)+'m':'–')}</div>
    <p class="tiny muted">50-day average ${money(q.sma50)} · 200-day ${money(q.sma200)} · 52-week range ${money(q.lo52)}–${money(q.hi52)}</p>`:''}</div>
   <div class="card"><h3>📉 Dip check</h3><p class="small">${stTxt}</p>
