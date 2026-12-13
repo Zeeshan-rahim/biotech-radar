@@ -23,12 +23,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install PDF reader (for 4C cash-flow reports)
-        run: pip install "pypdf[crypto]>=4,<7"
+      - name: Install PDF reader and a browser-like web client (Yahoo blocks plain scripts)
+        run: pip install "pypdf[crypto]>=4,<7" "curl_cffi>=0.7"
       - name: Fetch prices and announcements, build review items and alerts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          STOOQ_APIKEY: ${{ secrets.STOOQ_APIKEY }}   # optional: free key from stooq.com
         run: python scripts/update.py
       - name: Save data back to the repository
         run: |
