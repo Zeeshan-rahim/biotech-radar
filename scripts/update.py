@@ -1236,6 +1236,10 @@ def preopen_main():
     today = now.date()
     if today.weekday() >= 5:
         return
+    prev = load('preopen.json', {}) or {}
+    if prev.get('date') == today.isoformat() and prev.get('sent'):
+        log('Pre-open: already sent today (backup run skipped)')
+        return
     items, out = PO.run(sys.modules[__name__], today, now)
     if not items:
         log('Pre-open: nothing to plan')
@@ -1243,9 +1247,11 @@ def preopen_main():
     owner = os.environ.get('GITHUB_REPOSITORY_OWNER', '')
     repo = os.environ.get('GITHUB_REPOSITORY', '')
     page = f'https://{owner}.github.io/{repo.split("/")[-1]}/' if owner and repo else ''
-    nb = sum(1 for i in items if i.get('plan'))
-    nh = sum(1 for i in items if i.get('hold'))
-    title = f"☀️ ZRPL pre-open plan {today.strftime('%a %d %b')}: {nb} buy idea{'s' if nb != 1 else ''}, {nh} position check{'s' if nh != 1 else ''}"
+    orders = out.get('orders') or []
+    na = sum(1 for o in orders if o['act'] in ('buy', 'sell-all', 'sell-half'))
+    nskip = sum(1 for o in orders if o['act'] in ('skip', 'expired'))
+    title = (f"☀️ ZRPL morning orders {today.strftime('%a %d %b')}: " + (f"{na} order{'s' if na != 1 else ''} to place" if na else 'nothing to do')
+             + (f", {nskip} skip" if nskip else ''))
     body = PO.email_body(out, page) + (f'\n\n@{owner}' if owner else '')
     tok = os.environ.get('GITHUB_TOKEN')
     if tok and repo and os.environ.get('RADAR_ISSUES', '1') == '1':
@@ -1254,6 +1260,8 @@ def preopen_main():
                  data=json.dumps({'title': title, 'body': body, 'labels': ['radar-alert']}).encode(),
                  headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, tries=1)
             log('Pre-open issue created')
+            out['sent'] = True
+            save('preopen.json', out)
         except Exception as e:
             log(f'Could not create pre-open issue ({e})')
     else:

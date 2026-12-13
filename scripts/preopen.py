@@ -164,6 +164,65 @@ def money(x):
     return '–' if x is None else (f'A${x:,.3f}' if x < 2 else f'A${x:,.2f}')
 
 
+def sell_px(close, est):
+    """A sell limit a little under the likely open, so it fills at the open."""
+    return SW.rnd(min(close, est) * 0.99, False)
+
+
+def my_orders(watch, quotes, setups, ests, news, today, s):
+    """Exact Stake steps for YOUR plans and holdings (from swing_watch.json, saved by the app in the evening)."""
+    orders = []
+    for w in watch:
+        t = w['t']
+        q = quotes.get(t) or {}
+        e = ests.get(t)
+        close = q.get('c')
+        sens = [n for n in news.get(t, []) if n['sensitive']]
+        st = w.get('status') or 'plan'
+        if st == 'plan':
+            su = next((x for x in setups if x['t'] == t), None)
+            lim = w.get('limit') or (su or {}).get('entry') or close
+            if not lim:
+                continue
+            if w.get('type') == 'dip' or w.get('kind') == 'dip':
+                lim = min(lim, close or lim)
+            lim = SW.rnd(lim, False)
+            qty = (su or {}).get('shares')
+            o = {'t': t, 'act': 'buy', 'limit': lim, 'qty': qty, 'stop': w.get('stop'), 'target': w.get('target')}
+            if w.get('planned') and (today - datetime.fromisoformat(w['planned']).date()).days > 4:
+                o.update(act='expired', note='Plan is more than 2 sessions old — it has expired. Cancel any open buy order; re-plan tonight if it still qualifies.')
+            elif sens:
+                o.update(act='skip', note=f"Price-sensitive announcement since the close: “{sens[0]['headline'][:80]}”. Do NOT buy today; read it tonight.")
+            elif e and w.get('stop') and e['est'] <= w['stop']:
+                o.update(act='skip', note='Likely to open below the stop — skip it today.')
+            elif e and e['lo'] > lim:
+                o['note'] = f"Likely to open above your limit ({money(e['est'])}): the order probably won’t fill — that is the don’t-chase rule working. It expires tonight."
+            orders.append(o)
+        else:   # held
+            stop, tg, tg2, ent = w.get('stop'), w.get('target'), w.get('stretch'), w.get('entry')
+            est = e['est'] if e else close
+            o = {'t': t, 'act': 'hold', 'stop': stop, 'target': tg}
+            if not close:
+                o['note'] = 'No price last night — nothing to change.'
+            elif stop and close <= stop:
+                o.update(act='sell-all', limit=sell_px(close, est), note=f"Closed A${close:g}, at or below your stop A${stop:g}. If your Stake stop order has not sold it: cancel it, then Limit SELL ALL at {money(sell_px(close, est))}, Good for day.")
+            elif w.get('timeStop') and today.isoformat() >= w['timeStop']:
+                o.update(act='sell-all', limit=sell_px(close, est), note=f"Time limit reached ({w['timeStop']}). Cancel the stop order, then Limit SELL ALL at {money(sell_px(close, est))}, Good for day.")
+            elif tg2 and close >= tg2:
+                o.update(act='sell-all', limit=sell_px(close, est), note=f"Reached the final take-profit A${tg2:g}. Cancel the stop order, then Limit SELL ALL (the rest) at {money(sell_px(close, est))}, Good for day.")
+            elif tg and close >= tg and not w.get('half'):
+                o.update(act='sell-half', limit=sell_px(close, est),
+                         note=f"Reached the take-profit A${tg:g}. In Stake: 1) cancel the stop order; 2) Limit SELL HALF at {money(sell_px(close, est))}, Good for day; "
+                              f"3) Stop order SELL the other half at your entry {money(ent) if ent else '(your buy price)'}, GTC 30 days."
+                              + (' Then follow the RAISE STOP emails for the rest.' if w.get('kind') == 'breakout' else ''))
+            elif e and stop and e['lo'] <= stop:
+                o['note'] = f"Might open near your stop A${stop:g} — your stop order handles it. Nothing to do."
+            else:
+                o['note'] = f"Nothing to do — keep the stop order at A${stop:g}." if stop else 'Nothing to do.'
+            orders.append(o)
+    return orders
+
+
 def run(U, today, now):
     sw = U.load('swing.json', {}) or {}
     watch = (U.load('swing_watch.json', {}) or {}).get('trades') or []
@@ -175,28 +234,28 @@ def run(U, today, now):
     scan_day = sw.get('scanDay')
     fresh = bool(scan_day) and (today - datetime.fromisoformat(scan_day).date()).days <= 4
     setups = [x for x in (sw.get('setups') or []) if fresh]
+    mine = {w['t'] for w in watch}
     held = {}
     for w in watch:
-        held[w['t']] = {'t': w['t'], 'stop': w.get('stop'), 'target': w.get('target'), 'who': 'you', 'kind': w.get('kind')}
+        held[w['t']] = {'t': w['t'], 'stop': w.get('stop'), 'target': w.get('target'), 'who': 'you', 'kind': w.get('kind'), 'status': w.get('status') or 'plan'}
     for p in robot.get('open') or []:
-        held.setdefault(p['t'], {'t': p['t'], 'stop': p.get('stop'), 'target': p.get('target'), 'who': 'robot', 'kind': p.get('type')})
+        held.setdefault(p['t'], {'t': p['t'], 'stop': p.get('stop'), 'target': p.get('target'), 'who': 'robot', 'kind': p.get('type'), 'status': 'held'})
     if not setups and not held:
-        U.save('preopen.json', {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'items': [], 'overnight': {},
+        U.save('preopen.json', {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'items': [], 'orders': [], 'overnight': {},
                                 'note': 'No setups and no open positions — nothing to plan.'})
         return [], None
     ov = overnight(U)
-    since = None
-    if scan_day:
-        since = datetime.fromisoformat(scan_day + 'T16:10:00+11:00')
-    items = []
+    since = datetime.fromisoformat(scan_day + 'T16:10:00+11:00') if scan_day else None
+    items, ests, news_by = [], {}, {}
     tickers = [x['t'] for x in setups] + [t for t in held if t not in {x['t'] for x in setups}]
     for t in tickers:
         q = quotes.get(t) or {}
         su = next((x for x in setups if x['t'] == t), None)
-        close = (su or {}).get('entry') or q.get('c')
+        close = q.get('c') or (su or {}).get('entry')
         if not close:
             continue
         e = estimate(t, close, q.get('atr'), uni.get(t, {}), ov)
+        ests[t] = e
         news = []
         try:
             for a in U.fetch_announcements(t)[:10]:
@@ -205,50 +264,58 @@ def run(U, today, now):
                     news.append({'headline': a['headline'], 'sensitive': a['sensitive'], 'at': a['at']})
         except Exception:
             pass
-        it = {'t': t, 'name': uni.get(t, {}).get('name', ''), 'close': close, **e, 'news': news}
+        news_by[t] = news
+        it = {'t': t, 'name': uni.get(t, {}).get('name', ''), 'close': close, **e, 'news': news, 'mine': t in mine}
         if su:
             it.update({'kind': 'buy', 'type': su['type'], 'why': su.get('why', ''), 'plan': plan_buy(su, e, s)})
             if any(n['sensitive'] for n in news):
                 it['plan']['note'] = 'Price-sensitive announcement since the close — read it before buying. ' + it['plan']['note']
-        if t in held:
+        if t in held and (held[t]['status'] == 'held' or held[t]['who'] == 'robot'):
             it.update({'hold': held[t], 'holdNote': plan_hold(held[t], e)})
             it.setdefault('kind', 'hold')
         items.append(it)
+    orders = my_orders(watch, quotes, setups, ests, news_by, today, s)
     out = {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'scanDay': scan_day,
            'overnight': {k: {'label': v['label'], 'chg': round(v['chg'], 5), 'src': v['src']} for k, v in ov.items() if not k.startswith('us:')},
-           'items': items}
+           'items': items, 'orders': orders,
+           'ideas': [x['t'] for x in setups if x['t'] not in mine]}
     U.save('preopen.json', out)
     return items, out
 
 
 def email_body(out, page):
+    """Phone-friendly: one short block per stock, with the exact Stake steps."""
     ov = out['overnight']
-    L = [f"Estimated from overnight moves at {out['at'][11:16]} (Sydney). An estimate of the **open**, not a forecast of the trade — "
-         'check the indicative opening price in Stake (or the ASX website) just before 10:00 Sydney time.', '']
+    orders = out.get('orders') or []
+    acts = [o for o in orders if o['act'] in ('buy', 'sell-all', 'sell-half')]
+    L = [f"**{len(acts) or 'No'} order{'s' if len(acts) != 1 else ''} to place this morning.** Place them in the Stake app before you leave — "
+         'limit orders wait for the 10:00 open; your limit price is the don’t-chase protection, so you don’t need to watch the open.', '']
     if ov:
-        L.append('**Overnight:** ' + ' · '.join(f"{v['label']} {move_txt(v['chg'])}" for v in ov.values()))
+        L.append('Overnight: ' + ' · '.join(f"{v['label']} {move_txt(v['chg'])}" for v in ov.values()))
     else:
-        L.append('**Overnight data unavailable** (price sources blocked) — estimates equal last close.')
-    buys = [i for i in out['items'] if i.get('plan')]
-    holds = [i for i in out['items'] if i.get('hold')]
-    if buys:
-        L += ['', '### Buy plan (limit orders only)', '',
-              '| Stock | Setup | Close | Est. open (range) | Buy limit | Don’t chase above | Stop | Take profit | Note |',
-              '|---|---|---|---|---|---|---|---|---|']
-        for i in buys:
-            p = i['plan']
-            tp = money(p['tp']) + (f" → {money(p['tp2'])}" if p.get('tp2') else '')
-            news = (' ⚠️ ' + '; '.join(n['headline'][:60] for n in i['news'][:2])) if i['news'] else ''
-            L.append(f"| **{i['t']}** | {i['type']} | {money(i['close'])} | {money(i['est'])} ({money(i['lo'])}–{money(i['hi'])}) — {i['basis']} | "
-                     f"**{money(p['limit'])}** | {money(p['chase'])} | {money(p['stop'])} | {tp} | {p['note']}{news} |")
+        L.append('Overnight data unavailable (price sources blocked) — estimates equal last close.')
+    est = {i['t']: i for i in out['items']}
+    n = 0
+    for o in orders:
+        i = est.get(o['t']) or {}
+        e_txt = f" · likely open {money(i.get('est'))} ({money(i.get('lo'))}–{money(i.get('hi'))})" if i.get('est') else ''
+        if o['act'] == 'buy':
+            n += 1
+            L += ['', f"### {n}. BUY {o['t']} (your plan){e_txt}",
+                  f"- Stake: **Buy → Limit → A${o['limit']:g} → {(str(o['qty']) + ' shares') if o.get('qty') else 'quantity from your plan'} → Good for day**",
+                  f"- Check between patients after the open (10:00 Sydney). **As soon as it has filled:** Sell → **Stop** → stop price **A${o['stop']:g}** → all the shares you bought → **Good till cancelled, 30 days**. Take profit from A${o['target']:g}." if o.get('stop') else '- As soon as it fills: place the stop order from your plan.']
+            if o.get('note'):
+                L.append(f"- {o['note']}")
+        elif o['act'] in ('sell-all', 'sell-half'):
+            n += 1
+            L += ['', f"### {n}. {'SELL ALL' if o['act'] == 'sell-all' else 'SELL HALF'} {o['t']}{e_txt}", f"- {o['note']}"]
+        elif o['act'] in ('skip', 'expired'):
+            L += ['', f"### ⛔ {o['t']} — do not buy today{e_txt}", f"- {o['note']}"]
+    holds = [o for o in orders if o['act'] == 'hold']
     if holds:
-        L += ['', '### Open positions — sell check', '', '| Stock | Whose | Est. open (range) | Stop | Take profit | What to do |', '|---|---|---|---|---|---|']
-        for i in holds:
-            h = i['hold']
-            news = (' ⚠️ ' + '; '.join(n['headline'][:60] for n in i['news'][:2])) if i['news'] else ''
-            L.append(f"| **{i['t']}** | {h['who']} | {money(i['est'])} ({money(i['lo'])}–{money(i['hi'])}) — {i['basis']} | {money(h.get('stop'))} | "
-                     f"{money(h.get('target'))} | {i['holdNote']}{news} |")
-    L += ['', 'Rules: buy only with a limit order at or below the buy limit; if the indicative open is above “don’t chase”, skip. '
-          'Put the stop in as a Stake stop order the same day. Robot positions are listed so you can compare — they need no action.',
-          '', f'Open the site: {page}']
+        L += ['', '**Your holdings — no action:** ' + ' · '.join(f"{o['t']} ({o.get('note', '')})" for o in holds)]
+    if out.get('ideas'):
+        L += ['', f"Robot-only ideas (you didn’t plan them — no action; the robot paper-trades them): {', '.join(out['ideas'])}"]
+    L += ['', 'Rules: limit orders only · never raise a buy limit · a fill means a stop order the same day, as soon as you see it (Stake can’t hold a stop and a take-profit on the same shares — split the parcel when selling half) · '
+          'if this email is late, use last night’s plan prices.', '', f'Site (evening): {page}']
     return '\n'.join(L)

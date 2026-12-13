@@ -389,18 +389,26 @@ def test_preopen():
     U.yget = fake_yget
     U.fetch_announcements = lambda t: [{'headline': 'Trading halt', 'sensitive': True, 'at': '2026-12-14T09:30:00+11:00'}] if t == 'PLS' else []
     U.save('universe.json', {'stocks': [{'t': 'PLS', 'name': 'PLS Group', 'fn': 'New Battery Elements lithium'}, {'t': 'JHX', 'name': 'James Hardie'},
-                                        {'t': 'CBA', 'name': 'CBA', 'fn': 'Banks'}]})
-    U.save('swing.json', {'scanDay': '2026-12-11', 'quotes': {'PLS': {'c': 2.40, 'atr': 0.09}, 'JHX': {'c': 38.42, 'atr': 0.9}, 'CBA': {'c': 150, 'atr': 2}},
-                          'setups': [{'t': 'PLS', 'type': 'dip', 'why': 'Dip', 'entry': 2.40, 'limit': 2.40, 'stop': 2.205, 'target': 2.52, 'value': 10000},
-                                     {'t': 'JHX', 'type': 'dip', 'why': 'Dip', 'entry': 38.42, 'limit': 38.42, 'stop': 35.34, 'target': 40.35, 'value': 10000}]})
-    U.save('swing_watch.json', {'trades': [{'t': 'CBA', 'stop': 150.2, 'target': 160}]})
-    items, out = PO.run(U, D(2026, 12, 14), DT(2026, 12, 14, 8, 40))
-    by = {i['t']: i for i in items}
-    assert by['JHX']['est'] > 38.42 * 1.03 and 'probably no trade' in by['JHX']['plan']['note'], by['JHX']
-    assert by['PLS']['est'] < 2.40 and by['PLS']['plan']['limit'] <= 2.40 and 'Price-sensitive' in by['PLS']['plan']['note'], by['PLS']
-    assert by['CBA']['kind'] == 'hold' and 'stop' in by['CBA']['holdNote'], by['CBA']
+                                        {'t': 'CBA', 'name': 'CBA', 'fn': 'Banks'}, {'t': 'WOW', 'name': 'Woolworths'}, {'t': 'BXB', 'name': 'Brambles'}]})
+    U.save('swing.json', {'scanDay': '2026-12-11', 'quotes': {'PLS': {'c': 2.40, 'atr': 0.09}, 'JHX': {'c': 38.42, 'atr': 0.9}, 'CBA': {'c': 161, 'atr': 2},
+                                                            'WOW': {'c': 30, 'atr': 0.5}, 'BXB': {'c': 20, 'atr': 0.3}},
+                          'setups': [{'t': 'PLS', 'type': 'dip', 'why': 'Dip', 'entry': 2.40, 'limit': 2.40, 'stop': 2.205, 'target': 2.52, 'shares': 4000},
+                                     {'t': 'JHX', 'type': 'dip', 'why': 'Dip', 'entry': 38.42, 'limit': 38.42, 'stop': 35.95, 'target': 40.9, 'shares': 160},
+                                     {'t': 'BXB', 'type': 'pullback', 'why': 'P', 'entry': 20, 'limit': 20.1, 'stop': 19.4, 'target': 21.2, 'shares': 800}]})
+    U.save('swing_watch.json', {'trades': [
+        {'t': 'JHX', 'status': 'plan', 'kind': 'dip', 'limit': 38.42, 'stop': 35.95, 'target': 40.9, 'planned': '2026-12-11'},
+        {'t': 'PLS', 'status': 'plan', 'kind': 'dip', 'limit': 2.40, 'stop': 2.205, 'target': 2.52, 'planned': '2026-12-11'},
+        {'t': 'CBA', 'status': 'held', 'stop': 150, 'target': 160, 'entry': 152, 'timeStop': '2027-01-10'},
+        {'t': 'WOW', 'status': 'held', 'kind': 'dip', 'stop': 28, 'target': 31.5, 'entry': 29.5, 'timeStop': '2026-12-14'}]})
+    items, out = PO.run(U, D(2026, 12, 14), DT(2026, 12, 14, 7, 25))
+    o = {x['t']: x for x in out['orders']}
+    assert o['JHX']['act'] == 'buy' and o['JHX']['limit'] == 38.42 and o['JHX']['qty'] == 160 and 'probably won' in o['JHX']['note'], o['JHX']
+    assert o['PLS']['act'] == 'skip' and 'Price-sensitive' in o['PLS']['note'], o['PLS']
+    assert o['CBA']['act'] == 'sell-half' and 'cancel the stop' in o['CBA']['note'] and 'A$152' in o['CBA']['note'], o['CBA']
+    assert o['WOW']['act'] == 'sell-all' and 'Time limit' in o['WOW']['note'], o['WOW']
+    assert out['ideas'] == ['BXB'], out['ideas']
     body = PO.email_body(out, 'https://x/')
-    assert 'Buy plan' in body and 'sell check' in body
+    assert 'Buy → Limit → A$38.42 → 160 shares → Good for day' in body and 'SELL HALF CBA' in body and 'do not buy today' in body, body
     print(body)
     print('preopen tests ok')
 
