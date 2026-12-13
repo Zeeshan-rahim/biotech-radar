@@ -67,6 +67,43 @@ def http(url, binary=False, headers=None, data=None, method=None, timeout=25, tr
 
 
 # ---------------------------------------------------------------- prices
+# Yahoo answers GitHub's servers with "429 Too Many Requests" unless the request looks like a real browser.
+# curl_cffi (installed by the workflow) imitates Chrome's network fingerprint; plain urllib is the fallback.
+STOOQ_KEY = os.environ.get('STOOQ_APIKEY', '').strip()   # free key from stooq.com (since 2026 Stooq needs one)
+_YH = {'session': None, 'fails': 0, 'ok': 0, 'off': False}
+
+
+def yget(url):
+    """GET a Yahoo URL. After 6 failures in a row, Yahoo is skipped for the rest of the run (saves time)."""
+    if _YH['off']:
+        raise ValueError('Yahoo skipped this run (blocked)')
+    try:
+        try:
+            from curl_cffi import requests as cr
+            if _YH['session'] is None:
+                _YH['session'] = cr.Session(impersonate='chrome')
+            r = _YH['session'].get(url, timeout=15)
+            if r.status_code != 200:
+                raise ValueError(f'HTTP Error {r.status_code}')
+            txt = r.text
+        except ImportError:
+            txt = http(url, tries=1, timeout=12)
+        _YH['fails'] = 0
+        _YH['ok'] += 1
+        return txt
+    except Exception:
+        _YH['fails'] += 1
+        if _YH['fails'] >= 6 and not _YH['ok']:
+            _YH['off'] = True
+        raise
+
+
+def stooq_url(ticker):
+    if not STOOQ_KEY:
+        raise ValueError('no Stooq key (add STOOQ_APIKEY secret)')
+    return f'https://stooq.com/q/d/l/?s={ticker.lower()}.au&i=d&apikey={STOOQ_KEY}'
+
+
 def _last_trading_day():
     """Date the latest close belongs to. Before ~10:15 am Sydney the last price is the previous session's close."""
     now = datetime.now(SYD)
@@ -79,10 +116,11 @@ def _last_trading_day():
 
 
 def _yahoo(ticker):
+    last = None
     for host in ('query2', 'query1'):
         try:
             url = f'https://{host}.finance.yahoo.com/v8/finance/chart/{ticker}.AX?range=2y&interval=1d'
-            j = json.loads(http(url, tries=1))
+            j = json.loads(yget(url))
             res = j['chart']['result'][0]
             out = []
             q = res['indicators']['quote'][0]
@@ -100,11 +138,11 @@ def _yahoo(ticker):
                 return out
         except Exception as e:
             last = e
-    raise last
+    raise last or ValueError('no data')
 
 
 def _stooq(ticker):
-    txt = http(f'https://stooq.com/q/d/l/?s={ticker.lower()}.au&i=d', headers={'Accept': 'text/csv'}, tries=1)
+    txt = http(stooq_url(ticker), headers={'Accept': 'text/csv'}, tries=1)
     out = []
     for line in txt.splitlines()[1:]:
         p = line.split(',')
@@ -774,7 +812,7 @@ def _yahoo_ohlc(ticker, rng='1y'):
     sym = ticker if ticker.startswith('^') else ticker + '.AX'
     for host in ('query2', 'query1'):
         try:
-            j = json.loads(http(f'https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d', tries=1, timeout=12))
+            j = json.loads(yget(f'https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d'))
             res = j['chart']['result'][0]
             q = res['indicators']['quote'][0]
             out = []
@@ -801,7 +839,7 @@ def _yahoo_ohlc(ticker, rng='1y'):
 
 
 def _stooq_ohlc(ticker):
-    txt = http(f'https://stooq.com/q/d/l/?s={ticker.lower()}.au&i=d', headers={'Accept': 'text/csv'}, tries=1, timeout=12)
+    txt = http(stooq_url(ticker), headers={'Accept': 'text/csv'}, tries=1, timeout=12)
     out = []
     for line in txt.splitlines()[1:]:
         p = line.split(',')
@@ -815,13 +853,68 @@ def _stooq_ohlc(ticker):
     return out[-260:]
 
 
+CLOSES = {'data': None, 'dirty': False}
+SCAN_SRC = {}
+
+
+def _closes():
+    if CLOSES['data'] is None:
+        CLOSES['data'] = load('closes.json', {}) or {}
+    return CLOSES['data']
+
+
+def _asx_quote(ticker):
+    """Last price and volume from the ASX website's data feed (works from GitHub when Yahoo is blocked)."""
+    j = json.loads(http(f'https://asx.api.markitdigital.com/asx-research/1.0/companies/{ticker}/header', tries=2, timeout=15))
+    d = j.get('data', j) if isinstance(j, dict) else {}
+    px = vol = None
+    for k in ('priceLast', 'lastPrice', 'price', 'last'):
+        if d.get(k) not in (None, ''):
+            px = float(d[k]); break
+    for k in ('volume', 'volumeToday', 'tradedVolume'):
+        if d.get(k) not in (None, ''):
+            try:
+                vol = int(float(d[k])); break
+            except (TypeError, ValueError):
+                pass
+    if not px:
+        raise ValueError('no ASX price')
+    return px, vol or 0
+
+
 def fetch_ohlc(ticker):
-    for fn in (_yahoo_ohlc, _stooq_ohlc):
+    """Daily bars for the swing/dip scan. Order: Yahoo (browser-like), Stooq (needs a free key), then the
+    site's own close history in data/closes.json, topped up with today's ASX price. Every good Yahoo/Stooq
+    answer is saved into that history too, so one good day fills it for the days the sources are blocked."""
+    store = _closes()
+    for name, fn in (('Yahoo', _yahoo_ohlc), ('Stooq', _stooq_ohlc)):
         try:
-            return fn(ticker)
+            rows = fn(ticker)
+            if rows:
+                store[ticker] = [[r[0], r[4], r[5]] for r in rows[-260:]]
+                CLOSES['dirty'] = True
+                SCAN_SRC[name] = SCAN_SRC.get(name, 0) + 1
+                return rows
         except Exception:
             continue
-    return []
+    try:
+        px, vol = _asx_quote(ticker)
+        day = _last_trading_day()
+        h = [r for r in store.get(ticker, []) if r[0] != day]
+        h.append([day, round(px, 4), vol])
+        store[ticker] = h[-260:]
+        CLOSES['dirty'] = True
+        SCAN_SRC['ASX + own history'] = SCAN_SRC.get('ASX + own history', 0) + 1
+        return [[d, c, c, c, c, v or 0] for d, c, v in store[ticker]]
+    except Exception:
+        SCAN_SRC['none'] = SCAN_SRC.get('none', 0) + 1
+        return []
+
+
+def save_closes():
+    if CLOSES['dirty'] and CLOSES['data'] is not None:
+        with open(os.path.join(DATA, 'closes.json'), 'w', encoding='utf-8') as f:
+            json.dump(CLOSES['data'], f, separators=(',', ':'))
 
 
 def swing_robot(cfg, out, today):
@@ -959,7 +1052,7 @@ def swing_scan(cfg, prices, state, today, force=False):
         t0 = time.time()
         bm = (cfg.get('portfolio') or {}).get('benchmark') or 'VAS'
         bind = SW.indicators(fetch_ohlc(bm))
-        market_up = bool(bind and bind.get('sma200') and bind['c'] > bind['sma200'])
+        market_up = bool(bind['c'] > bind['sma200']) if bind and bind.get('sma200') else True   # unknown -> no half-size
         quotes, found, fails = {}, [], 0
         for st in uni:
             t = st['t']
@@ -975,12 +1068,16 @@ def swing_scan(cfg, prices, state, today, force=False):
             for su in SW.setups(ind, s, market_up, st):
                 su.update({'t': t, 'name': st.get('name', ''), 'animal': st.get('animal'), 'sector': st.get('sector'), 'd': ind['d']})
                 found.append(su)
-            time.sleep(0.25)
+            time.sleep(0.05 if _YH['off'] else 0.25)
+        save_closes()
+        days_hist = max((len(v) for v in _closes().values()), default=0)
+        NOTES.insert(0, 'Swing scan price sources: ' + ', '.join(f'{k} {v}' for k, v in SCAN_SRC.items())
+                     + (f'. Own close history: {days_hist} days (dip rule needs 6, RSI 15, trend 200).' if SCAN_SRC.get('ASX + own history') else ''))
         if fails > len(uni) * 0.5:
-            ERRORS.append(f'Swing scan: prices missing for {fails} of {len(uni)} stocks (price sources busy) - setups may be incomplete')
+            ERRORS.append(f'Swing scan: prices missing for {fails} of {len(uni)} stocks (Yahoo blocked, no Stooq key, and under 6 days of own history yet) - setups may be incomplete')
         found.sort(key=lambda x: (x['tooSmall'], -(x['turn20'] or 0)))
         out = {'scanDay': ltd, 'scannedAt': datetime.now(SYD).isoformat(timespec='minutes'), 'benchmark': bm,
-               'market': {'up': market_up, 'c': bind and bind.get('c'), 'sma200': bind and bind.get('sma200')},
+               'market': {'up': market_up if bind and bind.get('sma200') else None, 'c': bind and bind.get('c'), 'sma200': bind and bind.get('sma200')},
                'rules': s, 'setups': found, 'quotes': quotes, 'missing': fails}
         save('swing.json', out)
         try:

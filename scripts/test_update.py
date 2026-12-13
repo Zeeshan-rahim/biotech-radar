@@ -243,7 +243,50 @@ def test_robot():
     print('robot tests ok')
 
 
+def test_price_fallback():
+    import tempfile, json as J
+    import swing as SW
+    import update as U
+    U.DATA = tempfile.mkdtemp()
+    U.CLOSES.update({'data': None, 'dirty': False})
+    def boom(*a, **k):
+        raise ValueError('HTTP Error 429')
+    U._yahoo_ohlc, U._stooq_ohlc = boom, boom
+    U._asx_quote = lambda t: (9.0, 1000000)
+    U._last_trading_day = lambda: '2026-12-14'
+    seed = [['2026-12-0%d' % d, 10.0, 900000] for d in range(1, 9)]
+    J.dump({'PLS': seed}, open(U.DATA + '/closes.json', 'w'))
+    rows = U.fetch_ohlc('PLS')
+    ind = SW.indicators(rows)
+    assert len(rows) == 9 and ind and abs(ind['chg5'] + 0.10) < 1e-9 and ind['trend'] == 'n/a', ind
+    s = SW.cfg_swing({})
+    assert [z for z in SW.setups(ind, s, True, {'idx100': True}) if z['type'] == 'dip'], 'dip found from own history'
+    U.save_closes()
+    assert J.load(open(U.DATA + '/closes.json'))['PLS'][-1] == ['2026-12-14', 9.0, 1000000]
+    # a good Yahoo answer is copied into the history
+    U._yahoo_ohlc = lambda t: [['2026-12-%02d' % d, 1, 1, 1, 2.0, 5] for d in range(1, 31)]
+    U.fetch_ohlc('JHX')
+    assert len(U._closes()['JHX']) == 30
+    # circuit breaker: 6 failures in a row with no success -> Yahoo skipped
+    U._YH.update({'fails': 0, 'ok': 0, 'off': False})
+    U.http = boom
+    import builtins
+    real = builtins.__import__
+    builtins.__import__ = lambda n, *a, **k: (_ for _ in ()).throw(ImportError()) if n.startswith('curl_cffi') else real(n, *a, **k)
+    try:
+        for _ in range(6):
+            try:
+                U.yget('https://x')
+            except Exception:
+                pass
+    finally:
+        builtins.__import__ = real
+    assert U._YH['off']
+    print('price fallback tests ok')
+
+
 if __name__ == '__main__':
     test_model()
     test_swing()
     test_robot()
+    test_price_fallback()

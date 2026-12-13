@@ -113,20 +113,20 @@ def atr(rows, n=14):
 def indicators(rows):
     """Everything the scan and the Swing tab need, from ~1 year of daily bars."""
     rows = [r for r in rows if r and r[4]]
-    if len(rows) < 30:
+    if len(rows) < 7:   # 6 closes give the 5-day change the dip rule needs; longer measures stay empty until there is enough history
         return None
     c = [r[4] for r in rows]
     v = [r[5] or 0 for r in rows]
     rs = rsi_series(c)
     last = rows[-1]
-    prior = c[-56:-1] if len(c) > 56 else c[:-1]
+    prior = c[-56:-1] if len(c) > 56 else None   # no breakout signal from a short history
     ind = {
         'd': last[0], 'c': round(c[-1], 4), 'h': last[2], 'l': last[3],
         'chg': round(c[-1] / c[-2] - 1, 4) if len(c) > 1 and c[-2] else None,
         'sma20': sma(c, 20), 'sma50': sma(c, 50), 'sma200': sma(c, 200),
         'rsi': rs[-1], 'rsiPrev': rs[-2] if len(rs) > 1 else None,
         'atr': atr(rows),
-        'hiN': max(prior) if prior else None,
+        'hiN': max(prior) if prior else None, 'bars': len(c),
         'vol': v[-1], 'vol20': (sum(v[-21:-1]) / 20) if len(v) > 21 else None,
         'turn20': sum(cc * vv for cc, vv in zip(c[-20:], v[-20:])) / min(20, len(c)),
         'hi52': max(c[-252:]), 'lo52': min(c[-252:]),
