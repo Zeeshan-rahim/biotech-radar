@@ -1241,8 +1241,8 @@ def preopen_main():
         log('Pre-open: already sent today (backup run skipped)')
         return
     items, out = PO.run(sys.modules[__name__], today, now)
-    if not items:
-        log('Pre-open: nothing to plan')
+    if out is None:
+        log('Pre-open: nothing saved')
         return
     owner = os.environ.get('GITHUB_REPOSITORY_OWNER', '')
     repo = os.environ.get('GITHUB_REPOSITORY', '')

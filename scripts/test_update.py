@@ -374,6 +374,18 @@ def test_entry_checks():
     print('entry check tests ok')
 
 
+def test_preopen_empty():
+    import tempfile
+    from datetime import date as D, datetime as DT
+    import update as U, preopen as PO
+    U.DATA = tempfile.mkdtemp()
+    U.save('swing.json', {'scanDay': '2026-12-11', 'quotes': {}, 'setups': []})
+    items, out = PO.run(U, D(2026, 12, 14), DT(2026, 12, 14, 7, 25))
+    body = PO.email_body(out, 'https://x/')
+    assert items == [] and out and 'Nothing to do' in body and 'no prices' in body, body
+    print('empty preopen tests ok')
+
+
 def test_preopen():
     import tempfile, json as J
     from datetime import date as D, datetime as DT
@@ -420,3 +432,4 @@ if __name__ == '__main__':
     test_price_fallback()
     test_preopen()
     test_entry_checks()
+    test_preopen_empty()

@@ -241,9 +241,11 @@ def run(U, today, now):
     for p in robot.get('open') or []:
         held.setdefault(p['t'], {'t': p['t'], 'stop': p.get('stop'), 'target': p.get('target'), 'who': 'robot', 'kind': p.get('type'), 'status': 'held'})
     if not setups and not held:
-        U.save('preopen.json', {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'items': [], 'orders': [], 'overnight': {},
-                                'note': 'No setups and no open positions — nothing to plan.'})
-        return [], None
+        out = {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'scanDay': scan_day, 'items': [], 'orders': [], 'overnight': {},
+               'ideas': [], 'note': 'No setups and no saved plans or holdings — nothing to do.',
+               'scanEmpty': not (sw.get('quotes') or {})}
+        U.save('preopen.json', out)
+        return [], out
     ov = overnight(U)
     since = datetime.fromisoformat(scan_day + 'T16:10:00+11:00') if scan_day else None
     items, ests, news_by = [], {}, {}
@@ -288,6 +290,12 @@ def email_body(out, page):
     ov = out['overnight']
     orders = out.get('orders') or []
     acts = [o for o in orders if o['act'] in ('buy', 'sell-all', 'sell-half')]
+    if not orders and not out.get('items'):
+        why = ('The evening scan had no prices, so it could not look for setups — check the site tonight.' if out.get('scanEmpty')
+               else 'No saved plans, no holdings and no setups from last night.')
+        return '\n'.join(['**Nothing to do this morning.** Place no orders.', '', why, '',
+                          'This email comes every trading morning, so a missing email means something went wrong — not that there is nothing to do.',
+                          '', f'Site (evening): {page}'])
     L = [f"**{len(acts) or 'No'} order{'s' if len(acts) != 1 else ''} to place this morning.** Place them in the Stake app before you leave — "
          'limit orders wait for the 10:00 open; your limit price is the don’t-chase protection, so you don’t need to watch the open.', '']
     if ov:
