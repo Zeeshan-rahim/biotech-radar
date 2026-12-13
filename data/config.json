@@ -714,9 +714,10 @@
   "dipStopPct": 8,
   "dipTakePct": 5,
   "dipStretchPct": 10,
-  "dipDays": 10,
+  "dipDays": 63,
   "dipNewsDayPct": 6,
   "dipPot": 30000,
-  "dipMaxOpen": 3
+  "dipMaxOpen": 3,
+  "dipRulesV": 2
  }
 }
