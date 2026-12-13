@@ -971,7 +971,7 @@ def swing_scan(cfg, prices, state, today, force=False):
             if not ind:
                 fails += 1
                 continue
-            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'chg5', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend')}
+            quotes[t] = {k: ind.get(k) for k in ('d', 'c', 'chg', 'chg5', 'rsi', 'sma50', 'sma200', 'atr', 'turn20', 'hi52', 'lo52', 'trend', 'worstDay5')}
             for su in SW.setups(ind, s, market_up, st):
                 su.update({'t': t, 'name': st.get('name', ''), 'animal': st.get('animal'), 'sector': st.get('sector'), 'd': ind['d']})
                 found.append(su)

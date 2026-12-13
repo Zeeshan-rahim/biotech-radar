@@ -31,7 +31,8 @@ DEFAULTS = {
     'dipStopPct': 8,         # fixed stop below entry
     'dipTakePct': 5,         # take-profit zone starts here...
     'dipStretchPct': 10,     # ...and everything is sold by here
-    'dipDays': 10,           # trading days, then exit
+    'dipDays': 63,           # trading days (about 3 months), then exit
+    'dipRulesV': 2,          # 2 = 3-month dip hold (13 Dec 2026)
     'dipPot': 30000,         # A$ dip pot (60% of ZRPL capital)
     'dipMaxOpen': 3,
     'dipNewsDayPct': 6,      # a single-day drop this big inside the 5 days = check for company news
@@ -40,8 +41,23 @@ DEFAULTS = {
 
 def cfg_swing(cfg):
     s = dict(DEFAULTS)
-    s.update((cfg or {}).get('swing') or {})
+    saved = (cfg or {}).get('swing') or {}
+    s.update(saved)
+    if saved.get('dipRulesV', 1) < 2:   # config saved before the 3-month dip hold: use the new limit
+        s['dipDays'] = DEFAULTS['dipDays']
+        s['dipRulesV'] = 2
     return s
+
+
+US_WORDS = ('international', 'global', 's&p 500', 'nasdaq', 'u.s.', ' us ', 'world', 'msci')
+
+
+def us_fund(meta):
+    """Funds holding US shares are never a dip buy (rule 13 Dec 2026)."""
+    m = meta or {}
+    if m.get('usExposure'):
+        return True
+    return bool(m.get('etf')) and any(w in ' ' + (m.get('name') or '').lower() + ' ' for w in US_WORDS)
 
 
 def tick(p):
@@ -149,9 +165,9 @@ def size(entry, risk, s, market_up=True):
 
 def dip_setup(ind, s, market_up=True, meta=None):
     """Setup C: short-term dip buy. ASX 100 shares or broad ETFs that fell >= dipFallPct in 5 days.
-    Fixed A$ size, fixed % stop, take profit +5-10%, out after dipDays. Never add to a falling position."""
+    Fixed A$ size, fixed % stop, take profit +5-10%, out after dipDays (up to 3 months). Never add to a falling position."""
     meta = meta or {}
-    if not s.get('dipEnabled', True) or not (meta.get('idx100') or meta.get('etf')):
+    if not s.get('dipEnabled', True) or not (meta.get('idx100') or meta.get('etf')) or us_fund(meta):
         return None
     if not ind or ind.get('chg5') is None or ind['chg5'] > -s['dipFallPct'] / 100:
         return None

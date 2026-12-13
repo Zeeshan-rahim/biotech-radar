@@ -184,6 +184,12 @@ def test_swing():
     assert SW.setups(ind, s, False, {'idx100': True})[0]['value'] <= 10000
     assert not [z for z in SW.setups(ind, s, True, {}) if z['type'] == 'dip'], 'dip only for ASX 100 / ETFs'
     assert [z for z in SW.setups(ind, s, True, {'etf': True}) if z['type'] == 'dip']
+    # funds with US shares are never a dip buy
+    assert not [z for z in SW.setups(ind, s, True, {'etf': True, 'name': 'iShares S&P 500 ETF'}) if z['type'] == 'dip']
+    assert not [z for z in SW.setups(ind, s, True, {'etf': True, 'name': 'X', 'usExposure': True}) if z['type'] == 'dip']
+    # 3-month dip hold: old saved configs (dipDays 10) move to 63; a deliberate value after the change is kept
+    assert SW.cfg_swing({'swing': {'dipDays': 10}})['dipDays'] == 63
+    assert SW.cfg_swing({'swing': {'dipDays': 40, 'dipRulesV': 2}})['dipDays'] == 40
     print('swing tests ok')
 
 
@@ -218,6 +224,22 @@ def test_robot():
     U.swing_robot(cfg, out4, D(2027, 1, 7))
     rb = U.load('swing_robot.json', {})
     assert rb['capital'] == 60000 and len(rb['history']) == 4 and rb['start'] == '2027-01-04', rb
+    # dip held for weeks below +5% is not sold at 10 days any more; sold at the 63-day limit
+    U.DATA = tempfile.mkdtemp()
+    cfg = {'portfolio': {'capital': 50000}, 'swing': {'capital': 20000, 'dipPot': 30000, 'dipSize': 10000, 'dipMaxOpen': 3, 'maxOpen': 2}}
+    d0 = D(2027, 2, 1)
+    U.swing_robot(cfg, {'scanDay': d0.isoformat(), 'quotes': {'JHX': {'c': 20.0}}, 'setups': [setup], 'market': {'c': 100}}, d0)
+    from datetime import timedelta
+    day, n, sold_at = d0, 0, None
+    while n < 70 and sold_at is None:
+        day += timedelta(days=1)
+        if day.weekday() >= 5:
+            continue
+        n += 1
+        U.swing_robot(cfg, {'scanDay': day.isoformat(), 'quotes': {'JHX': {'c': 20.4}}, 'setups': [], 'market': {'c': 100}}, day)
+        if not U.load('swing_robot.json', {})['open']:
+            sold_at = n
+    assert sold_at == 63, sold_at
     print('robot tests ok')
 
 
