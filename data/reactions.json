@@ -39,9 +39,40 @@
    "headline": "US patent allowance for NNZ-2591 in Prader-Willi syndrome",
    "date": "2026-12-04",
    "kind": "info"
+  },
+  "2924-03158326-2A1708525": {
+   "base": 19.78,
+   "day": "2026-11-05",
+   "d1": 17.5,
+   "d5": 21.1,
+   "complete5": true,
+   "headline": "Q3 2026 DAYBUE net sales up 39%, full year guidance upgraded",
+   "date": "2026-11-05",
+   "kind": "info"
   }
  },
- "DXB": {},
+ "DXB": {
+  "2924-03154832-3A705264": {
+   "base": 0.205,
+   "day": "2026-10-29",
+   "d1": 4.9,
+   "d5": -2.4,
+   "complete5": true,
+   "headline": "Dimerix Quarterly Activities Report and Appendix 4C",
+   "date": "2026-10-29",
+   "kind": "finance"
+  },
+  "2924-03152119-3A704774": {
+   "base": 0.205,
+   "day": "2026-10-23",
+   "d1": -4.9,
+   "d5": 4.9,
+   "complete5": true,
+   "headline": "New Data Supports Biological Rationale for DMX-200 in FSGS",
+   "date": "2026-10-23",
+   "kind": "trial"
+  }
+ },
  "EMV": {
   "2924-03173036-6A1359827": {
    "base": 1.36,
@@ -52,6 +83,36 @@
    "headline": "First Responder Progress Update & IGP Grant Received",
    "date": "2026-12-10",
    "kind": "info"
+  },
+  "2924-03164135-6A1356001": {
+   "base": 1.42,
+   "day": "2026-11-20",
+   "d1": 0.0,
+   "d5": -7.0,
+   "complete5": true,
+   "headline": "New $3m Grant Unlocks Traumatic Brain Injury Opportunity",
+   "date": "2026-11-20",
+   "kind": "info"
+  },
+  "2924-03162945-6A1355517": {
+   "base": 1.495,
+   "day": "2026-11-18",
+   "d1": -3.0,
+   "d5": -4.3,
+   "complete5": true,
+   "headline": "Emu Regional Benefits CRCP Progress Payment Received",
+   "date": "2026-11-18",
+   "kind": "info"
+  },
+  "2924-03152777-6A1351215": {
+   "base": 1.46,
+   "day": "2026-10-26",
+   "d1": 4.5,
+   "d5": 2.9,
+   "complete5": true,
+   "headline": "Quarterly Activities/Appendix 4C Cash Flow Report",
+   "date": "2026-10-26",
+   "kind": "finance"
   }
  },
  "CU6": {
@@ -74,6 +135,36 @@
    "headline": "SECuRE trial update",
    "date": "2026-12-02",
    "kind": "trial"
+  },
+  "2924-03163553-2A1711428": {
+   "base": 1.83,
+   "day": "2026-11-19",
+   "d1": 0.3,
+   "d5": 6.6,
+   "complete5": true,
+   "headline": "Follow-up assessments completed in Phase III AMPLIFY trial",
+   "date": "2026-11-19",
+   "kind": "trial"
+  },
+  "2924-03160944-2A1710206": {
+   "base": 1.66,
+   "day": "2026-11-12",
+   "d1": 23.5,
+   "d5": 10.2,
+   "complete5": true,
+   "headline": "First FDA Breakthrough Therapy designation in PSMA PET",
+   "date": "2026-11-12",
+   "kind": "regulatory"
+  },
+  "2924-03160461-2A1709978": {
+   "base": 1.66,
+   "day": "2026-11-11",
+   "d1": 0.0,
+   "d5": 13.9,
+   "complete5": true,
+   "headline": "Trading Halt",
+   "date": "2026-11-11",
+   "kind": "halt"
   }
  },
  "LTP": {
@@ -85,6 +176,16 @@
    "complete5": true,
    "headline": "ROXUS U.S. Rollout Reaches 500 Bottles Across 43 States",
    "date": "2026-11-23",
+   "kind": "info"
+  },
+  "2924-03159362-3A706066": {
+   "base": 0.42,
+   "day": "2026-11-09",
+   "d1": 8.3,
+   "d5": 7.1,
+   "complete5": true,
+   "headline": "LTR Secures Indian Patent Supporting SPONTAN and ROXUS",
+   "date": "2026-11-09",
    "kind": "info"
   }
  },
@@ -98,6 +199,26 @@
    "complete5": true,
    "headline": "S&P DJI Announces December 2026 Quarterly Rebalance",
    "date": "2026-12-04",
+   "kind": "info"
+  },
+  "2924-03162905-3A706771": {
+   "base": 6.86,
+   "day": "2026-11-18",
+   "d1": -2.5,
+   "d5": -4.8,
+   "complete5": true,
+   "headline": "Release of IPART Final Report",
+   "date": "2026-11-18",
+   "kind": "info"
+  },
+  "2924-03160368-3A706271": {
+   "base": 7.39,
+   "day": "2026-11-11",
+   "d1": -3.4,
+   "d5": -7.2,
+   "complete5": true,
+   "headline": "PEXA 2026 AGM Presentation",
+   "date": "2026-11-11",
    "kind": "info"
   }
  },
@@ -152,7 +273,7 @@
   "2924-03171865-2A1715679": {
    "base": 61.44,
    "day": "2026-12-08",
-   "d1": -7.3,
+   "d1": -10.7,
    "d5": -13.9,
    "complete5": false,
    "headline": "WiseTech Global Limited Cleansing Notice",
@@ -162,7 +283,7 @@
   "2924-03171862-2A1715678": {
    "base": 61.44,
    "day": "2026-12-08",
-   "d1": -7.3,
+   "d1": -10.7,
    "d5": -13.9,
    "complete5": false,
    "headline": "RealWise Holdings Pty Ltd Cleansing Notice",
@@ -172,22 +293,106 @@
   "2924-03171855-2A1715672": {
    "base": 61.44,
    "day": "2026-12-08",
-   "d1": -7.3,
+   "d1": -10.7,
    "d5": -13.9,
    "complete5": false,
    "headline": "Richard White enters new Collar Arrangement via RealWise",
    "date": "2026-12-07",
    "kind": "info"
+  },
+  "2924-03148628-2A1704164": {
+   "base": 33.55,
+   "day": "2026-10-15",
+   "d1": 2.8,
+   "d5": 18.5,
+   "complete5": true,
+   "headline": "Resolution of ASIC matters",
+   "date": "2026-10-15",
+   "kind": "info"
   }
  },
- "DRR": {},
- "GQG": {},
+ "DRR": {
+  "2924-03155368-6A1352441": {
+   "base": 4.0,
+   "day": "2026-10-30",
+   "d1": -1.0,
+   "d5": -2.2,
+   "complete5": true,
+   "headline": "Portfolio Update - September 2026 Quarter",
+   "date": "2026-10-29",
+   "kind": "info"
+  }
+ },
+ "GQG": {
+  "2924-03173066-2A1716290": {
+   "base": 0.475,
+   "day": "2026-12-10",
+   "d1": 2.1,
+   "d5": -9.5,
+   "complete5": false,
+   "headline": "FUM as at 30 November 2026",
+   "date": "2026-12-10",
+   "kind": "info"
+  },
+  "2924-03160479-2A1709989": {
+   "base": 0.97,
+   "day": "2026-11-11",
+   "d1": -19.6,
+   "d5": -37.1,
+   "complete5": true,
+   "headline": "FUM as at 31 October 2026",
+   "date": "2026-11-11",
+   "kind": "info"
+  },
+  "2924-03148599-2A1704147": {
+   "base": 1.065,
+   "day": "2026-10-15",
+   "d1": -2.8,
+   "d5": -3.8,
+   "complete5": true,
+   "headline": "Quarterly Dividend",
+   "date": "2026-10-15",
+   "kind": "info"
+  },
+  "2924-03146870-2A1703371": {
+   "base": 1.12,
+   "day": "2026-10-12",
+   "d1": 0.0,
+   "d5": -4.9,
+   "complete5": true,
+   "headline": "FUM as at 30 September 2026",
+   "date": "2026-10-12",
+   "kind": "info"
+  }
+ },
  "RMD": {},
- "CUV": {},
+ "CUV": {
+  "2924-03170849-3A708259": {
+   "base": 7.71,
+   "day": "2026-12-04",
+   "d1": 0.0,
+   "d5": 6.4,
+   "complete5": true,
+   "headline": "CLINUVEL enters Scheme for Re-domiciliation, Nasdaq listing",
+   "date": "2026-12-04",
+   "kind": "info"
+  }
+ },
  "CAR": {},
  "REA": {},
  "NWL": {},
  "HUB": {},
- "PMV": {},
+ "PMV": {
+  "2924-03170885-3A708276": {
+   "base": 13.56,
+   "day": "2026-12-04",
+   "d1": -12.7,
+   "d5": -16.5,
+   "complete5": true,
+   "headline": "PMV FY26 AGM Chair's Address to Shareholders",
+   "date": "2026-12-04",
+   "kind": "info"
+  }
+ },
  "PNI": {}
 }

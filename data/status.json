@@ -1,136 +1,110 @@
 {
- "lastRun": "2026-12-13T17:49+11:00",
+ "lastRun": "2026-12-13T18:03+11:00",
  "errors": [],
- "notes": [
-  "NEU: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "DXB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "EMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CU6: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "LTP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "ALL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PXA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "BHP: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CLW: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VNT: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "SOL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VHY: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "ASX: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "WTC: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "DRR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "GQG: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "RMD: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CUV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "CAR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "REA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "NWL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "HUB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "PNI: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
-  "VAS: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price"
- ],
+ "notes": [],
  "sources": {
   "NEU": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "DXB": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "EMV": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "CU6": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "LTP": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "ALL": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "PXA": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "BHP": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "CLW": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "VNT": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "SOL": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "VHY": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "ASX": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "WTC": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "DRR": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "GQG": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "RMD": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "CUV": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "CAR": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "REA": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "NWL": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "HUB": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "PMV": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "PNI": {
-   "price": "ASX last price (history builds up each run)",
+   "price": "Yahoo Finance",
    "announcements": "ASX (Markit)"
   },
   "VAS": {
-   "price": "ASX last price (history builds up each run)"
+   "price": "Yahoo Finance"
   }
  },
  "newAnnouncements": 0,
  "newProposals": 0,
  "pendingProposals": 0,
- "alerts": 0
+ "alerts": 1
 }
