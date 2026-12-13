@@ -174,6 +174,7 @@ async function load(){
   migrate(data);
   if(cfg.animals&&cfg.animals.insect)cfg.animals.insect.icon='🐝';
   cfg.sleeves=cfg.sleeves||{};cfg.sleeves.core=cfg.sleeves.core||{label:'Core ETF / income (outside the 10-stock plan)',slots:0,weight:0,targetReturn:.07,maxYears:10,note:'Simple franked income; not a value bet.'};
+  if(cfg&&cfg.swing&&(cfg.swing.dipRulesV||1)<2){cfg.swing.dipDays=63;cfg.swing.dipRulesV=2;setTimeout(()=>{markDirty('config');toast('Dip time limit is now up to 3 months (63 trading days). Press Save changes.')},900)}
   if(cfg&&cfg.portfolio&&!cfg.portfolio.capital)setTimeout(()=>{setCapital(50000);toast('ZRPL capital set to A$50k for the January start (Settings & positions). Press Save changes.')},800);
   Object.assign(S,{robot,twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
     paper:paper||{capital:(cfg.portfolio||{}).paperCapital||500000,start:null,cash:(cfg.portfolio||{}).paperCapital||500000,holdings:{},trades:[],benchStart:null}});
@@ -324,6 +325,7 @@ function route(){
   else if(view==='trade')m.innerHTML=viewTrade(parts[1]);
   else if(view==='universe')m.innerHTML=viewUniverse();
   else if(view==='swing'){m.innerHTML=viewSwing();if(S.swPlan)swRecalc()}
+  else if(view==='asx100'){m.innerHTML=viewAsx100();if(S.swPlan)swRecalc()}
   else m.innerHTML=viewHome();
   window.scrollTo({top:0});
   if(view==='co')drawChart(parts[1]);
@@ -331,7 +333,7 @@ function route(){
 function pending(){return S.props.items.filter(p=>!S.decisions[p.id])}
 function renderNav(v){
   const n=pending().length;
-  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['alerts','Alerts'],['universe','ASX 300'],['swing','Swing'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['settings','Settings & positions']];
+  const L=[['home','Home & value'],['calendar','Catalyst calendar'],['review','Review queue'+(n?`<span class="n">${n}</span>`:'')],['alerts','Alerts'],['universe','ASX 300'],['asx100','ASX 100 dips'],['swing','Swing'],['trade','Buy & Sell'],['records','Records'+((typeof reviewsDue==='function'&&reviewsDue().length)?`<span class="n">${reviewsDue().length}</span>`:'')],['settings','Settings & positions']];
   $('#nav').innerHTML=L.map(([k,l])=>`<a href="#${k}" class="${v===k||(!v&&k==='home')?'on':''}">${l}</a>`).join('');
 }
 const SECC={energy:'#E8590C',materials:'#A0522D',industrials:'#5C6BC0',discretionary:'#D6336C',staples:'#2F9E44',health:'#0CA678',financials:'#1C7ED6',it:'#7048E8',comms:'#F08C00',utilities:'#1098AD',realestate:'#AE3EC9'};
@@ -1456,7 +1458,7 @@ function viewTrade(pre){
    Universe: data/universe.json (list, auto animal/sector, high-margin screen). Quotes and setups: data/swing.json (robot, after the close).
    Swing plans and the swing journal live in this browser (zrpl.records). Only ticker + stop + target + date go to data/swing_watch.json,
    and only if you tick "email me". */
-const SWD={enabled:true,capital:20000,riskPct:2.5,maxOpen:2,maxPosPct:40,minTradeValue:5000,atrMult:2,rr:2,timeStopDays:15,minTurnover:5000000,minPrice:1,volMult:1.5,rsiLow:40,breakoutDays:55,marketFilter:true,maxSetupsEmail:6,dipEnabled:true,dipFallPct:8,dipSize:10000,dipSizeWeak:10000,dipStopPct:8,dipTakePct:5,dipStretchPct:10,dipDays:10,dipNewsDayPct:6,dipPot:30000,dipMaxOpen:3};
+const SWD={enabled:true,capital:20000,riskPct:2.5,maxOpen:2,maxPosPct:40,minTradeValue:5000,atrMult:2,rr:2,timeStopDays:15,minTurnover:5000000,minPrice:1,volMult:1.5,rsiLow:40,breakoutDays:55,marketFilter:true,maxSetupsEmail:6,dipEnabled:true,dipFallPct:8,dipSize:10000,dipSizeWeak:10000,dipStopPct:8,dipTakePct:5,dipStretchPct:10,dipDays:63,dipRulesV:2,dipNewsDayPct:6,dipPot:30000,dipMaxOpen:3};
 function swCfg(){return Object.assign({},SWD,(S.cfg&&S.cfg.swing)||{})}
 R.swing=R.swing||{plans:[]};
 const UF=Object.assign({sec:'',ani:'',q:'',only:''},LS.get('zrpl.uf',{}));
@@ -1485,9 +1487,9 @@ function viewUniverse(){
      &&(UF.only!=='radar'||companyById(s.t))&&(UF.only!=='idx'||s.idx100||s.etf)&&(UF.only!=='setup'||setT.has(s.t)));
   const aniSel=s=>`<select onchange="uniAnimal('${s.t}',this.value)" title="${esc(s.why||'')}">${Object.entries(S.cfg.animals).map(([k,a])=>`<option value="${k}" ${s.animal===k?'selected':''}>${a.icon} ${a.label}</option>`).join('')}</select>`;
   const body=rows.map(s=>{const qq=uniQuote(s.t),co=companyById(s.t),off=qq&&qq.hi52?qq.c/qq.hi52-1:null;
-    return `<tr><td><b>${co?`<a href="#co/${s.t}">${s.t}</a>`:s.t}</b>${s.idx100?' <span class="tiny muted" title="In the ASX 100">100</span>':''}${setT.has(s.t)?' <a href="#swing" class="pill p-buy" title="Swing setup today">setup</a>':''}</td><td class="small">${esc(s.name||'')}</td>
+    return `<tr><td><b>${co?`<a href="#co/${s.t}">${s.t}</a>`:s.t}</b>${s.idx100?' <span class="tiny muted" title="In the ASX 100">100</span>':''}${usFund(s)?' <span class="tiny muted" title="Holds US shares — never a dip buy">US</span>':''}${setT.has(s.t)?' <a href="#swing" class="pill p-buy" title="Swing setup today">setup</a>':''}</td><td class="small">${esc(s.name||'')}</td>
      <td class="tiny muted">${esc(s.fn||'')}</td><td class="small"><span style="color:${SECC[s.sector]||'inherit'}">●</span> ${esc(secName(s.sector))}${s.sub?' · '+esc(s.sub):''}</td><td>${aniSel(s)}</td>
-     <td class="num">${qq?money(qq.c):'–'}</td><td class="num" style="color:var(--${qq&&qq.chg>=0?'buy':'bad'})">${qq?pct(qq.chg,1):''}</td><td class="num" style="${qq&&qq.chg5!=null&&qq.chg5<=-swCfg().dipFallPct/100&&(s.idx100||s.etf)?'color:var(--bad);font-weight:700':''}">${qq&&qq.chg5!=null?pct(qq.chg5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
+     <td class="num">${qq?money(qq.c):'–'}</td><td class="num" style="color:var(--${qq&&qq.chg>=0?'buy':'bad'})">${qq?pct(qq.chg,1):''}</td><td class="num" style="${qq&&qq.chg5!=null&&qq.chg5<=-swCfg().dipFallPct/100&&dipOK(s)?'color:var(--bad);font-weight:700':''}">${qq&&qq.chg5!=null?pct(qq.chg5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
      <td class="small">${qq?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[qq.trend]||'–'):'–'}</td><td class="num">${qq&&qq.rsi!=null?Math.round(qq.rsi):'–'}</td>
      <td class="num">${qq&&qq.turn20?'A$'+(qq.turn20/1e6).toFixed(1)+'m':'–'}</td>
      <td>${s.etf?'':co?'<span class="pill p-hold">on radar</span>':`<button onclick="addFromUniverse('${s.t}')">+ Radar</button>`}</td></tr>`}).join('');
@@ -1531,14 +1533,14 @@ function swStats(){
   const last10=rs.slice(-10),exp10=last10.length?last10.reduce((a,b)=>a+b,0)/last10.length:null;
   return {c,n,w,win:n?w/n:null,avgR:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,pnl:c.reduce((a,x)=>a+x.gain,0),fees,streak,exp10,avgDays:n?c.reduce((a,x)=>a+x.days,0)/n:null};
 }
-function addTradingDays(d0,n){const d=new Date(d0);let k=0;const hol=x=>['01-01','01-26','04-25','12-25','12-26'].includes(iso(x).slice(5));while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6&&!hol(d))k++}return iso(d)}
+function addTradingDays(d0,n){const d=new Date(d0);let k=0;const hol=x=>['01-01','01-26','04-25','12-25','12-26'].includes(iso(x).slice(5))||['2027-03-26','2027-03-29','2027-06-14','2028-04-14','2028-04-17','2028-06-12'].includes(iso(x));while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6&&!hol(d))k++}return iso(d)}
 function swPlanFrom(i){const x=(S.swing.setups||[])[i];if(!x)return;S.swPlan=Object.assign({},x,{timeStop:addTradingDays(TODAY,x.type==='dip'?swCfg().dipDays:swCfg().timeStopDays)});route();setTimeout(()=>{const e=$('#swplan');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
 function swPlanBlank(){const t=(prompt('ASX code for a swing plan:')||'').trim().toUpperCase();if(!t)return;const q=uniQuote(t)||{};const s=swCfg();const a=q.atr||((q.c||0)*0.03);
   const e=q.c||null,stop=e?Math.round((e-s.atrMult*a)*100)/100:null;S.swPlan={t,type:'manual',why:'Your own setup',entry:e,limit:e,stop,target:e&&stop?Math.round((e+s.rr*(e-stop))*100)/100:null,timeStop:addTradingDays(TODAY,s.timeStopDays)};route()}
 function swRecalc(){const s=swCfg(),e=+$('#sp-entry').value;
   if(S.swPlan&&S.swPlan.type==='dip'){if(!(e>0))return;const mkUp=!S.swing||!S.swing.market||S.swing.market.up;const size=mkUp?s.dipSize:s.dipSizeWeak,sh=Math.floor(size/e),tk=e<0.1?1000:e<2?200:100,st=Math.floor(e*(1-s.dipStopPct/100)*tk)/tk;
     $('#sp-stop').value=+st.toFixed(3);$('#sp-tg').value=+(Math.ceil(e*(1+s.dipTakePct/100)*tk)/tk).toFixed(3);$('#sp-sh').value=sh;
-    $('#sp-info').innerHTML=`Dip trade: ${money(sh*e,0)} (rule A$10–20k${mkUp?'':'; market weak → '+money(s.dipSizeWeak,0)}) · stop −${s.dipStopPct}% loses ${money(sh*(e-st),0)} · take profit from +${s.dipTakePct}% (${money(e*(1+s.dipTakePct/100))}), sell everything by +${s.dipStretchPct}% (${money(e*(1+s.dipStretchPct/100))}) or after ${s.dipDays} trading days`;return}
+    $('#sp-info').innerHTML=`Dip trade: ${money(sh*e,0)} (rule A$10–20k${mkUp?'':'; market weak → '+money(s.dipSizeWeak,0)}) · stop −${s.dipStopPct}% loses ${money(sh*(e-st),0)} · take profit from +${s.dipTakePct}% (${money(e*(1+s.dipTakePct/100))}), sell everything by +${s.dipStretchPct}% (${money(e*(1+s.dipStretchPct/100))}) or after ${dipHold()}`;return}
   const st=+$('#sp-stop').value;if(!(e>st&&st>0))return;const risk=e-st,mk=!S.swing||!S.swing.market||S.swing.market.up||!s.marketFilter;
   const sh=Math.max(0,Math.min(Math.floor(s.capital*s.riskPct/100*(mk?1:0.5)/risk),Math.floor(s.capital*s.maxPosPct/100/e)));
   $('#sp-sh').value=sh;$('#sp-tg').value=Math.round((e+s.rr*risk)*100)/100;$('#sp-info').innerHTML=`Risk ${money(sh*risk,0)} (${(sh*risk/s.capital*100).toFixed(1)}% of the swing pot) · position ${money(sh*e,0)}${sh*e<s.minTradeValue?' <b style="color:var(--warn)">— below '+money(s.minTradeValue,0)+': brokerage eats the edge</b>':''}`}
@@ -1552,7 +1554,7 @@ function swSavePlan(){
   if(swRoom(p.type==='dip'?'dip':'ab')<=0&&!confirm(`Your plan allows ${p.type==='dip'?(s.dipMaxOpen||3)+' open dip':s.maxOpen+' open swing'} trades and you already have that many open or planned. Save anyway?`))return;
   R.swing.plans.push(p);rSave();
   if($('#sp-mail')&&$('#sp-mail').checked){S.swingWatch.trades=(S.swingWatch.trades||[]).filter(x=>x.t!==p.t);S.swingWatch.trades.push(Object.assign({t:p.t,stop:p.stop,target:p.target,timeStop:p.timeStop},p.type==='dip'?{kind:'dip',stretch:p.stretch}:{}));markDirty('swing_watch')}
-  S.swPlan=null;toast('Swing plan saved. Place a limit buy ≤ '+money(p.entry)+' in CommSec, then record the contract note as a Swing trade.');route()}
+  S.swPlan=null;toast((p.type==='dip'?'Dip':'Swing')+' plan saved. Place a limit buy ≤ '+money(p.entry)+' in CommSec, then record the contract note as a '+(p.type==='dip'?'Dip':'Swing')+' trade.');route()}
 function swCancel(id){const p=R.swing.plans.find(x=>x.id===id);if(!p||!confirm('Remove this plan?'))return;p.status='cancelled';rSave();swUnwatch(p.t);route()}
 function swUnwatch(t){if(!S.swingWatch||!(S.swingWatch.trades||[]).some(x=>x.t===t))return;S.swingWatch.trades=S.swingWatch.trades.filter(x=>x.t!==t);markDirty('swing_watch')}
 function swCfgSet(k,v){S.cfg.swing=Object.assign({},swCfg(),{[k]:typeof SWD[k]==='boolean'?!!v:+v});markDirty('config');route()}
@@ -1561,6 +1563,25 @@ function swCount(kind){const isDip=x=>x==='dip';return swOpen().filter(o=>isDip(
 function swRoom(kind){const s=swCfg();return (kind==='dip'?(s.dipMaxOpen||3):s.maxOpen)-swCount(kind)}
 function swActive(t){return R.swing.plans.find(p=>p.t===t&&(p.status==='planned'||p.status==='open'))}
 
+function swPlanForm(){const s=swCfg(),mk=(S.swing||{}).market||{},P=S.swPlan;
+  return P?`<div class="card" id="swplan" style="border:2px solid var(--sc)"><h3>📝 ${P.type==='dip'?'Dip':'Swing'} plan: ${esc(P.t)}${P.type==='dip'?'':' ('+esc(P.type)+')'}</h3><p class="small muted">${esc(P.why||'')}</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="chk">Stock <input id="sp-t" value="${esc(P.t)}" style="width:70px"></label>
+    <label class="chk">Buy limit ≤ <input type="number" step="0.005" id="sp-entry" value="${P.limit||P.entry||''}" oninput="swRecalc()" style="width:90px"></label>
+    <label class="chk">Stop <input type="number" step="0.005" id="sp-stop" value="${P.stop||''}" oninput="swRecalc()" style="width:90px"></label>
+    <label class="chk">Target <input type="number" step="0.005" id="sp-tg" value="${P.target||''}" style="width:90px"></label>
+    <label class="chk">Shares <input type="number" id="sp-sh" value="${P.shares||''}" style="width:90px"></label>
+    <label class="chk">Time limit <input type="date" id="sp-ts" value="${P.timeStop||''}"></label></div>
+   <div class="small" id="sp-info" style="margin:6px 0"></div>
+   <input id="sp-why" placeholder="Why this trade, in one line (goes in the journal)" value="${esc(P.why||'')}" style="width:100%">
+   <div class="small" style="margin-top:8px"><b>Checklist — all must be true:</b>
+    ${(P.type==='dip'?[`${esc(P.t)} is in the ASX 100 or is an Australian-share ETF — not a fund holding US shares`,`The fall is market or sector selling — NOT a profit warning, capital raise, lost takeover bid, guidance cut or broken thesis (read its announcements)`+(P.newsCheck?' <b style="color:var(--warn)">— one day fell a lot: check news</b>':''),
+       `No results, AGM or trading update in the next 5 trading days — and I have noted the next results date (a hold of up to ${dipHold()} may cross it; decide before then)`,`I will put a stop-loss in CommSec at ${money(P.stop)} (−${s.dipStopPct}%) the day I buy`,
+       `I will NOT buy more if it keeps falling`,`I will take profit between +${s.dipTakePct}% and +${s.dipStretchPct}%, or sell after ${dipHold()}, whichever comes first`,`This keeps me at or under ${s.dipMaxOpen||3} open dip trades`]:
+     [`Market filter checked (${mk.up===false?'market weak → half size':'market above 200-day'})`,`No results, AGM, trading update or ex-dividend for ${esc(P.t)} in the next 5 trading days (check its announcements)`,
+       `This keeps me at or under ${s.maxOpen} open swing trades`,`I will put the stop in CommSec as a conditional sell (stop-loss) at ${money(P.stop)} — or act on the email the same day`,
+       `The loss if stopped is OK and I will not average down or move the stop lower`,`Buy is a limit order; if it is not filled in 2 sessions, the plan expires`]).map(x=>`<label class="chk" style="display:block;margin:3px 0"><input type="checkbox" class="sp-chk"> ${x}</label>`).join('')}</div>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="sp-mail" checked> Email me when the stop, target or time limit is hit <span class="tiny muted">(publishes only ticker, stop, target and date to the public repo — no shares, no cost)</span></label>
+   <div class="row" style="margin-top:8px"><button class="primary" onclick="swSavePlan()">Save plan</button><button onclick="S.swPlan=null;route()">Cancel</button></div></div>`:''}
 function viewSwing(){
   swHousekeep();
   const s=swCfg(),sw=S.swing||{},mk=sw.market||{},st=swStats(),open=swOpen(),plans=R.swing.plans.filter(p=>p.status==='planned');
@@ -1576,25 +1597,7 @@ function viewSwing(){
      <td class="num">${(+x.shares).toLocaleString()}<div class="tiny muted">${money(x.value,0)}</div></td><td class="num">${money(x.atRisk,0)}</td><td class="num">${x.rsi!=null?Math.round(x.rsi):'–'}</td>
      <td class="small">${e?`value view: <span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span>`:''}${x.tooSmall?'<div class="tiny" style="color:var(--warn)">below minimum trade size</div>':''}</td>
      <td>${act?'<span class="pill p-hold">planned</span>':`<button ${swRoom(x.type==='dip'?'dip':'ab')<=0?'title="Max open reached for this pot" style="opacity:.5"':''} onclick="swPlanFrom(${i})">Plan →</button>`}</td></tr>`}).join('');
-  const P=S.swPlan;
-  const plan=P?`<div class="card" id="swplan" style="border:2px solid var(--sc)"><h3>📝 Swing plan: ${esc(P.t)} (${esc(P.type)})</h3><p class="small muted">${esc(P.why||'')}</p>
-   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="chk">Stock <input id="sp-t" value="${esc(P.t)}" style="width:70px"></label>
-    <label class="chk">Buy limit ≤ <input type="number" step="0.005" id="sp-entry" value="${P.limit||P.entry||''}" oninput="swRecalc()" style="width:90px"></label>
-    <label class="chk">Stop <input type="number" step="0.005" id="sp-stop" value="${P.stop||''}" oninput="swRecalc()" style="width:90px"></label>
-    <label class="chk">Target <input type="number" step="0.005" id="sp-tg" value="${P.target||''}" style="width:90px"></label>
-    <label class="chk">Shares <input type="number" id="sp-sh" value="${P.shares||''}" style="width:90px"></label>
-    <label class="chk">Time limit <input type="date" id="sp-ts" value="${P.timeStop||''}"></label></div>
-   <div class="small" id="sp-info" style="margin:6px 0"></div>
-   <input id="sp-why" placeholder="Why this trade, in one line (goes in the journal)" value="${esc(P.why||'')}" style="width:100%">
-   <div class="small" style="margin-top:8px"><b>Checklist — all must be true:</b>
-    ${(P.type==='dip'?[`${esc(P.t)} is in the ASX 100 or is a broad ETF`,`The fall is market or sector selling — NOT a profit warning, capital raise, lost takeover bid, guidance cut or broken thesis (read its announcements)`+(P.newsCheck?' <b style="color:var(--warn)">— one day fell a lot: check news</b>':''),
-       `No results, AGM, trading update or ex-dividend in the next ${s.dipDays} trading days`,`I will put a stop-loss in CommSec at ${money(P.stop)} (−${s.dipStopPct}%) the day I buy`,
-       `I will NOT buy more if it keeps falling`,`I will take profit between +${s.dipTakePct}% and +${s.dipStretchPct}%, or sell after ${s.dipDays} trading days, whichever comes first`,`This keeps me at or under ${s.dipMaxOpen||3} open dip trades`]:
-     [`Market filter checked (${mk.up===false?'market weak → half size':'market above 200-day'})`,`No results, AGM, trading update or ex-dividend for ${esc(P.t)} in the next 5 trading days (check its announcements)`,
-       `This keeps me at or under ${s.maxOpen} open swing trades`,`I will put the stop in CommSec as a conditional sell (stop-loss) at ${money(P.stop)} — or act on the email the same day`,
-       `The loss if stopped is OK and I will not average down or move the stop lower`,`Buy is a limit order; if it is not filled in 2 sessions, the plan expires`]).map(x=>`<label class="chk" style="display:block;margin:3px 0"><input type="checkbox" class="sp-chk"> ${x}</label>`).join('')}</div>
-   <label class="chk" style="margin-top:6px"><input type="checkbox" id="sp-mail" checked> Email me when the stop, target or time limit is hit <span class="tiny muted">(publishes only ticker, stop, target and date to the public repo — no shares, no cost)</span></label>
-   <div class="row" style="margin-top:8px"><button class="primary" onclick="swSavePlan()">Save plan</button><button onclick="S.swPlan=null;route()">Cancel</button></div></div>`:'';
+  const plan=swPlanForm();
   const openRows=open.map(o=>{const q=uniQuote(o.t),lp=q?q.c:(lastPrice(o.t)||{}).v,b=o.buy,risk=b.stop?(+b.price-b.stop):null,r=lp&&risk?(lp-b.price)/risk:null,held=days(pd(b.date),TODAY);
     let act='Hold — stop and target in place';if(lp&&b.stop&&lp<=b.stop)act='<b style="color:var(--bad)">Stop hit — sell next session</b>';else if(lp&&b.target&&lp>=b.target)act=b.setup==='dip'?'<b style="color:var(--buy)">In the +5–10% zone — take profit (sell all by +10%)</b>':'<b style="color:var(--buy)">Target hit — sell half or all, move stop to entry</b>';else if(b.setup==='dip'&&lp&&b.stretch&&lp>=b.stretch)act='<b style="color:var(--buy)">+10% reached — sell the rest</b>';else if(b.timeStop&&TODAY_ISO>=b.timeStop)act='<b style="color:var(--warn)">Time limit — exit</b>';else if(b.setup==='dip'&&lp&&lp<+b.price)act='Below entry: hold to stop/time limit — do NOT add';else if(r!=null&&r>=1)act='Up 1R+: move the stop to your entry';
     return `<tr><td><b>${o.t}</b></td><td>${fmtDate(b.date)}<div class="tiny muted">${held} days</div></td><td class="num">${(+o.left).toLocaleString()} @ ${money(b.price)}</td><td class="num">${money(b.stop)}</td><td class="num">${money(b.target)}</td><td class="num">${lp?money(lp):'–'}</td><td class="num">${r!=null?r.toFixed(2)+'R':'–'}</td><td class="small">${b.timeStop?fmtDate(b.timeStop):'–'}</td><td class="small">${act}</td></tr>`}).join('');
@@ -1615,11 +1618,11 @@ function viewSwing(){
      <table style="margin-top:8px"><thead><tr><th>Stock</th><th>Dates</th><th class="num">Units</th><th class="num">P&L</th><th class="num">R</th><th class="num">Days</th></tr></thead><tbody>${closed}</tbody></table>`:'<p class="small muted">No closed swing trades yet. The plan is judged on <b>average R</b> after 20+ trades: above +0.3R is working; below 0 means stop.</p>'}</div>
   <div class="card"><h3>The plan (edit the numbers; Save to keep)</h3>
    <div class="row" style="gap:10px;flex-wrap:wrap"><span class="tiny muted">Pots are set from your ZRPL capital (Settings & positions).</span>${inp('riskPct','Risk per trade %',0.25)}${inp('atrMult','Stop = ATR ×',0.25)}${inp('rr','Target = risk ×',0.25)}${inp('timeStopDays','Time limit (trading days)',1)}${inp('minTradeValue','Min trade A$',1000,90)}${inp('minTurnover','Min turnover A$/day',500000,110)}</div>
-   <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><b class="small">Dip rules:</b>${inp('dipFallPct','Fall in 5 days %',1,60)}${inp('dipSize','A$ per trade',1000,90)}${inp('dipSizeWeak','…when market weak',1000,90)}${inp('dipStopPct','Stop −%',0.5,60)}${inp('dipTakePct','Take profit from +%',0.5,60)}${inp('dipStretchPct','…up to +%',0.5,60)}${inp('dipDays','Time limit (days)',1,60)}</div>
+   <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><b class="small">Dip rules:</b>${inp('dipFallPct','Fall in 5 days %',1,60)}${inp('dipSize','A$ per trade',1000,90)}${inp('dipSizeWeak','…when market weak',1000,90)}${inp('dipStopPct','Stop −%',0.5,60)}${inp('dipTakePct','Take profit from +%',0.5,60)}${inp('dipStretchPct','…up to +%',0.5,60)}${inp('dipDays','Time limit (trading days; 63 ≈ 3 months)',1,60)}</div>
    <ol class="small" style="margin-top:10px">
     <li><b>Setup A — pullback in an uptrend:</b> price above its 200-day average and the 50-day above the 200-day; RSI(14) dips under ${s.rsiLow} and turns up on an up-day. Buy next session with a limit ≤ close + ¼ ATR.</li>
     <li><b>Setup B — breakout:</b> close above the highest close of the last ${s.breakoutDays} days on at least ${s.volMult}× normal volume, above the 50-day average.</li>
-    <li><b>Setup C — short-term dip buy (your rules):</b> ASX 100 shares or broad ETFs only, after a fall of ${s.dipFallPct}%+ in 5 trading days. ${money(s.dipSize,0)} a trade (rule A$10–20k; ${money(s.dipSizeWeak,0)} when the market is weak). Fixed stop −${s.dipStopPct}%. Take profit at +${s.dipTakePct}–${s.dipStretchPct}% or sell after ${s.dipDays} trading days, whichever comes first. <b>Never add to a position that is falling</b> — the site blocks a second swing buy below your entry. Skip falls caused by profit warnings, raises, lost takeover bids or a broken thesis.</li>
+    <li><b>Setup C — dip buy (your rules):</b> ASX 100 shares or Australian-share ETFs only (no funds holding US shares), after a fall of ${s.dipFallPct}%+ in 5 trading days. ${money(s.dipSize,0)} a trade (rule A$10–20k; ${money(s.dipSizeWeak,0)} when the market is weak). Fixed stop −${s.dipStopPct}%. Take profit at +${s.dipTakePct}–${s.dipStretchPct}% or sell after ${dipHold()}, whichever comes first. <b>Never add to a position that is falling</b> — the site blocks a second swing buy below your entry. Skip falls caused by profit warnings, raises, lost takeover bids or a broken thesis.</li>
     <li><b>Stop (A and B):</b> entry − ${s.atrMult} × ATR(14), entered in CommSec as a conditional (stop-loss) order. Never moved down.</li>
     <li><b>Exit:</b> sell half at the target (${s.rr}R) and move the stop to entry on the rest; or exit everything at the stop, or after ${s.timeStopDays} trading days — whichever comes first.</li>
     <li><b>Size:</b> shares = risk ÷ (entry − stop); never more than ${s.maxPosPct}% of the pot in one stock; skip trades under ${money(s.minTradeValue,0)} (CommSec’s A$19.95–29.95 each way is ~0.4–0.6% of a small trade).</li>
@@ -1653,14 +1656,85 @@ function swHousekeep(){ // plans that became trades, and email watches with noth
 
 function swDipCard(){
   const s=swCfg(),U=S.universe||{},dw=U.dipWatch,st=uniStocks(),by=Object.fromEntries(st.map(x=>[x.t,x]));
-  const live=st.filter(x=>(x.idx100||x.etf)&&uniQuote(x.t)&&uniQuote(x.t).chg5!=null).map(x=>({t:x.t,chg5:uniQuote(x.t).chg5,c:uniQuote(x.t).c})).sort((a,b)=>a.chg5-b.chg5).slice(0,8);
+  const live=st.filter(x=>dipOK(x)&&uniQuote(x.t)&&uniQuote(x.t).chg5!=null).map(x=>({t:x.t,chg5:uniQuote(x.t).chg5,c:uniQuote(x.t).c})).sort((a,b)=>a.chg5-b.chg5).slice(0,8);
   const row=(t,ch,px,verdict,why)=>{const u=by[t]||{},co=companyById(t);return `<tr><td>${aniIcon(u.animal)} <b>${co?`<a href="#co/${t}">${t}</a>`:t}</b><div class="tiny muted">${esc(u.name||'')}${u.etf?' · ETF':''}</div></td><td class="num" style="color:var(--bad)">${pct(ch,1)}</td><td class="num">${px!=null?money(px):'–'}</td><td class="small">${verdict?`<span class="pill ${/qualif/.test(verdict)?'p-buy':/skip/.test(verdict)?'p-sell':'p-hold'}">${esc(verdict)}</span> `:''}${esc(why||'')}</td></tr>`};
   const liveRows=live.map(x=>row(x.t,x.chg5,x.c,x.chg5<=-s.dipFallPct/100?'qualifies':'',x.chg5<=-s.dipFallPct/100?'Check the checklist before planning':'')).join('');
   const resRows=dw?(dw.items||[]).map(x=>row(x.t,x.chg5,x.price,x.verdict,x.why)).join(''):'';
   return `<div class="card"><h3>📉 Dip buying — ASX 100 and broad ETFs</h3>
-   <p class="small">Your rule: down ${s.dipFallPct}%+ in 5 trading days → buy ${money(s.dipSize,0)}, stop −${s.dipStopPct}%, take profit +${s.dipTakePct}–${s.dipStretchPct}% or out after ${s.dipDays} trading days. Never add to a falling position.</p>
+   <p class="small">Your rule: down ${s.dipFallPct}%+ in 5 trading days → buy ${money(s.dipSize,0)}, stop −${s.dipStopPct}%, take profit +${s.dipTakePct}–${s.dipStretchPct}% or out after ${dipHold()}. Never add to a falling position. <a href="#asx100">Full ASX 100 dip list →</a></p>
    ${liveRows?`<h4 style="margin:6px 0">Biggest 5-day falls now (robot, ${fmtDate((S.swing||{}).scanDay)})</h4><table><thead><tr><th>Stock</th><th class="num">5 days</th><th class="num">Last</th><th>Status</th></tr></thead><tbody>${liveRows}</tbody></table>`:''}
    ${resRows?`<h4 style="margin:10px 0 6px">Research list (${fmtDate(dw.asOf)}, midday prices)</h4><table><thead><tr><th>Stock</th><th class="num">5 days</th><th class="num">Price</th><th>Verdict</th></tr></thead><tbody>${resRows}</tbody></table><p class="tiny muted">${esc(dw.note||'')} ${(dw.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`;
+}
+
+/* ---------------- ASX 100 dip tab (13 Dec 2026): fall of 8%+ in 5 days, hold up to 3 months */
+function usFund(x){x=x||{};return !!x.usExposure||(!!x.etf&&/international|global|s&p 500|nasdaq|u\.s\.|\bus\b|world|msci/i.test(x.name||''))}
+function dipOK(x){return !!x&&(x.idx100||x.etf)&&!usFund(x)}
+function dipHold(){const d=swCfg().dipDays;return `${d} trading days (about ${Math.max(1,Math.round(d/21))} month${Math.round(d/21)>1?'s':''})`}
+const A1F=Object.assign({f:''},LS.get('zrpl.a1f',{}));
+function a1Set(v){A1F.f=A1F.f===v?'':v;LS.set('zrpl.a1f',A1F);route()}
+function dipPlan(t){const s=swCfg(),sw=S.swing||{},x=(sw.setups||[]).find(z=>z.t===t&&z.type==='dip'),q=uniQuote(t)||{};
+  if(swFalling(t))return alert(`Rule: no adding to a position that is falling. You already hold ${t} below your entry price.`);
+  if(!dipOK(uniStocks().find(z=>z.t===t)))return alert(`${t} is not a dip buy: only ASX 100 shares and Australian-share ETFs (no funds holding US shares).`);
+  if(x)S.swPlan=Object.assign({},x,{timeStop:addTradingDays(TODAY,s.dipDays)});
+  else{if(!q.c)return toast('No closing price yet for '+t);
+    const news=q.worstDay5!=null&&q.worstDay5<=-s.dipNewsDayPct/100;
+    S.swPlan={t,type:'dip',why:`Fell ${pct(-(q.chg5||0),1).replace('+','')} in 5 trading days`+(news?` (one day fell ${pct(-q.worstDay5,1).replace('+','')} — check for company news first)`:''),entry:q.c,limit:q.c,newsCheck:news,timeStop:addTradingDays(TODAY,s.dipDays)}}
+  route();setTimeout(()=>{const e=$('#swplan');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
+function dipAct(b,lp){if(!lp)return '–';
+  if(b.stop&&lp<=b.stop)return '<b style="color:var(--bad)">Stop hit — sell next session</b>';
+  if(b.stretch&&lp>=b.stretch)return '<b style="color:var(--buy)">+10% reached — sell the rest</b>';
+  if(b.target&&lp>=b.target)return '<b style="color:var(--buy)">In the +5–10% zone — take profit (sell all by +10%)</b>';
+  if(b.timeStop&&TODAY_ISO>=b.timeStop)return '<b style="color:var(--warn)">Time limit — exit next session</b>';
+  if(lp<+b.price)return 'Below entry: hold to the stop or time limit — do NOT add';
+  return 'Hold — stop and take-profit in place'}
+function viewAsx100(){
+  swHousekeep();
+  const U=S.universe;
+  if(!U)return `<div class="card"><h3>ASX list not found</h3><p class="small">Upload <code>universe.json</code> to the <code>data</code> folder on GitHub, then refresh.</p></div>`;
+  const s=swCfg(),sw=S.swing||{},mk=sw.market||{},fall=s.dipFallPct/100,near=Math.min(0.05,fall*0.6);
+  const dw=U.dipWatch,dwFresh=dw&&dw.asOf&&days(pd(dw.asOf),TODAY)<=7,res=Object.fromEntries(((dw&&dw.items)||[]).map(x=>[x.t,x]));
+  const open=swOpen().filter(o=>o.buy.setup==='dip'),plans=R.swing.plans.filter(p=>p.status==='planned'&&p.type==='dip');
+  const heldT=new Set(open.map(o=>o.t)),planT=new Set(plans.map(p=>p.t)),setT=new Set((sw.setups||[]).filter(x=>x.type==='dip').map(x=>x.t));
+  const room=swRoom('dip');
+  const all=uniStocks().filter(dipOK).map(x=>{const q=uniQuote(x.t);const c5=q&&q.chg5!=null?q.chg5:null;
+    const st=heldT.has(x.t)?'held':planT.has(x.t)?'planned':c5!=null&&c5<=-fall?'qualifies':c5!=null&&c5<=-near?'near':'';return Object.assign({},x,{q,c5,st})});
+  all.sort((a,b)=>(a.c5==null)-(b.c5==null)||(a.c5||0)-(b.c5||0));
+  const n=k=>all.filter(x=>x.st===k).length;
+  const rows=all.filter(x=>!A1F.f||(A1F.f==='etf'?x.etf:x.st===A1F.f)).map(x=>{const q=x.q,co=companyById(x.t),r=dwFresh?res[x.t]:null,off=q&&q.hi52?q.c/q.hi52-1:null;
+    const news=q&&q.worstDay5!=null&&q.worstDay5<=-s.dipNewsDayPct/100;
+    const pill={held:'<span class="pill p-hold">holding</span>',planned:'<span class="pill p-hold">planned</span>',qualifies:'<span class="pill p-buy">qualifies</span>',near:'<span class="pill p-warn">near</span>'}[x.st]||'';
+    const btn=x.st==='qualifies'?`<button ${room<=0?'title="Dip pot full: '+(s.dipMaxOpen||3)+' open or planned" style="opacity:.5"':''} onclick="dipPlan('${x.t}')">Plan dip →</button>`:x.st==='held'?'<a href="#asx100" onclick="setTimeout(()=>$(\'#a1open\').scrollIntoView(),30)">see below</a>':'';
+    return `<tr style="${x.st==='qualifies'?'background:rgba(22,163,74,.07)':''}"><td>${aniIcon(x.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b>${setT.has(x.t)?' <span class="tiny muted" title="The robot listed it as a dip setup">robot</span>':''}<div class="tiny muted">${esc(x.name||'')}${x.etf?' · broad ETF':''}</div></td>
+     <td class="small"><span style="color:${SECC[x.sector]||'inherit'}">●</span> ${esc(x.etf?'Broad ETF':((S.cfg.sectorList.find(z=>z[0]===x.sector)||[])[1])||x.sector)}</td>
+     <td class="num">${q?money(q.c):'–'}</td><td class="num" style="color:var(--${q&&q.chg>=0?'buy':'bad'})">${q?pct(q.chg,1):''}</td>
+     <td class="num" style="${x.st==='qualifies'?'color:var(--bad);font-weight:700':''}">${x.c5!=null?pct(x.c5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
+     <td class="small">${q?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[q.trend]||'–'):'–'}</td><td class="num">${q&&q.rsi!=null?Math.round(q.rsi):'–'}</td>
+     <td class="small">${pill}${news&&x.st==='qualifies'?' <span class="tiny" style="color:var(--warn)">one day fell '+pct(-q.worstDay5,1).replace('+','')+' — check news</span>':''}${r?`<div class="tiny"><b>${esc(r.verdict)}</b>: ${esc(r.why)}</div>`:''}</td><td>${btn}</td></tr>`}).join('');
+  const openRows=open.map(o=>{const q=uniQuote(o.t),lp=q?q.c:(lastPrice(o.t)||{}).v,b=o.buy,ch=lp?lp/b.price-1:null,held=days(pd(b.date),TODAY);
+    const left=b.timeStop?Math.max(0,Math.round(days(TODAY,pd(b.timeStop))*5/7)):null;
+    return `<tr><td><b>${o.t}</b></td><td>${fmtDate(b.date)}<div class="tiny muted">${held} days ago</div></td><td class="num">${(+o.left).toLocaleString()} @ ${money(b.price)}</td><td class="num" style="color:var(--bad)">${money(b.stop)}</td><td class="num" style="color:var(--buy)">${money(b.target)}–${money(b.stretch)}</td><td class="num">${lp?money(lp):'–'}</td><td class="num" style="color:var(--${ch>=0?'buy':'bad'})">${ch!=null?pct(ch,1):'–'}</td><td class="small">${b.timeStop?fmtDate(b.timeStop)+`<div class="tiny muted">~${left} trading days left</div>`:'–'}</td><td class="small">${dipAct(b,lp)}</td></tr>`}).join('');
+  const planRows=plans.map(p=>`<tr><td><b>${p.t}</b></td><td class="small">${fmtDate(p.created)}</td><td class="num">≤ ${money(p.entry)} × ${(+p.shares).toLocaleString()}</td><td class="num">${money(p.stop)}</td><td class="num">${money(p.target)}–${money(p.stretch)}</td><td class="small">${fmtDate(p.timeStop)}</td><td><a href="#trade/${p.t}">Record buy →</a> <button onclick="swCancel('${p.id}')">✕</button></td></tr>`).join('');
+  const rb=S.robot,rbDip=rb&&rb.trades?rb.trades.filter(t=>t.side==='sell'&&t.type==='dip'):[],rbOpen=rb&&rb.open?rb.open.filter(p=>p.type==='dip'):[];
+  const rbWin=rbDip.length?rbDip.filter(t=>t.gain>0).length/rbDip.length:null,rbPnl=rbDip.reduce((a,t)=>a+(+t.gain||0),0);
+  const myDip=swClosed().filter(x=>{const b=R.trades.find(t=>t.t===x.t&&t.date===x.buyDate&&t.strategy==='swing');return b&&b.setup==='dip'});
+  const myPnl=myDip.reduce((a,x)=>a+x.gain,0),myWin=myDip.length?myDip.filter(x=>x.gain>0).length/myDip.length:null;
+  const chip=(v,l,k)=>`<button class="${A1F.f===v?'primary':''}" style="padding:3px 8px" onclick="a1Set('${v}')">${l} <span class="tiny">${k}</span></button>`;
+  return `<div class="card"><div class="row"><h3 style="margin:0">📉 ASX 100 dip buying — the 60% dip pot</h3><span class="sp"></span><span class="tiny muted">${all.length} stocks and ETFs · closing prices ${sw.scanDay?fmtDate(sw.scanDay):'arrive after the next evening update'}</span></div>
+   <ol class="small" style="margin:8px 0 0 18px">
+    <li><b>Qualifies:</b> an ASX 100 share or an Australian-share ETF (VAS, A200, IOZ, STW — <b>no funds holding US shares</b>, so not VGS or IVV) that has fallen <b>${s.dipFallPct}% or more in 5 trading days</b>.</li>
+    <li><b>Check first:</b> the fall must be market or sector selling — not a profit warning, capital raise, lost takeover bid or guidance cut.</li>
+    <li><b>Size:</b> ${money(s.dipSize,0)} a trade (rule A$10–20k). Max <b>${s.dipMaxOpen||3}</b> open or planned — you have <b>${(s.dipMaxOpen||3)-room}</b>${room<=0?' <b style="color:var(--warn)">(full)</b>':''}.</li>
+    <li><b>Stop:</b> a fixed −${s.dipStopPct}% stop-loss in CommSec the day you buy.</li>
+    <li><b>Exit:</b> take profit from +${s.dipTakePct}% (sell everything by +${s.dipStretchPct}%), or sell after <b>${dipHold()}</b>, whichever comes first.</li>
+    <li><b>Never</b> add to a position that is falling.</li></ol>
+   <div class="kpis" style="margin-top:10px"><div><b>${n('qualifies')}</b><span>qualify now</span></div><div><b>${n('near')}</b><span>near (−${Math.round(near*100)}% or more)</span></div><div><b>${open.length}</b><span>open dips</span></div><div><b>${plans.length}</b><span>planned</span></div><div><b>${sw.market?(mk.up?'▲':'▼'):'–'}</b><span>market ${sw.market?(mk.up?'above':'below')+' 200-day':''}</span></div></div></div>
+  ${swPlanForm()}
+  <div class="card" id="a1open"><h3>Your open dip trades</h3>${openRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Bought</th><th class="num">Units @</th><th class="num">Stop</th><th class="num">Take profit</th><th class="num">Last</th><th class="num">Change</th><th>Time limit</th><th>Plan says</th></tr></thead><tbody>${openRows}</tbody></table></div>`:'<p class="small muted">None yet. Plan a dip below, buy in CommSec, then record the contract note in Buy & Sell with strategy “Dip”.</p>'}
+   ${planRows?`<h4 style="margin:12px 0 4px">Planned (not bought yet)</h4><table><thead><tr><th>Stock</th><th>Planned</th><th class="num">Buy</th><th class="num">Stop</th><th class="num">Take profit</th><th>Time limit</th><th></th></tr></thead><tbody>${planRows}</tbody></table>`:''}
+   <div class="row small" style="gap:18px;margin-top:10px;flex-wrap:wrap"><span><b>You (closed dips):</b> ${myDip.length?`${myDip.length} trades · win ${Math.round(myWin*100)}% · <b style="color:var(--${myPnl>=0?'buy':'bad'})">${money(myPnl,0)}</b>`:'none yet'}</span><span><b>🤖 Robot (closed dips):</b> ${rbDip.length?`${rbDip.length} sells · win ${Math.round(rbWin*100)}% · <b style="color:var(--${rbPnl>=0?'buy':'bad'})">${money(rbPnl,0)}</b>`:'none yet'}${rbOpen.length?` · holding ${rbOpen.map(p=>p.t).join(', ')}`:''}</span><a href="#swing">Full comparison on the Swing tab →</a></div></div>
+  <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">All ASX 100 shares and Australian-share ETFs — biggest 5-day falls first</h3><span class="sp"></span>${chip('qualifies','Qualifies',n('qualifies'))}${chip('near','Near',n('near'))}${chip('held','Holding',n('held'))}${chip('planned','Planned',n('planned'))}${chip('etf','ETFs',all.filter(x=>x.etf).length)}</div>
+   <div style="overflow-x:auto;max-height:75vh;overflow-y:auto;margin-top:8px"><table><thead><tr><th>Stock</th><th>Sector</th><th class="num">Last</th><th class="num">Day</th><th class="num">5 days</th><th class="num">vs 52w high</th><th>Trend</th><th class="num">RSI</th><th>Status</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="10" class="muted">Nothing in this filter.</td></tr>'}</tbody></table></div>
+   <p class="tiny muted">Status uses the last evening's closing prices. “near” = down ${Math.round(near*100)}–${s.dipFallPct}% in 5 days: watch, don't buy. A research note shows when the list is under a week old${dw?` (last research ${fmtDate(dw.asOf)})`:''}. A qualifying stock is a candidate, not an order: tick the checklist first.</p></div>`;
 }
 
 /* ---------------- ZRPL capital (13 Dec 2026): ZRPL trades only swing (40%) and dip (60%). The value plan is research for ZHWA SF only — not tracked here. */
