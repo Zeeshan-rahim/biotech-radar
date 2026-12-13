@@ -1,6 +1,8 @@
 {
- "lastRun": "2026-12-11T20:03+11:00",
- "errors": [],
+ "lastRun": "2026-12-13T11:40+11:00",
+ "errors": [
+  "Swing scan: prices missing for 299 of 299 stocks (price sources busy) - setups may be incomplete"
+ ],
  "notes": [
   "NEU: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
   "DXB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
@@ -17,6 +19,15 @@
   "ASX: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
   "WTC: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
   "DRR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "GQG: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "RMD: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "CUV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "CAR: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "REA: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "NWL: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "HUB: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "PMV: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
+  "PNI: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price",
   "VAS: price history sources busy (Yahoo Finance: HTTP Error 429: Too Many Requests; Stooq: no rows) - used ASX last price"
  ],
  "sources": {
@@ -80,12 +91,48 @@
    "price": "ASX last price (history builds up each run)",
    "announcements": "ASX (Markit)"
   },
+  "GQG": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "RMD": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "CUV": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "CAR": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "REA": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "NWL": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "HUB": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "PMV": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
+  "PNI": {
+   "price": "ASX last price (history builds up each run)",
+   "announcements": "ASX (Markit)"
+  },
   "VAS": {
    "price": "ASX last price (history builds up each run)"
   }
  },
- "newAnnouncements": 9,
- "newProposals": 0,
- "pendingProposals": 4,
- "alerts": 2
+ "newAnnouncements": 3,
+ "newProposals": 6,
+ "pendingProposals": 10,
+ "alerts": 4
 }

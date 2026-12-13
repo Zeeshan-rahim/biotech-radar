@@ -1360,5 +1360,113 @@
   "last": 3.79,
   "lastDate": "2026-12-11",
   "source": "ASX last price (history builds up each run)"
+ },
+ "GQG": {
+  "history": [
+   [
+    "2026-12-11",
+    0.43,
+    14319326
+   ]
+  ],
+  "last": 0.43,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "RMD": {
+  "history": [
+   [
+    "2026-12-11",
+    35.660000000000004,
+    600070
+   ]
+  ],
+  "last": 35.660000000000004,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "CUV": {
+  "history": [
+   [
+    "2026-12-11",
+    8.35,
+    134213
+   ]
+  ],
+  "last": 8.35,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "CAR": {
+  "history": [
+   [
+    "2026-12-11",
+    26.490000000000002,
+    1437091
+   ]
+  ],
+  "last": 26.490000000000002,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "REA": {
+  "history": [
+   [
+    "2026-12-11",
+    156.37,
+    188695
+   ]
+  ],
+  "last": 156.37,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "NWL": {
+  "history": [
+   [
+    "2026-12-11",
+    16.56,
+    639349
+   ]
+  ],
+  "last": 16.56,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "HUB": {
+  "history": [
+   [
+    "2026-12-11",
+    67.83,
+    255035
+   ]
+  ],
+  "last": 67.83,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "PMV": {
+  "history": [
+   [
+    "2026-12-11",
+    11.01,
+    558710
+   ]
+  ],
+  "last": 11.01,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
+ },
+ "PNI": {
+  "history": [
+   [
+    "2026-12-11",
+    13.950000000000001,
+    866764
+   ]
+  ],
+  "last": 13.950000000000001,
+  "lastDate": "2026-12-11",
+  "source": "ASX last price (history builds up each run)"
  }
 }

@@ -48,9 +48,37 @@
   "ann:2924-03171862-2A1715678": 1,
   "ann:2924-03171855-2A1715672": 1,
   "soon:dxb-c1": 1,
-  "ann:2924-03173036-6A1359827": 1
+  "ann:2924-03173036-6A1359827": 1,
+  "zone:GQG": "Buy",
+  "zone:NWL": "Cheap",
+  "ann:2924-03173066-2A1716290": 1
  },
  "log": [
+  {
+   "at": "2026-12-13T11:40+11:00",
+   "items": [
+    {
+     "key": "zone:GQG",
+     "text": "**BUY ZONE GQG**: A$0.430 is at or below your buy price A$0.839 (speculative sleeve: judged on the scenarios and success odds) (draft assumptions — review them).",
+     "level": "action"
+    },
+    {
+     "key": "zone:NWL",
+     "text": "**NWL** is below your buy price A$17.035 but fails: PEG ≤ 1.2.",
+     "level": "info"
+    },
+    {
+     "key": "ann:2924-03173066-2A1716290",
+     "text": "**GQG** price-sensitive: FUM as at 30 November 2026 (2026-12-10). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173066-2A1716290?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "6 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-11T20:03+11:00",
    "items": [

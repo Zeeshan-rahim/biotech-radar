@@ -1,0 +1,31 @@
+{
+ "scanDay": "2026-12-11",
+ "scannedAt": "2026-12-13T11:40+11:00",
+ "benchmark": "VAS",
+ "market": {
+  "up": false,
+  "c": null,
+  "sma200": null
+ },
+ "rules": {
+  "enabled": true,
+  "capital": 50000,
+  "riskPct": 2.0,
+  "maxOpen": 3,
+  "maxPosPct": 40,
+  "minTradeValue": 10000,
+  "atrMult": 2.0,
+  "rr": 2.0,
+  "timeStopDays": 15,
+  "minTurnover": 5000000,
+  "minPrice": 1.0,
+  "volMult": 1.5,
+  "rsiLow": 40,
+  "breakoutDays": 55,
+  "marketFilter": true,
+  "maxSetupsEmail": 6
+ },
+ "setups": [],
+ "quotes": {},
+ "missing": 299
+}

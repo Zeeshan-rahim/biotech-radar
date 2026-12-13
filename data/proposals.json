@@ -939,6 +939,144 @@
     "d1": 0.4,
     "d5": -4.4
    }
+  },
+  {
+   "id": "GQG:2924-03173066-2A1716290",
+   "ticker": "GQG",
+   "company": "gqg",
+   "date": "2026-12-10",
+   "at": "2026-12-10T08:23:00+11:00",
+   "headline": "FUM as at 30 November 2026",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173066-2A1716290?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-10",
+      "title": "FUM as at 30 November 2026",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
+  },
+  {
+   "id": "GQG:2924-03160479-2A1709989",
+   "ticker": "GQG",
+   "company": "gqg",
+   "date": "2026-11-11",
+   "at": "2026-11-11T11:02:11+11:00",
+   "headline": "FUM as at 31 October 2026",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03160479-2A1709989?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-11-11",
+      "title": "FUM as at 31 October 2026",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
+  },
+  {
+   "id": "GQG:2924-03148599-2A1704147",
+   "ticker": "GQG",
+   "company": "gqg",
+   "date": "2026-10-15",
+   "at": "2026-10-15T08:36:37+11:00",
+   "headline": "Quarterly Dividend",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03148599-2A1704147?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-10-15",
+      "title": "Quarterly Dividend",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
+  },
+  {
+   "id": "CUV:2924-03170849-3A708259",
+   "ticker": "CUV",
+   "company": "cuv",
+   "date": "2026-12-04",
+   "at": "2026-12-04T09:11:02+11:00",
+   "headline": "CLINUVEL enters Scheme for Re-domiciliation, Nasdaq listing",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170849-3A708259?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-04",
+      "title": "CLINUVEL enters Scheme for Re-domiciliation, Nasdaq listing",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
+  },
+  {
+   "id": "PMV:2924-03170885-3A708276",
+   "ticker": "PMV",
+   "company": "pmv",
+   "date": "2026-12-04",
+   "at": "2026-12-04T09:30:07+11:00",
+   "headline": "PMV FY26 AGM Chair's Address to Shareholders",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170885-3A708276?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-04",
+      "title": "PMV FY26 AGM Chair's Address to Shareholders",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
+  },
+  {
+   "id": "PMV:2924-03152518-3A704849",
+   "ticker": "PMV",
+   "company": "pmv",
+   "date": "2026-10-23",
+   "at": "2026-10-23T17:05:02+11:00",
+   "headline": "PMV FY26 Annual Report to Shareholders",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03152518-3A704849?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "report",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-10-23",
+      "title": "PMV FY26 Annual Report to Shareholders",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-13"
   }
  ]
 }

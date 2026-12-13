@@ -1848,5 +1848,473 @@
    "pages": "702KB",
    "ticker": "DRR"
   }
+ ],
+ "GQG": [
+  {
+   "id": "2924-03173066-2A1716290",
+   "at": "2026-12-10T08:23:00+11:00",
+   "date": "2026-12-10",
+   "headline": "FUM as at 30 November 2026",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173066-2A1716290?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "79KB",
+   "ticker": "GQG"
+  },
+  {
+   "id": "2924-03160479-2A1709989",
+   "at": "2026-11-11T11:02:11+11:00",
+   "date": "2026-11-11",
+   "headline": "FUM as at 31 October 2026",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03160479-2A1709989?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "77KB",
+   "ticker": "GQG"
+  },
+  {
+   "id": "2924-03148602-2A1704151",
+   "at": "2026-10-15T08:37:32+11:00",
+   "date": "2026-10-15",
+   "headline": "Dividend/Distribution - GQG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03148602-2A1704151?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "GQG"
+  },
+  {
+   "id": "2924-03148599-2A1704147",
+   "at": "2026-10-15T08:36:37+11:00",
+   "date": "2026-10-15",
+   "headline": "Quarterly Dividend",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03148599-2A1704147?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "60KB",
+   "ticker": "GQG"
+  },
+  {
+   "id": "2924-03146870-2A1703371",
+   "at": "2026-10-12T08:24:32+11:00",
+   "date": "2026-10-12",
+   "headline": "FUM as at 30 September 2026",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03146870-2A1703371?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "82KB",
+   "ticker": "GQG"
+  }
+ ],
+ "RMD": [
+  {
+   "id": "2924-03173373-2A1716415",
+   "at": "2026-12-10T15:37:31+11:00",
+   "date": "2026-12-10",
+   "headline": "Becoming a substantial holder from MUFG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173373-2A1716415?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "2632KB",
+   "ticker": "RMD"
+  },
+  {
+   "id": "2924-03169992-2A1714442",
+   "at": "2026-12-02T13:10:43+11:00",
+   "date": "2026-12-02",
+   "headline": "Statement of changes in beneficial ownership",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169992-2A1714442?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "152KB",
+   "ticker": "RMD"
+  },
+  {
+   "id": "2924-03169904-2A1714398",
+   "at": "2026-12-02T10:06:38+11:00",
+   "date": "2026-12-02",
+   "headline": "Statement of CDIs on issue - RMD",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169904-2A1714398?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "7KB",
+   "ticker": "RMD"
+  },
+  {
+   "id": "2924-03166769-2A1712999",
+   "at": "2026-11-26T08:14:06+11:00",
+   "date": "2026-11-26",
+   "headline": "Statement of changes in beneficial ownership",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03166769-2A1712999?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "RMD"
+  },
+  {
+   "id": "2924-03166312-2A1712830",
+   "at": "2026-11-25T10:18:51+11:00",
+   "date": "2026-11-25",
+   "headline": "Statement of changes in beneficial ownership",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03166312-2A1712830?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "145KB",
+   "ticker": "RMD"
+  }
+ ],
+ "CUV": [
+  {
+   "id": "2924-03171291-3A708344",
+   "at": "2026-12-04T19:12:14+11:00",
+   "date": "2026-12-04",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171291-3A708344?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "570KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03170849-3A708259",
+   "at": "2026-12-04T09:11:02+11:00",
+   "date": "2026-12-04",
+   "headline": "CLINUVEL enters Scheme for Re-domiciliation, Nasdaq listing",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170849-3A708259?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "2429KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03170707-3A708233",
+   "at": "2026-12-03T19:25:39+11:00",
+   "date": "2026-12-03",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170707-3A708233?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1096KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03170273-3A708143",
+   "at": "2026-12-03T08:22:32+11:00",
+   "date": "2026-12-03",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170273-3A708143?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1442KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03169218-3A707938",
+   "at": "2026-12-01T09:22:33+11:00",
+   "date": "2026-12-01",
+   "headline": "Investor presentation - Establishing a dual business",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169218-3A707938?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1233KB",
+   "ticker": "CUV"
+  }
+ ],
+ "CAR": [
+  {
+   "id": "2924-03170935-3A708292",
+   "at": "2026-12-04T10:14:12+11:00",
+   "date": "2026-12-04",
+   "headline": "Becoming a substantial holder from CBA",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170935-3A708292?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "2461KB",
+   "ticker": "CAR"
+  },
+  {
+   "id": "2924-03168123-3A707751",
+   "at": "2026-11-27T18:56:33+11:00",
+   "date": "2026-11-27",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03168123-3A707751?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1869KB",
+   "ticker": "CAR"
+  },
+  {
+   "id": "2924-03159453-3A706090",
+   "at": "2026-11-09T09:27:46+11:00",
+   "date": "2026-11-09",
+   "headline": "Initial Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03159453-3A706090?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "178KB",
+   "ticker": "CAR"
+  },
+  {
+   "id": "2924-03159446-3A706089",
+   "at": "2026-11-09T09:25:11+11:00",
+   "date": "2026-11-09",
+   "headline": "Appointment of Non-Executive Director",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03159446-3A706089?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "161KB",
+   "ticker": "CAR"
+  },
+  {
+   "id": "2924-03158979-3A705979",
+   "at": "2026-11-06T13:51:40+11:00",
+   "date": "2026-11-06",
+   "headline": "Change of Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158979-3A705979?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "221KB",
+   "ticker": "CAR"
+  }
+ ],
+ "REA": [
+  {
+   "id": "2924-03165190-3A707176",
+   "at": "2026-11-23T16:19:52+11:00",
+   "date": "2026-11-23",
+   "headline": "Change of Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165190-3A707176?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "208KB",
+   "ticker": "REA"
+  },
+  {
+   "id": "2924-03165188-3A707175",
+   "at": "2026-11-23T16:17:42+11:00",
+   "date": "2026-11-23",
+   "headline": "Notification regarding unquoted securities - REA",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165188-3A707175?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "REA"
+  },
+  {
+   "id": "2924-03162419-3A706660",
+   "at": "2026-11-17T09:19:52+11:00",
+   "date": "2026-11-17",
+   "headline": "Initial Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03162419-3A706660?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "141KB",
+   "ticker": "REA"
+  },
+  {
+   "id": "2924-03161989-3A706586",
+   "at": "2026-11-16T10:44:32+11:00",
+   "date": "2026-11-16",
+   "headline": "Final Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03161989-3A706586?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "216KB",
+   "ticker": "REA"
+  },
+  {
+   "id": "2924-03158786-3A705943",
+   "at": "2026-11-06T09:14:30+11:00",
+   "date": "2026-11-06",
+   "headline": "Form 10-Q filed by News Corp with SEC",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158786-3A705943?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "356KB",
+   "ticker": "REA"
+  }
+ ],
+ "NWL": [
+  {
+   "id": "2924-03172148-2A1715876",
+   "at": "2026-12-08T09:54:30+11:00",
+   "date": "2026-12-08",
+   "headline": "Ceasing to be a substantial holder from NWL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172148-2A1715876?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1097KB",
+   "ticker": "NWL"
+  },
+  {
+   "id": "2924-03166051-3A707327",
+   "at": "2026-11-25T08:16:25+11:00",
+   "date": "2026-11-25",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03166051-3A707327?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "411KB",
+   "ticker": "NWL"
+  },
+  {
+   "id": "2924-03165944-3A707320",
+   "at": "2026-11-24T17:52:27+11:00",
+   "date": "2026-11-24",
+   "headline": "Change of Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165944-3A707320?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "292KB",
+   "ticker": "NWL"
+  },
+  {
+   "id": "2924-03165943-3A707319",
+   "at": "2026-11-24T17:52:02+11:00",
+   "date": "2026-11-24",
+   "headline": "Notification regarding unquoted securities - NWL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165943-3A707319?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "NWL"
+  },
+  {
+   "id": "2924-03165272-3A707190",
+   "at": "2026-11-23T17:56:57+11:00",
+   "date": "2026-11-23",
+   "headline": "Becoming a substantial holder for NWL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165272-3A707190?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "614KB",
+   "ticker": "NWL"
+  }
+ ],
+ "HUB": [
+  {
+   "id": "2924-03169557-2A1714263",
+   "at": "2026-12-01T17:46:45+11:00",
+   "date": "2026-12-01",
+   "headline": "Ceasing to be a substantial holder from HUB",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169557-2A1714263?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "348KB",
+   "ticker": "HUB"
+  },
+  {
+   "id": "2924-03169464-2A1714195",
+   "at": "2026-12-01T16:09:04+11:00",
+   "date": "2026-12-01",
+   "headline": "Updated Securities Trading Policy",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03169464-2A1714195?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "413KB",
+   "ticker": "HUB"
+  },
+  {
+   "id": "2924-03167555-2A1713310",
+   "at": "2026-11-27T08:24:46+11:00",
+   "date": "2026-11-27",
+   "headline": "Company Secretary Appointment/Resignation",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03167555-2A1713310?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "102KB",
+   "ticker": "HUB"
+  },
+  {
+   "id": "2924-03166661-3A707475",
+   "at": "2026-11-25T18:05:32+11:00",
+   "date": "2026-11-25",
+   "headline": "Ceasing to be a substantial holder from HUB",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03166661-3A707475?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "589KB",
+   "ticker": "HUB"
+  },
+  {
+   "id": "2924-03165890-2A1712610",
+   "at": "2026-11-24T16:46:42+11:00",
+   "date": "2026-11-24",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165890-2A1712610?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "279KB",
+   "ticker": "HUB"
+  }
+ ],
+ "PMV": [
+  {
+   "id": "2924-03173832-3A708837",
+   "at": "2026-12-11T15:38:36+11:00",
+   "date": "2026-12-11",
+   "headline": "Notification regarding unquoted securities - PMV",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03173832-3A708837?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "PMV"
+  },
+  {
+   "id": "2924-03171050-3A708314",
+   "at": "2026-12-04T13:29:18+11:00",
+   "date": "2026-12-04",
+   "headline": "PMV FY26 AGM Results of Meeting",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03171050-3A708314?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "215KB",
+   "ticker": "PMV"
+  },
+  {
+   "id": "2924-03170885-3A708276",
+   "at": "2026-12-04T09:30:07+11:00",
+   "date": "2026-12-04",
+   "headline": "PMV FY26 AGM Chair's Address to Shareholders",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170885-3A708276?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "6779KB",
+   "ticker": "PMV"
+  },
+  {
+   "id": "2924-03156909-3A705611",
+   "at": "2026-11-02T09:26:00+11:00",
+   "date": "2026-11-02",
+   "headline": "Notice of Annual General Meeting/Proxy Form",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03156909-3A705611?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "497KB",
+   "ticker": "PMV"
+  },
+  {
+   "id": "2924-03152518-3A704849",
+   "at": "2026-10-23T17:05:02+11:00",
+   "date": "2026-10-23",
+   "headline": "PMV FY26 Annual Report to Shareholders",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03152518-3A704849?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "6777KB",
+   "ticker": "PMV"
+  }
+ ],
+ "PNI": [
+  {
+   "id": "2924-03158036-2A1708375",
+   "at": "2026-11-04T17:34:52+11:00",
+   "date": "2026-11-04",
+   "headline": "Change of Director's Interest Notice",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158036-2A1708375?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "197KB",
+   "ticker": "PNI"
+  },
+  {
+   "id": "2924-03158033-2A1708373",
+   "at": "2026-11-04T17:23:47+11:00",
+   "date": "2026-11-04",
+   "headline": "Notification regarding unquoted securities - PNI",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158033-2A1708373?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "PNI"
+  },
+  {
+   "id": "2924-03158008-2A1708355",
+   "at": "2026-11-04T16:44:22+11:00",
+   "date": "2026-11-04",
+   "headline": "Application for quotation of securities - PNI",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158008-2A1708355?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "13KB",
+   "ticker": "PNI"
+  },
+  {
+   "id": "2924-03156183-2A1707348",
+   "at": "2026-10-30T13:27:30+11:00",
+   "date": "2026-10-30",
+   "headline": "2026 AGM - Results of Meeting",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03156183-2A1707348?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "295KB",
+   "ticker": "PNI"
+  },
+  {
+   "id": "2924-03155682-2A1707143",
+   "at": "2026-10-30T08:28:00+11:00",
+   "date": "2026-10-30",
+   "headline": "Managing Director's Address",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03155682-2A1707143?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "326KB",
+   "ticker": "PNI"
+  }
  ]
 }
