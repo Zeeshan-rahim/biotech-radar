@@ -169,13 +169,13 @@ async function load(){
     getJSON('config.json',null),getJSON('companies.json',null),getJSON('prices.json',{}),getJSON('announcements.json',{}),
     getJSON('proposals.json',{items:[]}),getJSON('decisions.json',{}),getJSON('reactions.json',{}),getJSON('alerts.json',{log:[]}),
     getJSON('status.json',{}),getJSON('positions.json',null)]);
-  const [paper,value,twin,universe,swing,swingWatch]=await Promise.all([getJSON('paper.json',null),getJSON('value.json',{}),getJSON('twin.json',null),getJSON('universe.json',null),getJSON('swing.json',null),getJSON('swing_watch.json',{trades:[]})]);
+  const [paper,value,twin,universe,swing,swingWatch,robot]=await Promise.all([getJSON('paper.json',null),getJSON('value.json',{}),getJSON('twin.json',null),getJSON('universe.json',null),getJSON('swing.json',null),getJSON('swing_watch.json',{trades:[]}),getJSON('swing_robot.json',null)]);
   if(!cfg||!data){$('#main').innerHTML='<div class="card"><h3>Data not found</h3><p>This page needs to be opened from your GitHub Pages address (or a local web server), so it can read the <code>data</code> folder. Opening the file directly from your computer won\'t work.</p></div>';$('#status').textContent='';return}
   migrate(data);
   if(cfg.animals&&cfg.animals.insect)cfg.animals.insect.icon='🐝';
   cfg.sleeves=cfg.sleeves||{};cfg.sleeves.core=cfg.sleeves.core||{label:'Core ETF / income (outside the 10-stock plan)',slots:0,weight:0,targetReturn:.07,maxYears:10,note:'Simple franked income; not a value bet.'};
   if(cfg&&cfg.portfolio&&!cfg.portfolio.capital)setTimeout(()=>{setCapital(50000);toast('ZRPL capital set to A$50k for the January start (Settings & positions). Press Save changes.')},800);
-  Object.assign(S,{twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
+  Object.assign(S,{robot,twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
     paper:paper||{capital:(cfg.portfolio||{}).paperCapital||500000,start:null,cash:(cfg.portfolio||{}).paperCapital||500000,holdings:{},trades:[],benchStart:null}});
   document.title=cfg.appName||'ZRPL Investing';
   const local=LS.get('radar.positions',null);
@@ -947,7 +947,7 @@ function ledger(){
 }
 /* keep "Your position" (used by the ladder alerts) in step with the log */
 function syncPositionFromLog(t){
-  const ps=(ledger().open[t]||[]);const sh=ps.reduce((a,p)=>a+p.left,0);
+  const ps=(ledger().open[t]||[]).filter(p=>{const b=R.trades.find(x=>x.id===p.id);return !(b&&b.strategy==='swing')});const sh=ps.reduce((a,p)=>a+p.left,0);
   const cost=sh?ps.reduce((a,p)=>a+p.left*p.unit,0)/sh:null;
   setPos(t,'shares',Math.round(sh*1e6)/1e6);setPos(t,'cost',cost?Math.round(cost*1e4)/1e4:null);setPos(t,'bought',ps.length?ps[0].date:'');
 }
@@ -1311,7 +1311,7 @@ function twinChart(h){
 }
 function twinCard(){
   const T=S.twin;
-  if(!T||!T.start)return `<div class="card"><h3>🤖 Rules twin — keeping a check on you</h3><p class="small muted">The robot starts the twin on its next run: ${money(+(S.cfg.portfolio||{}).paperCapital||50000,0)} of paper money traded strictly by the rules (buy only when a reviewed stock says Buy, sell only on the sell email triggers). Nothing for you to do.</p></div>`;
+  if(!T||!T.start)return `<div class="card"><h3>📐 Value plan model (ZHWA SF research — not your ZRPL money)</h3><p class="small muted">The robot starts the twin on its next run: ${money(+(S.cfg.portfolio||{}).paperCapital||50000,0)} of paper money traded strictly by the rules (buy only when a reviewed stock says Buy, sell only on the sell email triggers). Nothing for you to do.</p></div>`;
   const last=T.history[T.history.length-1]||[T.start,T.capital,null], val=last[1], twRet=val/T.capital-1, vasRet=last[2]?last[2]/T.capital-1:null;
   const inv=Object.entries(T.holdings||{}).reduce((a,[t,h])=>a+h.shares*h.cost,0), twinPnl=val-T.capital;
   const me=realSince(T.start);
@@ -1319,7 +1319,7 @@ function twinCard(){
   const hold=Object.entries(T.holdings||{}).map(([t,h])=>{const lp=lastPrice(t);return `<tr><td><a href="#co/${t}">${t}</a></td><td class="num">${h.shares.toLocaleString()}</td><td class="num">${money(h.cost)}</td><td class="num">${lp?money(lp.v):'–'}</td><td class="num">${lp?pct(lp.v/h.cost-1,1):'–'}</td><td>${fmtDate(h.date)}</td></tr>`}).join('');
   const tr=[...(T.trades||[])].reverse().slice(0,8).map(x=>`<tr><td>${fmtDate(x.date)}</td><td><span class="pill ${x.side==='buy'?'p-buy':'p-sell'}">${x.side}</span> <a href="#co/${x.t}">${x.t}</a></td><td class="num">${x.shares.toLocaleString()} @ ${money(x.price)}</td><td class="small">${esc(x.reason)}</td></tr>`).join('');
   const gap=me&&meRet!=null&&twInvRet!=null?meRet-twInvRet:null;
-  return `<div class="card"><div class="row"><h3 style="margin:0">🤖 Rules twin vs you</h3><span class="sp"></span><span class="small">Since ${fmtDate(T.start)} · robot-run, you can't edit it</span></div>
+  return `<div class="card"><div class="row"><h3 style="margin:0">🤖 📐 Value plan model (ZHWA SF research)</h3><span class="sp"></span><span class="small">Since ${fmtDate(T.start)} · robot-run, you can't edit it</span></div>
    <div class="grid g3" style="margin:10px 0">
     <div class="kpi"><span>Rules twin (${money(+T.capital||0,0)})</span><b>${money(val,0)}</b><span>${pct(twRet,1)} · ${money(inv,0)} invested, ${money(T.cash,0)} cash</span></div>
     <div class="kpi"><span>You (real trades since start)</span><b>${me?money(me.pnl,0):'–'}</b><span>${me&&me.cost?`${pct(meRet,1)} on ${money(me.cost,0)} you put in`:'Restore Records on this browser'}${me&&me.pre?` · incl. ${money(me.pre,0)} on older holdings`:''}</span></div>
@@ -1424,13 +1424,13 @@ function viewTrade(pre){
    <td><select id="cn-side-${i}"><option value="buy" ${r.side==='buy'?'selected':''}>Buy</option><option value="sell" ${r.side==='sell'?'selected':''}>Sell</option></select></td>
    <td><input type="number" id="cn-qty-${i}" value="${r.qty??''}" style="width:90px"></td><td><input type="number" step="0.0001" id="cn-price-${i}" value="${r.price??''}" style="width:95px"></td>
    <td><input type="number" step="0.01" id="cn-fee-${i}" value="${r.fee??''}" style="width:75px"></td>
-   <td><input id="cn-why-${i}" placeholder="Why (one line) — required" style="width:100%;min-width:220px"><input id="cn-expect-${i}" placeholder="What I expect (optional)" style="width:100%;margin-top:4px"><select id="cn-strat-${i}" style="margin-top:4px"><option value="">Long-term</option><option value="swing" ${(r.side==='buy'&&typeof swActive==='function'&&r.t&&swActive(r.t))||(r.side==='sell'&&typeof swOpen==='function'&&swOpen().some(o=>o.t===r.t))?'selected':''}>Swing</option></select></td>
+   <td><input id="cn-why-${i}" placeholder="Why (one line) — required" style="width:100%;min-width:220px"><input id="cn-expect-${i}" placeholder="What I expect (optional)" style="width:100%;margin-top:4px"><select id="cn-strat-${i}" style="margin-top:4px"><option value="swing" ${cnStratGuess(r)==='swing'?'selected':''}>Swing</option><option value="dip" ${cnStratGuess(r)==='dip'?'selected':''}>Dip</option><option value="" ${cnStratGuess(r)===''?'selected':''}>Other</option></select></td>
    <td>${r.dup?'<span class="pill p-warn">already recorded</span>':`<button class="primary" onclick="cnRecord(${i})">Record</button>`} <button onclick="cnDiscard(${i})">✕</button></td></tr>
    <tr><td colspan="8" class="tiny muted" style="border-top:none">${esc(r.file)} · confirmation ${esc(r.conf||'?')} · ${esc(r.name||'')} ${r.consideration?`· consideration ${money(r.consideration,2)}`:''} ${r.warn.length?`<span style="color:var(--warn)">· ${esc(r.warn.join('; '))}</span>`:'· all fields read ✓'}</td></tr>`).join('');
   const recent=[...R.trades].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(t=>`<tr><td>${fmtDate(t.date)}</td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span> <a href="#co/${t.t}">${t.t}</a></td><td class="num">${(+t.qty).toLocaleString()} @ ${money(t.price)}</td><td class="num">${money(t.fee)}</td><td class="small">${esc(t.why)}</td></tr>`).join('');
   return `<div class="grid g2">
-   <div class="card"><h3>🟢 What the site says to buy</h3>${sig.b.length?`<ul class="small">${sig.b.join('')}</ul>`:'<p class="small muted">Nothing in the buy zone. Waiting is the plan.</p>'}</div>
-   <div class="card"><h3>🔴 What the site says to sell (your holdings)</h3>${sig.s.length?`<ul class="small">${sig.s.join('')}</ul>`:'<p class="small muted">No sell triggers on your holdings.</p>'}</div></div>
+   <div class="card"><h3>🟢 Value plan suggestions (for ZHWA SF — research only)</h3>${sig.b.length?`<ul class="small">${sig.b.join('')}</ul>`:'<p class="small muted">Nothing in the buy zone. Waiting is the plan.</p>'}</div>
+   <div class="card"><h3>🔴 Value plan sell signals (ZHWA SF)</h3>${sig.s.length?`<ul class="small">${sig.s.join('')}</ul>`:'<p class="small muted">No sell triggers on your holdings.</p>'}</div></div>
   <div class="card"><h3>📄 Drop your CommSec contract notes here</h3>
    <label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="cnDrop(event)">
      <input type="file" accept="application/pdf,.pdf" multiple hidden onchange="cnFiles([...this.files])">
@@ -1442,7 +1442,7 @@ function viewTrade(pre){
    <select id="t-side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
    <input type="number" id="t-qty" placeholder="Shares" oninput="rFeeAuto()" style="width:110px"><input type="number" step="0.001" id="t-px" placeholder="Price A$" oninput="rFeeAuto()" style="width:110px">
    <input type="number" step="0.01" id="t-fee" placeholder="Brokerage A$" style="width:120px" title="Filled with CommSec's fee (A$19.95 to A$10k, A$29.95 to A$25k, then 0.12%) — check your contract note"></div>
-   <div class="row" style="margin-top:6px"><select id="t-strat" onchange="tStrat()"><option value="">Long-term (value plan)</option><option value="swing">Swing trade</option></select>
+   <div class="row" style="margin-top:6px"><select id="t-strat" onchange="tStrat()"><option value="swing">Swing trade</option><option value="dip">Dip trade</option><option value="">Other (not swing/dip)</option></select>
     <span id="t-swing" style="display:none"><input type="number" step="0.005" id="t-stop" placeholder="Stop A$" style="width:90px"> <input type="number" step="0.005" id="t-tg" placeholder="Target A$" style="width:90px"> <label class="chk">Time limit <input type="date" id="t-ts"></label></span></div>
    <input id="t-why" placeholder="Why (one line) — e.g. 'Site says Buy, research reviewed, PEG 0.9, trigger: cost-out'" style="width:100%;margin-top:6px">
    <div class="row" style="margin-top:6px"><input id="t-expect" placeholder="What I expect, and by when" style="flex:1"><input id="t-wrong" placeholder="I'm wrong if…" style="flex:1"></div>
@@ -1456,7 +1456,7 @@ function viewTrade(pre){
    Universe: data/universe.json (list, auto animal/sector, high-margin screen). Quotes and setups: data/swing.json (robot, after the close).
    Swing plans and the swing journal live in this browser (zrpl.records). Only ticker + stop + target + date go to data/swing_watch.json,
    and only if you tick "email me". */
-const SWD={enabled:true,capital:50000,riskPct:2,maxOpen:3,maxPosPct:40,minTradeValue:10000,atrMult:2,rr:2,timeStopDays:15,minTurnover:5000000,minPrice:1,volMult:1.5,rsiLow:40,breakoutDays:55,marketFilter:true,maxSetupsEmail:6,dipEnabled:true,dipFallPct:8,dipSize:15000,dipSizeWeak:10000,dipStopPct:8,dipTakePct:5,dipStretchPct:10,dipDays:10,dipNewsDayPct:6};
+const SWD={enabled:true,capital:20000,riskPct:2.5,maxOpen:2,maxPosPct:40,minTradeValue:5000,atrMult:2,rr:2,timeStopDays:15,minTurnover:5000000,minPrice:1,volMult:1.5,rsiLow:40,breakoutDays:55,marketFilter:true,maxSetupsEmail:6,dipEnabled:true,dipFallPct:8,dipSize:10000,dipSizeWeak:10000,dipStopPct:8,dipTakePct:5,dipStretchPct:10,dipDays:10,dipNewsDayPct:6,dipPot:30000,dipMaxOpen:3};
 function swCfg(){return Object.assign({},SWD,(S.cfg&&S.cfg.swing)||{})}
 R.swing=R.swing||{plans:[]};
 const UF=Object.assign({sec:'',ani:'',q:'',only:''},LS.get('zrpl.uf',{}));
@@ -1549,7 +1549,7 @@ function swSavePlan(){
   const p0=S.swPlan||{};const p={id:rid(),t:(g('sp-t')||'').toUpperCase(),type:p0.type||'manual',stretch:p0.type==='dip'?(e=>{const tk=e<0.1?1000:e<2?200:100;return Math.ceil(e*(1+s.dipStretchPct/100)*tk)/tk})(+g('sp-entry')):null,entry:+g('sp-entry'),stop:+g('sp-stop'),target:+g('sp-tg'),shares:+g('sp-sh'),timeStop:g('sp-ts'),why:g('sp-why'),created:TODAY_ISO,status:'planned'};
   if(!p.t||!(p.entry>p.stop&&p.stop>0)||!(p.target>p.entry))return alert('Ticker, entry, stop (below entry) and target (above entry) are needed.');
   if(swFalling(p.t))return alert(`Rule: no adding to a position that is falling. You already hold a swing trade in ${p.t} below its entry price.`);
-  if(swOpen().length+R.swing.plans.filter(x=>x.status==='planned').length>=s.maxOpen&&!confirm(`Your plan allows ${s.maxOpen} open swing trades and you already have that many open or planned. Save anyway?`))return;
+  if(swRoom(p.type==='dip'?'dip':'ab')<=0&&!confirm(`Your plan allows ${p.type==='dip'?(s.dipMaxOpen||3)+' open dip':s.maxOpen+' open swing'} trades and you already have that many open or planned. Save anyway?`))return;
   R.swing.plans.push(p);rSave();
   if($('#sp-mail')&&$('#sp-mail').checked){S.swingWatch.trades=(S.swingWatch.trades||[]).filter(x=>x.t!==p.t);S.swingWatch.trades.push(Object.assign({t:p.t,stop:p.stop,target:p.target,timeStop:p.timeStop},p.type==='dip'?{kind:'dip',stretch:p.stretch}:{}));markDirty('swing_watch')}
   S.swPlan=null;toast('Swing plan saved. Place a limit buy ≤ '+money(p.entry)+' in CommSec, then record the contract note as a Swing trade.');route()}
@@ -1557,12 +1557,14 @@ function swCancel(id){const p=R.swing.plans.find(x=>x.id===id);if(!p||!confirm('
 function swUnwatch(t){if(!S.swingWatch||!(S.swingWatch.trades||[]).some(x=>x.t===t))return;S.swingWatch.trades=S.swingWatch.trades.filter(x=>x.t!==t);markDirty('swing_watch')}
 function swCfgSet(k,v){S.cfg.swing=Object.assign({},swCfg(),{[k]:typeof SWD[k]==='boolean'?!!v:+v});markDirty('config');route()}
 function swFalling(t){return swOpen().some(o=>{if(o.t!==t)return false;const q=uniQuote(t),lp=q?q.c:(lastPrice(t)||{}).v;return lp!=null&&lp<+o.buy.price})}
+function swCount(kind){const isDip=x=>x==='dip';return swOpen().filter(o=>isDip(o.buy.setup)===(kind==='dip')).length+R.swing.plans.filter(p=>p.status==='planned'&&isDip(p.type)===(kind==='dip')).length}
+function swRoom(kind){const s=swCfg();return (kind==='dip'?(s.dipMaxOpen||3):s.maxOpen)-swCount(kind)}
 function swActive(t){return R.swing.plans.find(p=>p.t===t&&(p.status==='planned'||p.status==='open'))}
 
 function viewSwing(){
   swHousekeep();
   const s=swCfg(),sw=S.swing||{},mk=sw.market||{},st=swStats(),open=swOpen(),plans=R.swing.plans.filter(p=>p.status==='planned');
-  const room=s.maxOpen-open.length-plans.length;
+  const room=1;
   const banners=[];
   if(st.exp10!=null&&st.c.length>=10&&st.exp10<0)banners.push(`<div class="banner b-bad"><b>Stop swing trading for a month.</b> Your last 10 swing trades averaged ${st.exp10.toFixed(2)}R — the plan is losing money. Review the journal before the next trade.</div>`);
   else if(st.streak>=3)banners.push(`<div class="banner b-warn"><b>${st.streak} losses in a row — pause for a week.</b> Check you followed the plan (entry, stop, size) before trading again.</div>`);
@@ -1573,7 +1575,7 @@ function viewSwing(){
      <td class="num">${money(x.entry)}<div class="tiny muted">limit ≤ ${money(x.limit)}</div></td><td class="num" style="color:var(--bad)">${money(x.stop)}</td><td class="num" style="color:var(--buy)">${money(x.target)}</td>
      <td class="num">${(+x.shares).toLocaleString()}<div class="tiny muted">${money(x.value,0)}</div></td><td class="num">${money(x.atRisk,0)}</td><td class="num">${x.rsi!=null?Math.round(x.rsi):'–'}</td>
      <td class="small">${e?`value view: <span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span>`:''}${x.tooSmall?'<div class="tiny" style="color:var(--warn)">below minimum trade size</div>':''}</td>
-     <td>${act?'<span class="pill p-hold">planned</span>':`<button ${room<=0?'title="Max open reached"':''} onclick="swPlanFrom(${i})">Plan →</button>`}</td></tr>`}).join('');
+     <td>${act?'<span class="pill p-hold">planned</span>':`<button ${swRoom(x.type==='dip'?'dip':'ab')<=0?'title="Max open reached for this pot" style="opacity:.5"':''} onclick="swPlanFrom(${i})">Plan →</button>`}</td></tr>`}).join('');
   const P=S.swPlan;
   const plan=P?`<div class="card" id="swplan" style="border:2px solid var(--sc)"><h3>📝 Swing plan: ${esc(P.t)} (${esc(P.type)})</h3><p class="small muted">${esc(P.why||'')}</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="chk">Stock <input id="sp-t" value="${esc(P.t)}" style="width:70px"></label>
@@ -1587,7 +1589,7 @@ function viewSwing(){
    <div class="small" style="margin-top:8px"><b>Checklist — all must be true:</b>
     ${(P.type==='dip'?[`${esc(P.t)} is in the ASX 100 or is a broad ETF`,`The fall is market or sector selling — NOT a profit warning, capital raise, lost takeover bid, guidance cut or broken thesis (read its announcements)`+(P.newsCheck?' <b style="color:var(--warn)">— one day fell a lot: check news</b>':''),
        `No results, AGM, trading update or ex-dividend in the next ${s.dipDays} trading days`,`I will put a stop-loss in CommSec at ${money(P.stop)} (−${s.dipStopPct}%) the day I buy`,
-       `I will NOT buy more if it keeps falling`,`I will take profit between +${s.dipTakePct}% and +${s.dipStretchPct}%, or sell after ${s.dipDays} trading days, whichever comes first`,`This keeps me at or under ${s.maxOpen} open swing trades`]:
+       `I will NOT buy more if it keeps falling`,`I will take profit between +${s.dipTakePct}% and +${s.dipStretchPct}%, or sell after ${s.dipDays} trading days, whichever comes first`,`This keeps me at or under ${s.dipMaxOpen||3} open dip trades`]:
      [`Market filter checked (${mk.up===false?'market weak → half size':'market above 200-day'})`,`No results, AGM, trading update or ex-dividend for ${esc(P.t)} in the next 5 trading days (check its announcements)`,
        `This keeps me at or under ${s.maxOpen} open swing trades`,`I will put the stop in CommSec as a conditional sell (stop-loss) at ${money(P.stop)} — or act on the email the same day`,
        `The loss if stopped is OK and I will not average down or move the stop lower`,`Buy is a limit order; if it is not filled in 2 sessions, the plan expires`]).map(x=>`<label class="chk" style="display:block;margin:3px 0"><input type="checkbox" class="sp-chk"> ${x}</label>`).join('')}</div>
@@ -1601,8 +1603,9 @@ function viewSwing(){
   const inp=(k,l,step,w)=>`<label class="chk">${l} <input type="number" step="${step||1}" value="${s[k]}" onchange="swCfgSet('${k}',this.value)" style="width:${w||80}px"></label>`;
   return banners.join('')+`
   <div class="card"><div class="row"><h3 style="margin:0">📈 Swing trading — a small, separate pot with hard rules</h3><span class="sp"></span><button onclick="swPlanBlank()">+ Plan my own setup</button></div>
-   <p class="small">Swing trades last days to a few weeks and are about <b>price behaviour</b>, not value. They sit outside the 10-stock value plan, in their own pot of <b>${money(s.capital,0)}</b>. Each trade risks <b>${money(s.capital*s.riskPct/100,0)}</b> (${s.riskPct}% of the pot ≈ ${(s.capital*s.riskPct/100/((S.cfg.portfolio||{}).capital||(S.cfg.portfolio||{}).paperCapital||50000)*100).toFixed(2)}% of your capital). At most <b>${s.maxOpen}</b> open trades. Scan: ${sw.scannedAt?`${fmtDate(sw.scanDay)} (${(sw.setups||[]).length} setups; ${sw.missing||0} stocks without prices)`:'runs after the evening update once <code>universe.json</code> is uploaded'} · market: ${sw.market?(mk.up?'<span class="pill p-buy">above 200-day</span>':'<span class="pill p-warn">below 200-day</span>'):'–'}</p></div>
+   <p class="small">Swing trades last days to a few weeks and are about <b>price behaviour</b>, not value. ZRPL uses <b>40% (${money(s.capital,0)}) for swing setups A and B</b> and <b>60% (${money(s.dipPot||0,0)}) for dip trades</b>. Each trade risks <b>${money(s.capital*s.riskPct/100,0)}</b> (${s.riskPct}% of the pot ≈ ${(s.capital*s.riskPct/100/((S.cfg.portfolio||{}).capital||(S.cfg.portfolio||{}).paperCapital||50000)*100).toFixed(2)}% of your capital). At most <b>${s.maxOpen}</b> swing and <b>${s.dipMaxOpen||3}</b> dip trades open. Scan: ${sw.scannedAt?`${fmtDate(sw.scanDay)} (${(sw.setups||[]).length} setups; ${sw.missing||0} stocks without prices)`:'runs after the evening update once <code>universe.json</code> is uploaded'} · market: ${sw.market?(mk.up?'<span class="pill p-buy">above 200-day</span>':'<span class="pill p-warn">below 200-day</span>'):'–'}</p></div>
   ${plan}
+  ${robotCard()}
   ${swDipCard()}
   <div class="card"><h3>🔎 Setups for the next session</h3>${setRows?`<div style="overflow-x:auto"><table><thead><tr><th>Stock</th><th>Setup</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Shares</th><th class="num">Risk</th><th class="num">RSI</th><th>Notes</th><th></th></tr></thead><tbody>${setRows}</tbody></table></div>`:'<p class="small muted">No setups today. No setup = no trade.</p>'}
    <p class="tiny muted">Sizes follow your plan (risk ÷ (entry − stop), capped at ${s.maxPosPct}% of the pot). Liquidity filter: average turnover ≥ ${money(s.minTurnover,0)} a day, price ≥ ${money(s.minPrice)}. A setup is a candidate, not an order.</p></div>
@@ -1611,7 +1614,7 @@ function viewSwing(){
    <div class="card"><h3>Your swing results</h3>${st.n?`<div class="kpis"><div><b>${st.n}</b><span>closed</span></div><div><b>${st.win!=null?Math.round(st.win*100)+'%':'–'}</b><span>win rate</span></div><div><b>${st.avgR!=null?st.avgR.toFixed(2)+'R':'–'}</b><span>average R</span></div><div><b style="color:var(--${st.pnl>=0?'buy':'bad'})">${money(st.pnl,0)}</b><span>net P&L</span></div><div><b>${st.avgDays!=null?Math.round(st.avgDays):'–'}</b><span>days held</span></div></div>
      <table style="margin-top:8px"><thead><tr><th>Stock</th><th>Dates</th><th class="num">Units</th><th class="num">P&L</th><th class="num">R</th><th class="num">Days</th></tr></thead><tbody>${closed}</tbody></table>`:'<p class="small muted">No closed swing trades yet. The plan is judged on <b>average R</b> after 20+ trades: above +0.3R is working; below 0 means stop.</p>'}</div>
   <div class="card"><h3>The plan (edit the numbers; Save to keep)</h3>
-   <div class="row" style="gap:10px;flex-wrap:wrap">${inp('capital','Swing pot A$',1000,100)}${inp('riskPct','Risk per trade %',0.25)}${inp('maxOpen','Max open',1,60)}${inp('atrMult','Stop = ATR ×',0.25)}${inp('rr','Target = risk ×',0.25)}${inp('timeStopDays','Time limit (trading days)',1)}${inp('minTradeValue','Min trade A$',1000,90)}${inp('minTurnover','Min turnover A$/day',500000,110)}</div>
+   <div class="row" style="gap:10px;flex-wrap:wrap"><span class="tiny muted">Pots are set from your ZRPL capital (Settings & positions).</span>${inp('riskPct','Risk per trade %',0.25)}${inp('atrMult','Stop = ATR ×',0.25)}${inp('rr','Target = risk ×',0.25)}${inp('timeStopDays','Time limit (trading days)',1)}${inp('minTradeValue','Min trade A$',1000,90)}${inp('minTurnover','Min turnover A$/day',500000,110)}</div>
    <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><b class="small">Dip rules:</b>${inp('dipFallPct','Fall in 5 days %',1,60)}${inp('dipSize','A$ per trade',1000,90)}${inp('dipSizeWeak','…when market weak',1000,90)}${inp('dipStopPct','Stop −%',0.5,60)}${inp('dipTakePct','Take profit from +%',0.5,60)}${inp('dipStretchPct','…up to +%',0.5,60)}${inp('dipDays','Time limit (days)',1,60)}</div>
    <ol class="small" style="margin-top:10px">
     <li><b>Setup A — pullback in an uptrend:</b> price above its 200-day average and the 50-day above the 200-day; RSI(14) dips under ${s.rsiLow} and turns up on an up-day. Buy next session with a limit ≤ close + ¼ ATR.</li>
@@ -1629,9 +1632,10 @@ function viewSwing(){
      <li><b>Tax:</b> ZRPL gets no CGT discount either way, but frequent trading can lead the ATO to treat the company as a share <i>trader</i> (gains become ordinary income and shares trading stock). That changes how your capital losses brought forward can be used. Ask your accountant before the first swing trade.</li>
      <li>The robot scans after the close using free data (Yahoo/Stooq). Prices can be missing or a day late. Always check the live price in CommSec before placing an order.</li></ul></details></div>`;
 }
-function tStrat(){const sw=$('#t-strat').value==='swing';$('#t-swing').style.display=sw?'':'none';if(sw){const p=swActive(($('#t-tk').value||'').trim().toUpperCase());if(p){$('#t-stop').value=p.stop;$('#t-tg').value=p.target;$('#t-ts').value=p.timeStop}else if(!$('#t-ts').value)$('#t-ts').value=addTradingDays(TODAY,swCfg().timeStopDays)}}
+function tStrat(){const sw=$('#t-strat').value==='swing'||$('#t-strat').value==='dip';$('#t-swing').style.display=sw?'':'none';if(sw){const p=swActive(($('#t-tk').value||'').trim().toUpperCase());if(p){$('#t-stop').value=p.stop;$('#t-tg').value=p.target;$('#t-ts').value=p.timeStop}else if(!$('#t-ts').value)$('#t-ts').value=addTradingDays(TODAY,swCfg().timeStopDays)}}
 function swTag(t,strat,stop,tg,ts){
-  if(strat!=='swing')return;
+  if(strat!=='swing'&&strat!=='dip')return;
+  if(strat==='dip'&&t.side==='buy'&&!stop&&!swActive(t.t)){const s=swCfg();t.setup='dip';stop=Math.floor(t.price*(1-s.dipStopPct/100)*100)/100;tg=Math.ceil(t.price*(1+s.dipTakePct/100)*100)/100;ts=ts||addTradingDays(pd(t.date)||TODAY,s.dipDays);t.stretch=Math.ceil(t.price*(1+s.dipStretchPct/100)*100)/100}
   t.strategy='swing';
   if(t.side==='buy'&&swFalling(t.t)){alert(`Rule: no adding to a position that is falling. Your open swing trade in ${t.t} is below its entry price — this buy was not recorded.`);return false}
   if(t.side==='buy'){const p=swActive(t.t)||{};t.stop=stop||p.stop||null;t.target=tg||p.target||null;t.timeStop=ts||p.timeStop||addTradingDays(pd(t.date)||TODAY,swCfg().timeStopDays);
@@ -1659,21 +1663,51 @@ function swDipCard(){
    ${resRows?`<h4 style="margin:10px 0 6px">Research list (${fmtDate(dw.asOf)}, midday prices)</h4><table><thead><tr><th>Stock</th><th class="num">5 days</th><th class="num">Price</th><th>Verdict</th></tr></thead><tbody>${resRows}</tbody></table><p class="tiny muted">${esc(dw.note||'')} ${(dw.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`;
 }
 
-/* ---------------- real capital (13 Dec 2026): ZRPL starts with ~A$50k in January and adds money over time */
-function capPlan(cap){cap=+cap||50000;const pot=Math.round(cap*0.4/1000)*1000;
-  return {cap,minPos:cap<150000?5000:Math.round(cap*0.03/1000)*1000,maxStocks:Math.max(3,Math.min(10,Math.floor(cap*0.6/5000))),
-    swing:{capital:pot,maxOpen:Math.max(1,Math.min(3,Math.floor(pot/10000))),riskPct:+(Math.min(2.5,500/pot*100>2.5?2.5:Math.max(1,500/pot*100))).toFixed(2),minTradeValue:5000,dipSize:Math.max(10000,Math.min(20000,Math.round(pot/2/1000)*1000)),dipSizeWeak:10000}}}
-function setCapital(v){const c=capPlan(v);S.cfg.portfolio=Object.assign({},S.cfg.portfolio,{capital:c.cap,paperCapital:c.cap,minPosition:c.minPos,maxStocks:c.maxStocks});
-  S.cfg.swing=Object.assign({},swCfg(),c.swing);markDirty('config');
-  const P=S.paper,vp=c.cap-c.swing.capital;if(P&&!Object.keys(P.holdings||{}).length){P.capital=vp;P.cash=vp;P.start=null;P.trades=[];markDirty('paper')}
-  toast(`Capital set to ${money(c.cap,0)}. Press Save changes.`);route()}
-function capitalCard(){const pf=S.cfg.portfolio||{},cap=+pf.capital||50000,c=capPlan(cap),s=swCfg();
-  return `<div class="card" style="border:2px solid var(--sc)"><h3>💰 Your ZRPL capital</h3>
-   <div class="row" style="gap:8px"><label class="chk">Capital A$ <input type="number" id="cap-in" value="${cap}" step="5000" style="width:110px"></label><button class="primary" onclick="setCapital($('#cap-in').value)">Apply</button><span class="tiny muted">Change this whenever you add money; everything below rescales.</span></div>
+/* ---------------- ZRPL capital (13 Dec 2026): ZRPL trades only swing (40%) and dip (60%). The value plan is research for ZHWA SF only — not tracked here. */
+function capPlan(cap){cap=+cap||50000;const pot=Math.round(cap*0.4/1000)*1000,dpot=cap-pot,dsz=Math.max(10000,Math.min(20000,Math.round(dpot/3/1000)*1000));
+  return {cap,swing:{capital:pot,dipPot:dpot,maxOpen:Math.max(1,Math.min(3,Math.floor(pot/8000))),riskPct:+Math.min(2.5,Math.max(1,500/pot*100)).toFixed(2),minTradeValue:5000,dipSize:dsz,dipSizeWeak:10000,dipMaxOpen:Math.max(1,Math.floor(dpot/dsz))}}}
+function setCapital(v){const c=capPlan(v);S.cfg.portfolio=Object.assign({},S.cfg.portfolio,{capital:c.cap});
+  S.cfg.swing=Object.assign({},swCfg(),c.swing);markDirty('config');toast(`ZRPL capital set to ${money(c.cap,0)}. Press Save changes.`);route()}
+function capitalCard(){const pf=S.cfg.portfolio||{},cap=+pf.capital||50000,s=swCfg();
+  return `<div class="card" style="border:2px solid var(--sc)"><h3>💰 ZRPL capital (swing and dip trading)</h3>
+   <div class="row" style="gap:8px"><label class="chk">Capital A$ <input type="number" id="cap-in" value="${cap}" step="5000" style="width:110px"></label><button class="primary" onclick="setCapital($('#cap-in').value)">Apply</button><span class="tiny muted">Type the new total whenever you add money.</span></div>
    <table style="margin-top:8px"><tbody>
-    <tr><td>Value plan (10-stock plan)</td><td class="num">${money(cap-s.capital,0)}</td><td class="small">At most <b>${pf.maxStocks||c.maxStocks} stocks</b> for now, each at least <b>${money(pf.minPosition||c.minPos,0)}</b> (CommSec’s A$19.95 is 0.4% of A$5k). Buy only where the site says Buy; the rest waits as cash. More stocks as capital grows (10 stocks from ~A$85k).</td></tr>
-    <tr><td>Swing pot</td><td class="num">${money(s.capital,0)}</td><td class="small">Max <b>${s.maxOpen}</b> open swing trade${s.maxOpen>1?'s':''}; dip trades ${money(s.dipSize,0)}; setups A/B risk ${money(s.capital*s.riskPct/100,0)} each.</td></tr>
-    <tr><td>Paper portfolio and rules twin</td><td class="num">${money(+S.paper.capital||cap-s.capital,0)}</td><td class="small">Same size as your value-plan money, so you can compare like with like. The robot restarts the twin when the capital changes.</td></tr></tbody></table></div>`}
+    <tr><td>Swing pot (40%) — setups A and B</td><td class="num">${money(s.capital,0)}</td><td class="small">Max <b>${s.maxOpen}</b> open; risk about ${money(s.capital*s.riskPct/100,0)} a trade; minimum trade ${money(s.minTradeValue,0)}.</td></tr>
+    <tr><td>Dip pot (60%) — setup C</td><td class="num">${money(s.dipPot||cap-s.capital,0)}</td><td class="small">Max <b>${s.dipMaxOpen||3}</b> open; ${money(s.dipSize,0)} a trade (rule A$10–20k).</td></tr>
+    <tr><td>🤖 Robot paper trader</td><td class="num">${money(cap,0)}</td><td class="small">Trades the same rules on paper with the same money. Compare on the Swing tab.</td></tr>
+    <tr><td>Value plan (ZHWA SF)</td><td class="num">–</td><td class="small">Research and suggestions only. Nothing is tracked here.</td></tr></tbody></table></div>`}
+
+function cnStratGuess(r){if(!r||!r.t)return 'swing';const p=typeof swActive==='function'&&swActive(r.t);if(p)return p.type==='dip'?'dip':'swing';
+  const o=typeof swOpen==='function'&&swOpen().find(x=>x.t===r.t);if(o)return o.buy.setup==='dip'?'dip':'swing';const u=S.universe&&uniStocks().find(x=>x.t===r.t);return u&&(u.idx100||u.etf)?'dip':'swing'}
+
+/* ---------------- You vs the robot (ZRPL): the robot paper-trades the same swing and dip rules with the same capital */
+function robotCard(){
+  const rb=S.robot,cap=+((S.cfg.portfolio||{}).capital)||50000;
+  if(!rb||!rb.start)return `<div class="card"><h3>🤖 You vs the robot</h3><p class="small muted">The robot starts paper trading your swing and dip rules with ${money(cap,0)} after the first evening scan. From then on, every trade it makes is listed here next to yours.</p></div>`;
+  const rs=(rb.trades||[]).filter(t=>t.side==='sell'),rw=rs.filter(t=>t.gain>0).length,rR=rs.length?rs.reduce((a,t)=>a+(t.R||0),0)/rs.length:null;
+  const eq=+rb.equity||rb.capital,rRet=eq/rb.capital-1,h=rb.history||[],last=h[h.length-1]||[],vRet=last[2]?last[2]/rb.capital-1:null;
+  // you: ZRPL swing/dip trades since the robot started
+  const mine=swClosed().filter(x=>x.sellDate>=rb.start),open=swOpen().filter(o=>o.buy.date>=rb.start);
+  const real=mine.reduce((a,x)=>a+x.gain,0),unreal=open.reduce((a,o)=>{const q=uniQuote(o.t),lp=q?q.c:(lastPrice(o.t)||{}).v;return a+(lp?o.left*(lp-o.unit):0)},0);
+  const yRet=(real+unreal)/cap,yW=mine.filter(x=>x.gain>0).length,yR=mine.filter(x=>x.R!=null);
+  const diff=yRet-rRet;
+  const verdict=!mine.length&&!open.length?'You have no swing or dip trades since the robot started.':diff>=0.005?`<b style="color:var(--buy)">You are ahead of the robot by ${pct(diff,1)}</b> of capital.`:diff<=-0.005?`<b style="color:var(--bad)">You are behind the robot by ${pct(-diff,1)}</b> of capital. Check the robot's trades you skipped and the ones you took that it didn't.`:'You and the robot are level.';
+  const took=t=>R.trades.some(x=>x.t===t.t&&x.side===t.side&&Math.abs(days(pd(x.date),pd(t.date)))<=3);
+  const rows=(rb.trades||[]).filter(t=>t.side!=='deposit').slice(-12).reverse().map(t=>`<tr><td class="small">${fmtDate(t.date)}</td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span> <b>${t.t}</b> <span class="tiny muted">${esc(t.type||'')}</span></td><td class="num">${(+t.shares).toLocaleString()} @ ${money(t.price)}</td><td class="num" style="color:var(--${(t.gain||0)>=0?'buy':'bad'})">${t.gain!=null?money(t.gain,0):''}</td><td class="small">${esc(t.reason||'')}</td><td class="small">${took(t)?'✅ you too':'—'}</td></tr>`).join('');
+  const W=640,H=150,L=44,Rr=8,T=10,B=22,xs=h.map((_,i)=>L+(W-L-Rr)*(h.length>1?i/(h.length-1):0)),
+    vals=h.flatMap(x=>[x[1],x[2]].filter(v=>v!=null)).concat([rb.capital,rb.capital*(1+yRet)]),lo=Math.min(...vals)*0.995,hi=Math.max(...vals)*1.005,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1));
+  const line=(k,col)=>h.length>1?`<polyline fill="none" stroke="${col}" stroke-width="2" points="${h.filter(x=>x[k]!=null).map((x,i)=>`${xs[h.indexOf(x)]},${y(x[k])}`).join(' ')}"/>`:'';
+  const chart=h.length>1?`<svg width="100%" viewBox="0 0 ${W} ${H}" style="margin-top:6px"><line x1="${L}" x2="${W-Rr}" y1="${y(rb.capital)}" y2="${y(rb.capital)}" stroke="var(--line)" stroke-dasharray="3 3"/>${line(1,'var(--c2)')}${line(2,'#999')}
+    <circle cx="${W-Rr}" cy="${y(rb.capital*(1+yRet))}" r="5" fill="var(--sc)"/><text x="4" y="${y(hi)+10}" font-size="10">${money(hi,0)}</text><text x="4" y="${y(lo)}" font-size="10">${money(lo,0)}</text>
+    <text x="${L}" y="${H-4}" font-size="10">${fmtDate(h[0][0])}</text><text x="${W-Rr}" y="${H-4}" font-size="10" text-anchor="end">${fmtDate(last[0])}</text></svg>
+    <div class="tiny muted"><span style="color:var(--c2)">━</span> robot · <span style="color:#999">━</span> VAS with the same money · <span style="color:var(--sc)">●</span> you today</div>`:'';
+  return `<div class="card"><h3>🤖 You vs the robot (since ${fmtDate(rb.start)})</h3>
+   <div class="kpis"><div><b style="color:var(--${yRet>=0?'buy':'bad'})">${pct(yRet,1)}</b><span>you (${money(real+unreal,0)})</span></div><div><b style="color:var(--${rRet>=0?'buy':'bad'})">${pct(rRet,1)}</b><span>robot (${money(eq-rb.capital,0)})</span></div><div><b>${vRet!=null?pct(vRet,1):'–'}</b><span>VAS</span></div>
+    <div><b>${mine.length?Math.round(yW/mine.length*100)+'%':'–'} / ${rs.length?Math.round(rw/rs.length*100)+'%':'–'}</b><span>win rate you / robot</span></div><div><b>${yR.length?(yR.reduce((a,x)=>a+x.R,0)/yR.length).toFixed(2)+'R':'–'} / ${rR!=null?rR.toFixed(2)+'R':'–'}</b><span>average R you / robot</span></div><div><b>${mine.length} / ${rs.length}</b><span>closed trades you / robot</span></div></div>
+   <p class="small" style="margin-top:6px">${verdict}</p>${chart}
+   ${rows?`<details class="small" open><summary><b>Robot's latest trades</b> — "you too" = you made the same trade within 3 days</summary><table><tbody>${rows}</tbody></table></details>`:''}
+   <p class="tiny muted">Same capital (${money(rb.capital,0)}: 40% swing, 60% dip), same setups, limits, stops and exits, at closing prices with CommSec brokerage. Your figure uses your swing and dip trades recorded in Buy & Sell since ${fmtDate(rb.start)}, including open trades at the latest price, as a share of your ZRPL capital.</p></div>`;
+}
 </script>
 </body>
 </html>
