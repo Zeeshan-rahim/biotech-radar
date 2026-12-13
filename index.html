@@ -325,6 +325,7 @@ function route(){
   else if(view==='trade')m.innerHTML=viewTrade(parts[1]);
   else if(view==='universe')m.innerHTML=viewUniverse();
   else if(view==='swing'){m.innerHTML=viewSwing();if(S.swPlan)swRecalc()}
+  else if(view==='stock'&&parts[1]){m.innerHTML=viewStock(decodeURIComponent(parts[1]).toUpperCase());if(S.swPlan)swRecalc()}
   else if(view==='asx100'){m.innerHTML=viewAsx100();if(S.swPlan)swRecalc()}
   else m.innerHTML=viewHome();
   window.scrollTo({top:0});
@@ -859,6 +860,9 @@ function importUpdate(text){
   for(const[tk,ap]of u._ap||[]){const co=companyById(tk);for(const[k,items]of Object.entries(ap)){co[k]=co[k]||[];for(const it of items){const key=typeof it==='string'?it:(it.title||it.name||it.text||JSON.stringify(it));if(!co[k].some(x=>(typeof x==='string'?x:(x.title||x.name||x.text||JSON.stringify(x)))===key))co[k].push(it)}}}
   migrate(S.data); if(added.length||changed.length)markDirty('companies');
   if(u.value){S.value=u.value;markDirty('value')}
+  const rs=Object.keys(u.research||{});
+  if(rs.length&&S.universe){S.universe.research=S.universe.research||{};for(const t of rs)S.universe.research[t.toUpperCase()]=u.research[t];markDirty('universe');added.push('research: '+rs.join(', '))}
+  if(u.dipWatch&&S.universe){S.universe.dipWatch=u.dipWatch;markDirty('universe');changed.push('dip research list')}
   route();alert(`Imported ${u.label||'update'}.\nAdded: ${added.join(', ')||'none'}\nUpdated: ${changed.join(', ')||'none'}${u.value?'\nWhere-the-value-is panel updated.':''}\n\nPress Save changes to keep it.`);
 }
 function toggleMoat(id,k,on){const co=companyById(id);co.thesis=co.thesis||{};co.thesis.moats=(co.thesis.moats||[]).filter(x=>x!==k);if(on)co.thesis.moats.push(k);markDirty('companies')}
@@ -1487,7 +1491,7 @@ function viewUniverse(){
      &&(UF.only!=='radar'||companyById(s.t))&&(UF.only!=='idx'||s.idx100||s.etf)&&(UF.only!=='setup'||setT.has(s.t)));
   const aniSel=s=>`<select onchange="uniAnimal('${s.t}',this.value)" title="${esc(s.why||'')}">${Object.entries(S.cfg.animals).map(([k,a])=>`<option value="${k}" ${s.animal===k?'selected':''}>${a.icon} ${a.label}</option>`).join('')}</select>`;
   const body=rows.map(s=>{const qq=uniQuote(s.t),co=companyById(s.t),off=qq&&qq.hi52?qq.c/qq.hi52-1:null;
-    return `<tr><td><b>${co?`<a href="#co/${s.t}">${s.t}</a>`:s.t}</b>${s.idx100?' <span class="tiny muted" title="In the ASX 100">100</span>':''}${usFund(s)?' <span class="tiny muted" title="Holds US shares — never a dip buy">US</span>':''}${setT.has(s.t)?' <a href="#swing" class="pill p-buy" title="Swing setup today">setup</a>':''}</td><td class="small">${esc(s.name||'')}</td>
+    return `<tr><td><b><a href="#stock/${s.t}">${s.t}</a></b>${s.idx100?' <span class="tiny muted" title="In the ASX 100">100</span>':''}${usFund(s)?' <span class="tiny muted" title="Holds US shares — never a dip buy">US</span>':''}${setT.has(s.t)?' <a href="#swing" class="pill p-buy" title="Swing setup today">setup</a>':''}</td><td class="small">${esc(s.name||'')}</td>
      <td class="tiny muted">${esc(s.fn||'')}</td><td class="small"><span style="color:${SECC[s.sector]||'inherit'}">●</span> ${esc(secName(s.sector))}${s.sub?' · '+esc(s.sub):''}</td><td>${aniSel(s)}</td>
      <td class="num">${qq?money(qq.c):'–'}</td><td class="num" style="color:var(--${qq&&qq.chg>=0?'buy':'bad'})">${qq?pct(qq.chg,1):''}</td><td class="num" style="${qq&&qq.chg5!=null&&qq.chg5<=-swCfg().dipFallPct/100&&dipOK(s)?'color:var(--bad);font-weight:700':''}">${qq&&qq.chg5!=null?pct(qq.chg5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
      <td class="small">${qq?({up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[qq.trend]||'–'):'–'}</td><td class="num">${qq&&qq.rsi!=null?Math.round(qq.rsi):'–'}</td>
@@ -1591,7 +1595,7 @@ function viewSwing(){
   else if(st.streak>=3)banners.push(`<div class="banner b-warn"><b>${st.streak} losses in a row — pause for a week.</b> Check you followed the plan (entry, stop, size) before trading again.</div>`);
   if(sw.market&&!mk.up)banners.push(`<div class="banner b-warn"><b>Market filter:</b> ${esc(sw.benchmark||'VAS')} is below its 200-day average (${money(mk.c)} vs ${money(mk.sma200)}). The plan uses <b>half size</b> and favours fewer trades.</div>`);
   const setRows=(sw.setups||[]).map((x,i)=>{const co=companyById(x.t),e=co&&co.scenarios?evaluate(co,x.entry):null,act=swActive(x.t);
-    return `<tr style="${x.tooSmall?'opacity:.6':''}"><td>${aniIcon(x.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b><div class="tiny muted">${esc(x.name||'')}</div></td>
+    return `<tr style="${x.tooSmall?'opacity:.6':''}"><td>${aniIcon(x.animal)} <b><a href="#stock/${x.t}">${x.t}</a></b><div class="tiny muted">${esc(x.name||'')}</div></td>
      <td><span class="pill ${x.type==='breakout'?'p-buy':x.type==='dip'?'p-warn':'p-hold'}">${x.type}</span><div class="tiny muted">${esc(x.why)}</div>${x.type==='dip'?`<div class="tiny">take profit ${money(x.target)}–${money(x.stretch)} · out after ${x.days||swCfg().dipDays} days</div>`:''}</td>
      <td class="num">${money(x.entry)}<div class="tiny muted">limit ≤ ${money(x.limit)}</div></td><td class="num" style="color:var(--bad)">${money(x.stop)}</td><td class="num" style="color:var(--buy)">${money(x.target)}</td>
      <td class="num">${(+x.shares).toLocaleString()}<div class="tiny muted">${money(x.value,0)}</div></td><td class="num">${money(x.atRisk,0)}</td><td class="num">${x.rsi!=null?Math.round(x.rsi):'–'}</td>
@@ -1657,7 +1661,7 @@ function swHousekeep(){ // plans that became trades, and email watches with noth
 function swDipCard(){
   const s=swCfg(),U=S.universe||{},dw=U.dipWatch,st=uniStocks(),by=Object.fromEntries(st.map(x=>[x.t,x]));
   const live=st.filter(x=>dipOK(x)&&uniQuote(x.t)&&uniQuote(x.t).chg5!=null).map(x=>({t:x.t,chg5:uniQuote(x.t).chg5,c:uniQuote(x.t).c})).sort((a,b)=>a.chg5-b.chg5).slice(0,8);
-  const row=(t,ch,px,verdict,why)=>{const u=by[t]||{},co=companyById(t);return `<tr><td>${aniIcon(u.animal)} <b>${co?`<a href="#co/${t}">${t}</a>`:t}</b><div class="tiny muted">${esc(u.name||'')}${u.etf?' · ETF':''}</div></td><td class="num" style="color:var(--bad)">${pct(ch,1)}</td><td class="num">${px!=null?money(px):'–'}</td><td class="small">${verdict?`<span class="pill ${/qualif/.test(verdict)?'p-buy':/skip/.test(verdict)?'p-sell':'p-hold'}">${esc(verdict)}</span> `:''}${esc(why||'')}</td></tr>`};
+  const row=(t,ch,px,verdict,why)=>{const u=by[t]||{},co=companyById(t);return `<tr><td>${aniIcon(u.animal)} <b><a href="#stock/${t}">${t}</a></b><div class="tiny muted">${esc(u.name||'')}${u.etf?' · ETF':''}</div></td><td class="num" style="color:var(--bad)">${pct(ch,1)}</td><td class="num">${px!=null?money(px):'–'}</td><td class="small">${verdict?`<span class="pill ${/qualif/.test(verdict)?'p-buy':/skip/.test(verdict)?'p-sell':'p-hold'}">${esc(verdict)}</span> `:''}${esc(why||'')}</td></tr>`};
   const liveRows=live.map(x=>row(x.t,x.chg5,x.c,x.chg5<=-s.dipFallPct/100?'qualifies':'',x.chg5<=-s.dipFallPct/100?'Check the checklist before planning':'')).join('');
   const resRows=dw?(dw.items||[]).map(x=>row(x.t,x.chg5,x.price,x.verdict,x.why)).join(''):'';
   return `<div class="card"><h3>📉 Dip buying — ASX 100 and broad ETFs</h3>
@@ -1704,7 +1708,7 @@ function viewAsx100(){
     const news=q&&q.worstDay5!=null&&q.worstDay5<=-s.dipNewsDayPct/100;
     const pill={held:'<span class="pill p-hold">holding</span>',planned:'<span class="pill p-hold">planned</span>',qualifies:'<span class="pill p-buy">qualifies</span>',near:'<span class="pill p-warn">near</span>'}[x.st]||'';
     const btn=x.st==='qualifies'?`<button ${room<=0?'title="Dip pot full: '+(s.dipMaxOpen||3)+' open or planned" style="opacity:.5"':''} onclick="dipPlan('${x.t}')">Plan dip →</button>`:x.st==='held'?'<a href="#asx100" onclick="setTimeout(()=>$(\'#a1open\').scrollIntoView(),30)">see below</a>':'';
-    return `<tr style="${x.st==='qualifies'?'background:rgba(22,163,74,.07)':''}"><td>${aniIcon(x.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b>${setT.has(x.t)?' <span class="tiny muted" title="The robot listed it as a dip setup">robot</span>':''}<div class="tiny muted">${esc(x.name||'')}${x.etf?' · broad ETF':''}</div></td>
+    return `<tr style="${x.st==='qualifies'?'background:rgba(22,163,74,.07)':''}"><td>${aniIcon(x.animal)} <b><a href="#stock/${x.t}">${x.t}</a></b>${setT.has(x.t)?' <span class="tiny muted" title="The robot listed it as a dip setup">robot</span>':''}<div class="tiny muted">${esc(x.name||'')}${x.etf?' · broad ETF':''}</div></td>
      <td class="small"><span style="color:${SECC[x.sector]||'inherit'}">●</span> ${esc(x.etf?'Broad ETF':((S.cfg.sectorList.find(z=>z[0]===x.sector)||[])[1])||x.sector)}</td>
      <td class="num">${q?money(q.c):'–'}</td><td class="num" style="color:var(--${q&&q.chg>=0?'buy':'bad'})">${q?pct(q.chg,1):''}</td>
      <td class="num" style="${x.st==='qualifies'?'color:var(--bad);font-weight:700':''}">${x.c5!=null?pct(x.c5,1):'–'}</td><td class="num">${off!=null?pct(off,0):'–'}</td>
@@ -1735,6 +1739,67 @@ function viewAsx100(){
   <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">All ASX 100 shares and Australian-share ETFs — biggest 5-day falls first</h3><span class="sp"></span>${chip('qualifies','Qualifies',n('qualifies'))}${chip('near','Near',n('near'))}${chip('held','Holding',n('held'))}${chip('planned','Planned',n('planned'))}${chip('etf','ETFs',all.filter(x=>x.etf).length)}</div>
    <div style="overflow-x:auto;max-height:75vh;overflow-y:auto;margin-top:8px"><table><thead><tr><th>Stock</th><th>Sector</th><th class="num">Last</th><th class="num">Day</th><th class="num">5 days</th><th class="num">vs 52w high</th><th>Trend</th><th class="num">RSI</th><th>Status</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="10" class="muted">Nothing in this filter.</td></tr>'}</tbody></table></div>
    <p class="tiny muted">Status uses the last evening's closing prices. “near” = down ${Math.round(near*100)}–${s.dipFallPct}% in 5 days: watch, don't buy. A research note shows when the list is under a week old${dw?` (last research ${fmtDate(dw.asOf)})`:''}. A qualifying stock is a candidate, not an order: tick the checklist first.</p></div>`;
+}
+
+/* ---------------- Stock research page (13 Dec 2026): click any code */
+function stockLinks(t,etf){const l=t.toLowerCase();return [['ASX announcements',`https://www.asx.com.au/markets/company/${t}`],['Market Index (news, chart, results dates)',`https://www.marketindex.com.au/asx/${l}`],['Yahoo chart',`https://finance.yahoo.com/quote/${t}.AX`],['Google News',`https://news.google.com/search?q=${encodeURIComponent(t+' ASX')}&hl=en-AU&gl=AU&ceid=AU:en`]]}
+function researchPrompt(t){const u=uniStocks().find(x=>x.t===t)||{t},q=uniQuote(t)||{},s=swCfg();
+  return `ZRPL deep research request — ${t} (${u.name||''})${u.etf?' [ETF]':''}
+Today: ${TODAY_ISO}. Last close ${q.c!=null?'A$'+q.c:'?'} (${(S.swing||{}).scanDay||'?'}); 5 days ${q.chg5!=null?(q.chg5*100).toFixed(1)+'%':'?'}; worst day ${q.worstDay5!=null?(q.worstDay5*100).toFixed(1)+'%':'?'}; RSI ${q.rsi!=null?Math.round(q.rsi):'?'}; trend ${q.trend||'?'}; vs 52w high ${q.hi52?((q.c/q.hi52-1)*100).toFixed(0)+'%':'?'}.
+My dip rules: ASX 100 share or Australian-share ETF (no funds holding US shares), down ${s.dipFallPct}%+ in 5 trading days, A$${s.dipSize} a trade, stop -${s.dipStopPct}%, take profit +${s.dipTakePct}-${s.dipStretchPct}% or sell after ${s.dipDays} trading days (about 3 months), never add to a falling position.
+Please research with current sources:
+1. Why it fell — market/sector selling, or company news (profit warning, raise, lost bid, guidance cut, broken thesis)?
+2. Recent ASX announcements and news.
+3. Dates in the next 3 months: results, AGM, trading update, ex-dividend, index changes.
+4. Valuation now vs its history and peers; what the business earns; balance sheet.
+5. Chance of a +5-10% rebound within 3 months vs the risk of hitting the -8% stop. Bull and bear points.
+6. Verdict for my dip rules: "buy", "wait" or "skip", with the buy limit, stop and take-profit prices.
+Reply with a short summary AND an import block for my app:
+{"kind":"zrpl-update","label":"Research ${t} ${TODAY_ISO}","research":{"${t}":{"asOf":"YYYY-MM-DD","verdict":"buy|wait|skip","summary":"","whyFell":"","news":[""],"dates":[{"date":"YYYY-MM-DD","what":""}],"valuation":"","bull":[""],"bear":[""],"plan":{"buyBelow":0,"stop":0,"takeProfit":0,"sellBy":0},"sources":[""]}}}`}
+function copyResearch(t){const p=researchPrompt(t);const box=$('#rq-box');if(box){box.style.display='block';box.querySelector('textarea').value=p}
+  (navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>toast('Research request copied — paste it into Claude (ZRPL investing project)'),()=>toast('Select the text below and copy it'))}
+function viewStock(t){
+  const u=uniStocks().find(x=>x.t===t),q=uniQuote(t),co=companyById(t),s=swCfg(),sw=S.swing||{};
+  if(!u&&!q&&!co)return `<div class="card"><h3>${esc(t)}</h3><p class="small">Not in the ASX 300 list. <a href="#universe">Back to the ASX 300 →</a></p></div>`;
+  const x=u||{t,name:co?co.name:t},us=usFund(x),ok=dipOK(x),fall=s.dipFallPct/100;
+  const open=swOpen().find(o=>o.t===t),plan=R.swing.plans.find(p=>p.t===t&&p.status==='planned');
+  const st=open?'held':plan?'planned':!ok?(us?'us':'no'):q&&q.chg5!=null&&q.chg5<=-fall?'qualifies':q&&q.chg5!=null&&q.chg5<=-Math.min(0.05,fall*0.6)?'near':'none';
+  const stTxt={held:'<span class="pill p-hold">holding</span> You hold a dip/swing trade — see the ASX 100 dips or Swing tab.',planned:'<span class="pill p-hold">planned</span> A plan is saved.',us:'<span class="pill p-sell">not a dip buy</span> Holds US shares.',no:'<span class="pill p-hold">not a dip buy</span> Only ASX 100 shares and Australian-share ETFs qualify.',qualifies:`<span class="pill p-buy">qualifies</span> Down ${pct(-q.chg5,1).replace('+','')} in 5 trading days. Read the research and tick the checklist before planning.`,near:`<span class="pill p-warn">near</span> Down ${pct(-q.chg5,1).replace('+','')} — watch; it needs ${s.dipFallPct}%.`,none:'No dip signal now.'}[st];
+  const c=q&&q.c,tk=c<0.1?1000:c<2?200:100,stop=c?Math.floor(c*(1-s.dipStopPct/100)*tk)/tk:null,tp=c?Math.ceil(c*(1+s.dipTakePct/100)*tk)/tk:null,tp2=c?Math.ceil(c*(1+s.dipStretchPct/100)*tk)/tk:null,sh=c?Math.floor(s.dipSize/c):0;
+  const setups=(sw.setups||[]).filter(z=>z.t===t);
+  const dw=((S.universe||{}).dipWatch||{}),dwi=(dw.items||[]).find(z=>z.t===t);
+  const r=((S.universe||{}).research||{})[t];
+  const li=a=>(a||[]).filter(Boolean).map(z=>`<li>${esc(typeof z==='string'?z:JSON.stringify(z))}</li>`).join('');
+  const vcol={buy:'p-buy',wait:'p-warn',skip:'p-sell'};
+  const rb=S.robot||{},rbT=(rb.trades||[]).filter(z=>z.t===t),rbO=(rb.open||[]).find(z=>z.t===t),mine=R.trades.filter(z=>z.t===t);
+  const kv=(l,v,col)=>`<div><b${col?` style="color:var(--${col})"`:''}>${v}</b><span>${l}</span></div>`;
+  return `<div class="card"><div class="row"><h2 style="margin:0">${aniIcon(x.animal)} ${esc(t)} <span class="small muted">${esc(x.name||'')}</span></h2><span class="sp"></span>
+     ${x.idx100?'<span class="pill p-hold">ASX 100</span> ':''}${x.etf?'<span class="pill p-hold">ETF</span> ':''}${us?'<span class="pill p-sell">US shares</span> ':''}${co?`<a href="#co/${t}"><button>Value plan page →</button></a>`:x.etf?'':`<button onclick="addFromUniverse('${t}')">+ Radar (value research)</button>`}</div>
+   <p class="tiny muted">${esc(x.fn||'')}${x.sector?' · '+esc(x.etf?'Broad ETF':((S.cfg.sectorList.find(z=>z[0]===x.sector)||[])[1])||x.sector):''}${q?' · closing prices '+fmtDate(sw.scanDay):' · prices arrive after the next evening update'}</p>
+   ${q?`<div class="kpis">${kv('last',money(q.c))}${kv('day',pct(q.chg,1))}${kv('5 days',pct(q.chg5,1),q.chg5<0?'bad':'buy')}${kv('worst day (5d)',pct(q.worstDay5,1))}${kv('vs 52w high',q.hi52?pct(q.c/q.hi52-1,0):'–')}${kv('RSI',q.rsi!=null?Math.round(q.rsi):'–')}${kv('trend',{up:'▲ up',down:'▼ down',mixed:'◆ mixed'}[q.trend]||'–')}${kv('daily move (ATR)',q.atr&&q.c?pct(q.atr/q.c,1):'–')}${kv('turnover/day',q.turn20?'A$'+(q.turn20/1e6).toFixed(1)+'m':'–')}</div>
+   <p class="tiny muted">50-day average ${money(q.sma50)} · 200-day ${money(q.sma200)} · 52-week range ${money(q.lo52)}–${money(q.hi52)}</p>`:''}</div>
+  <div class="card"><h3>📉 Dip check</h3><p class="small">${stTxt}</p>
+   ${ok&&c&&st!=='held'?`<table><tbody><tr><td>Buy limit</td><td class="num">≤ ${money(c)}</td><td>Stop (−${s.dipStopPct}%)</td><td class="num" style="color:var(--bad)">${money(stop)}</td></tr><tr><td>Take profit from (+${s.dipTakePct}%)</td><td class="num" style="color:var(--buy)">${money(tp)}</td><td>Sell all by (+${s.dipStretchPct}%)</td><td class="num" style="color:var(--buy)">${money(tp2)}</td></tr><tr><td>Shares (${money(s.dipSize,0)})</td><td class="num">${sh.toLocaleString()}</td><td>Sell by (time limit)</td><td class="num">${fmtDate(addTradingDays(TODAY,s.dipDays))}</td></tr></tbody></table>
+     ${st==='qualifies'?`<div class="row" style="margin-top:8px"><button class="primary" onclick="dipPlan('${t}')">Plan dip →</button><span class="tiny muted">Opens the plan form below; you can change any number.</span></div>`:''}`:''}
+   ${setups.length?`<p class="small" style="margin-top:8px"><b>Robot setups today:</b> ${setups.map(z=>`${esc(z.type)} — ${esc(z.why)}`).join('; ')}</p>`:''}</div>
+  ${swPlanForm()}
+  <div class="card"><div class="row"><h3 style="margin:0">🔬 Research</h3><span class="sp"></span><button class="primary" onclick="copyResearch('${t}')">Ask Claude for deep research</button></div>
+   <div id="rq-box" style="display:none;margin-top:8px"><p class="small"><b>1.</b> Paste this into a chat in your Claude <b>ZRPL investing</b> project. <b>2.</b> Copy Claude's import block into the box below and press Import.</p><textarea style="min-height:140px;font-size:12px" readonly></textarea></div>
+   ${r?`<div style="margin-top:10px"><p class="small"><span class="pill ${vcol[r.verdict]||'p-hold'}">${esc(r.verdict||'note')}</span> <b>Research ${fmtDate(r.asOf)}</b> — ${esc(r.summary||'')}</p>
+     ${r.whyFell?`<p class="small"><b>Why it fell:</b> ${esc(r.whyFell)}</p>`:''}
+     ${(r.news||[]).length?`<p class="small" style="margin-bottom:0"><b>News and announcements</b></p><ul class="small">${li(r.news)}</ul>`:''}
+     ${(r.dates||[]).length?`<p class="small" style="margin-bottom:0"><b>Dates ahead</b></p><ul class="small">${(r.dates||[]).map(d=>`<li>${fmtDate(d.date)} — ${esc(d.what)}${d.date&&d.date<=addTradingDays(TODAY,s.dipDays)?' <span class="tiny" style="color:var(--warn)">inside the 3-month hold</span>':''}</li>`).join('')}</ul>`:''}
+     ${r.valuation?`<p class="small"><b>Valuation:</b> ${esc(r.valuation)}</p>`:''}
+     <div class="row" style="gap:20px;align-items:flex-start">${(r.bull||[]).length?`<div style="flex:1"><b class="small" style="color:var(--buy)">Bull</b><ul class="small">${li(r.bull)}</ul></div>`:''}${(r.bear||[]).length?`<div style="flex:1"><b class="small" style="color:var(--bad)">Bear</b><ul class="small">${li(r.bear)}</ul></div>`:''}</div>
+     ${r.plan?`<p class="small"><b>Suggested plan:</b> buy ≤ ${money(r.plan.buyBelow)} · stop ${money(r.plan.stop)} · take profit ${money(r.plan.takeProfit)} · sell by ${fmtDate(r.plan.sellBy)||'–'}</p>`:''}
+     ${(r.sources||[]).length?`<p class="tiny muted">Sources: ${(r.sources||[]).map((z,i)=>`<a href="${esc(z)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`
+    :dwi?'':'<p class="small muted" style="margin-top:8px">No deep research yet. Press the button, or ask in the Monday review.</p>'}
+   ${dwi?`<p class="small"><span class="pill ${/qualif/.test(dwi.verdict)?'p-buy':/skip/.test(dwi.verdict)?'p-sell':'p-hold'}">${esc(dwi.verdict)}</span> <b>Dip research list ${fmtDate(dw.asOf)}:</b> ${esc(dwi.why)}</p>`:''}
+   <div class="row" style="gap:6px;margin-top:8px"><textarea id="rq-imp" placeholder="Paste Claude's import block here" style="min-height:50px;flex:1"></textarea><button onclick="importUpdate($('#rq-imp').value)">Import</button></div>
+   <p class="small" style="margin-top:10px"><b>Check it yourself:</b> ${stockLinks(t).map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</p></div>
+  <div class="card"><h3>Trades in ${esc(t)}</h3>
+   <p class="small"><b>You:</b> ${mine.length?mine.map(z=>`${fmtDate(z.date)} ${z.side} ${(+z.qty).toLocaleString()} @ ${money(+z.price)}`).join(' · '):'none'} ${open?' — open now':''}</p>
+   <p class="small"><b>🤖 Robot:</b> ${rbT.length?rbT.map(z=>`${fmtDate(z.date)} ${z.side} ${(+z.shares).toLocaleString()} @ ${money(z.price)}${z.gain!=null?` (${money(z.gain,0)})`:''}`).join(' · '):'none'}${rbO?' — holding now':''}</p></div>`;
 }
 
 /* ---------------- ZRPL capital (13 Dec 2026): ZRPL trades only swing (40%) and dip (60%). The value plan is research for ZHWA SF only — not tracked here. */
