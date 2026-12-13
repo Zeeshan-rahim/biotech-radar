@@ -475,9 +475,16 @@ def twin_step(cfg, companies, prices, twin, today):
     sleeves = cfg.get('sleeves') or {}
     bm = pf.get('benchmark')
     last = lambda t: ((prices.get(t, {}).get('history') or [[None, None]])[-1])
-    cap = float(pf.get('capital') or pf.get('paperCapital', 500000)) - float(((cfg.get('swing') or {}).get('capital') or 0) if pf.get('capital') else 0)
+    cap = float(pf.get('paperCapital', 500000))   # value-plan model only (ZHWA SF research); ZRPL money is in the swing robot
     if twin.get('start') and abs(float(twin.get('capital') or 0) - cap) > 1:
-        twin.clear()   # capital changed (e.g. A$500k model -> real A$50k start): restart the twin at the new size
+        old = float(twin.get('capital') or 0)
+        if old and cap > old:   # money added: give the twin the same extra cash, keep its history
+            twin['cash'] = float(twin.get('cash') or 0) + (cap - old)
+            twin['capital'] = cap
+            twin.setdefault('trades', []).append({'date': today.isoformat(), 't': 'CASH', 'side': 'deposit', 'shares': 0, 'price': 0, 'fee': 0,
+                                                  'reason': f'capital added A${cap - old:,.0f}'})
+        else:
+            twin.clear()   # capital cut (e.g. the old A$500k model -> real A$50k start): restart at the new size
     if not twin.get('start'):
         twin.update({'capital': cap, 'cash': cap, 'start': today.isoformat(), 'holdings': {}, 'trades': [], 'history': [],
                      'benchStart': last(bm)[1] if bm else None,
@@ -505,8 +512,9 @@ def twin_step(cfg, companies, prices, twin, today):
             gain = amt - fee - h['shares'] * h['cost']
             reason += f" (gain A${gain:,.0f})"
         twin['trades'].append({'date': today.isoformat(), 'priceDate': last(t)[0], 't': t, 'side': side, 'shares': sh, 'price': px, 'fee': fee, 'reason': reason})
-        out.append({'key': f'twin:{t}:{side}:{today}', 'level': 'info',
-                    'text': f"🤖 **Rules twin {side.upper()} {t}**: {sh:,} @ A${px:.3f} — {reason}. Did you do the same?"})
+        if pf.get('twinEmails'):
+            out.append({'key': f'twin:{t}:{side}:{today}', 'level': 'info',
+                        'text': f"🤖 **Rules twin {side.upper()} {t}**: {sh:,} @ A${px:.3f} — {reason}."})
 
     # sells
     for t in list(H):
@@ -816,6 +824,118 @@ def fetch_ohlc(ticker):
     return []
 
 
+def swing_robot(cfg, out, today):
+    """Robot paper trader for ZRPL: trades the same swing (40%) and dip (60%) rules on paper with the same capital,
+    once per scan day, at the scan's closing prices, with CommSec brokerage. Saved to data/swing_robot.json so the
+    Swing tab can compare it with your real ZRPL trades. Returns alert dicts."""
+    s = SW.cfg_swing(cfg)
+    pf = cfg.get('portfolio') or {}
+    cap = float(pf.get('capital') or 50000)
+    pots_target = {'swing': float(s.get('capital') or cap * 0.4)}
+    pots_target['dip'] = max(0.0, cap - pots_target['swing'])
+    rb = load('swing_robot.json', {}) or {}
+    day = out.get('scanDay')
+    quotes = out.get('quotes') or {}
+    if not day or not quotes:
+        return []
+    mk = out.get('market') or {}
+    if rb.get('start') and abs(float(rb.get('capital') or 0) - cap) > 1:
+        old = float(rb.get('capital') or 0)
+        if cap > old:   # money added: split the new cash 40/60 like the real pots, keep history
+            add = cap - old
+            rb['pots']['swing']['cash'] += add * 0.4
+            rb['pots']['dip']['cash'] += add * 0.6
+            rb['capital'] = cap
+            rb['trades'].append({'date': day, 't': 'CASH', 'side': 'deposit', 'amount': round(add, 2), 'reason': f'capital added A${add:,.0f}'})
+        else:
+            rb = {}
+    if not rb.get('start'):
+        rb = {'start': day, 'capital': cap, 'pots': {k: {'cash': v} for k, v in pots_target.items()}, 'open': [], 'trades': [],
+              'history': [], 'benchStart': mk.get('c'), 'lastDay': None,
+              'rules': 'Paper trades every setup the scan finds, within the same limits as you (max open per pot, sizes, stops, take-profit, time limits), at the closing price, with CommSec brokerage.'}
+    if day <= (rb.get('lastDay') or ''):
+        return []
+    rb['lastDay'] = day
+    acts = []
+
+    def sell(pos, sh, px, why):
+        amt = sh * px
+        fee = stake_fee(amt)
+        unit = pos['cost'] / pos['shares0']
+        gain = amt - fee - sh * unit
+        risk0 = pos['shares0'] * max(pos['entry'] - pos['stop0'], 0.0001)
+        rb['pots'][pos['pot']]['cash'] += amt - fee
+        pos['shares'] -= sh
+        rb['trades'].append({'date': day, 't': pos['t'], 'side': 'sell', 'type': pos['type'], 'shares': sh, 'price': px, 'fee': fee,
+                             'gain': round(gain, 2), 'R': round(gain / risk0, 2), 'days': pos['days'], 'reason': why, 'buyDate': pos['date']})
+        acts.append(f"SELL {sh:,} {pos['t']} @ A${px:g} ({why}, {'+' if gain >= 0 else ''}A${gain:,.0f})")
+
+    # 1) manage open positions on today's close
+    for pos in list(rb['open']):
+        q = quotes.get(pos['t']) or {}
+        c = q.get('c')
+        if c is None:
+            continue
+        pos['days'] += 1
+        if pos['type'] == 'dip':
+            if c <= pos['stop']:
+                sell(pos, pos['shares'], c, 'stop' if not pos['half'] else 'stop at entry')
+            elif c >= pos['stretch']:
+                sell(pos, pos['shares'], c, '+10% take profit')
+            elif c >= pos['target'] and not pos['half']:
+                sell(pos, pos['shares'] // 2 or pos['shares'], c, '+5% take profit (half)')
+                pos['half'] = True
+                pos['stop'] = pos['entry']
+            elif pos['days'] >= s['dipDays']:
+                sell(pos, pos['shares'], c, f"{s['dipDays']}-day time limit")
+        else:
+            if c <= pos['stop']:
+                sell(pos, pos['shares'], c, 'stop' if pos['stop'] < pos['entry'] else 'stop at entry')
+            elif c >= pos['target'] and not pos['half']:
+                sell(pos, pos['shares'] // 2 or pos['shares'], c, 'target 2R (half)')
+                pos['half'] = True
+                pos['stop'] = max(pos['stop'], pos['entry'])
+            elif pos['days'] >= s['timeStopDays']:
+                sell(pos, pos['shares'], c, f"{s['timeStopDays']}-day time limit")
+            elif c >= pos['entry'] + (pos['entry'] - pos['stop0']):
+                pos['stop'] = max(pos['stop'], pos['entry'])
+        if pos['shares'] <= 0:
+            rb['open'].remove(pos)
+    # 2) new entries from today's setups
+    held = {p['t'] for p in rb['open']}
+    for x in out.get('setups') or []:
+        kind = 'dip' if x['type'] == 'dip' else 'swing'
+        nopen = sum(1 for p in rb['open'] if (p['type'] == 'dip') == (kind == 'dip'))
+        limit = int(s.get('dipMaxOpen', 3)) if kind == 'dip' else int(s['maxOpen'])
+        if x['t'] in held or nopen >= limit or x.get('tooSmall'):
+            continue
+        px = x['entry']
+        cash = rb['pots'][kind]['cash']
+        sh = int(min(x['shares'] * px, cash - 40) // px)
+        if sh <= 0 or sh * px < min(s['minTradeValue'], 5000):
+            continue
+        amt = sh * px
+        fee = stake_fee(amt)
+        rb['pots'][kind]['cash'] -= amt + fee
+        pos = {'t': x['t'], 'type': x['type'], 'pot': kind, 'date': day, 'shares': sh, 'shares0': sh, 'entry': px, 'cost': amt + fee,
+               'stop': x['stop'], 'stop0': x['stop'], 'target': x['target'], 'stretch': x.get('stretch'), 'half': False, 'days': 0}
+        rb['open'].append(pos)
+        held.add(x['t'])
+        rb['trades'].append({'date': day, 't': x['t'], 'side': 'buy', 'type': x['type'], 'shares': sh, 'price': px, 'fee': fee,
+                             'stop': x['stop'], 'target': x['target'], 'reason': x['why']})
+        acts.append(f"BUY {sh:,} {x['t']} @ A${px:g} ({x['type']}, stop A${x['stop']:g})")
+    # 3) equity history
+    eq = sum(p['cash'] for p in rb['pots'].values()) + sum(p['shares'] * ((quotes.get(p['t']) or {}).get('c') or p['entry']) for p in rb['open'])
+    bench = (cap * mk['c'] / rb['benchStart']) if rb.get('benchStart') and mk.get('c') else None
+    rb['history'] = [h for h in rb['history'] if h[0] != day] + [[day, round(eq, 2), round(bench, 2) if bench else None]]
+    rb['equity'] = round(eq, 2)
+    save('swing_robot.json', rb)
+    if acts:
+        return [{'key': f'robot:{day}', 'level': 'info',
+                 'text': f"🤖 **Robot paper trader** ({day} close): " + '; '.join(acts) + f". Robot equity A${eq:,.0f} vs start A${cap:,.0f}. Did you do the same?"}]
+    return []
+
+
 def swing_scan(cfg, prices, state, today, force=False):
     """Once per trading day: scan the ASX 300 list for setups that match the swing plan, keep a
     quote table for the Universe tab, and email stop / target / time-limit alerts for swing trades
@@ -863,6 +983,11 @@ def swing_scan(cfg, prices, state, today, force=False):
                'market': {'up': market_up, 'c': bind and bind.get('c'), 'sma200': bind and bind.get('sma200')},
                'rules': s, 'setups': found, 'quotes': quotes, 'missing': fails}
         save('swing.json', out)
+        try:
+            for a in swing_robot(cfg, out, today):
+                fire(a['key'], 1, a['text'], a['level'])
+        except Exception as e:
+            ERRORS.append(f'swing robot: {e}')
         top = [x for x in found if not x['tooSmall']][:s['maxSetupsEmail']]
         if top:
             mk = '' if market_up else ' Market is below its 200-day average: smaller sizes (half risk; dips A$10k).'

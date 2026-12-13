@@ -168,9 +168,60 @@ def test_swing():
     # liquidity filter
     assert SW.setups(SW.indicators(rows), SW.cfg_swing({'swing': {'minTurnover': 10 ** 9}}), True) == []
     assert SW.rnd(1.2345, up=False) == 1.23 and SW.rnd(1.2345) == 1.235
+    # dip: ASX 100 share down ~10% in 5 days
+    rows = [['q%03d' % i, 20, 20.2, 19.8, 20, 500000] for i in range(250)]
+    px = 20.0
+    for i in range(5):
+        px *= 0.979
+        rows.append(['dd%d' % i, px, px * 1.005, px * 0.99, px, 900000])
+    ind = SW.indicators(rows)
+    assert ind['chg5'] < -0.08, ind['chg5']
+    d = [z for z in SW.setups(ind, s, True, {'idx100': True}) if z['type'] == 'dip']
+    assert d, 'dip expected'
+    d = d[0]
+    assert abs(d['stop'] / d['entry'] - 0.92) < 0.002 and abs(d['target'] / d['entry'] - 1.05) < 0.002 and abs(d['stretch'] / d['entry'] - 1.10) < 0.002, d
+    assert 9000 < d['value'] <= 10000 and not d['newsCheck'], d
+    assert SW.setups(ind, s, False, {'idx100': True})[0]['value'] <= 10000
+    assert not [z for z in SW.setups(ind, s, True, {}) if z['type'] == 'dip'], 'dip only for ASX 100 / ETFs'
+    assert [z for z in SW.setups(ind, s, True, {'etf': True}) if z['type'] == 'dip']
     print('swing tests ok')
+
+
+def test_robot():
+    import tempfile
+    import update as U
+    from datetime import date as D
+    U.DATA = tempfile.mkdtemp()
+    cfg = {'portfolio': {'capital': 50000}, 'swing': {'capital': 20000, 'dipPot': 30000, 'dipSize': 10000, 'dipMaxOpen': 3, 'maxOpen': 2}}
+    setup = {'t': 'JHX', 'type': 'dip', 'entry': 20.0, 'stop': 18.4, 'target': 21.0, 'stretch': 22.0, 'shares': 500, 'tooSmall': False, 'why': 'dip'}
+    out = {'scanDay': '2027-01-04', 'quotes': {'JHX': {'c': 20.0}}, 'setups': [setup], 'market': {'c': 100}}
+    a = U.swing_robot(cfg, out, D(2027, 1, 4))
+    rb = U.load('swing_robot.json', {})
+    assert rb['open'] and rb['open'][0]['shares'] == 500 and a and 'BUY 500 JHX' in a[0]['text'], (rb, a)
+    assert abs(rb['pots']['dip']['cash'] - (30000 - 10000 - 19.95)) < 0.01, rb['pots']
+    # +5%: half sold, stop moves to entry; same day again does nothing
+    out2 = {'scanDay': '2027-01-05', 'quotes': {'JHX': {'c': 21.1}}, 'setups': [setup], 'market': {'c': 101}}
+    U.swing_robot(cfg, out2, D(2027, 1, 5))
+    assert U.swing_robot(cfg, out2, D(2027, 1, 5)) == []
+    rb = U.load('swing_robot.json', {})
+    assert rb['open'][0]['shares'] == 250 and rb['open'][0]['stop'] == 20.0 and rb['open'][0]['half'], rb['open']
+    # back to entry: rest stopped out at entry; no re-buy of the same setup while held, buys again after
+    out3 = {'scanDay': '2027-01-06', 'quotes': {'JHX': {'c': 19.9}}, 'setups': [], 'market': {'c': 99}}
+    U.swing_robot(cfg, out3, D(2027, 1, 6))
+    rb = U.load('swing_robot.json', {})
+    sells = [t for t in rb['trades'] if t['side'] == 'sell']
+    assert not rb['open'] and len(sells) == 2 and sells[0]['gain'] > 0, rb
+    assert len(rb['history']) == 3 and rb['history'][-1][2] == 50000 * 99 / 100
+    # capital added: cash split 40/60, history kept
+    cfg['portfolio']['capital'] = 60000
+    out4 = {'scanDay': '2027-01-07', 'quotes': {'JHX': {'c': 19.9}}, 'setups': [], 'market': {'c': 99}}
+    U.swing_robot(cfg, out4, D(2027, 1, 7))
+    rb = U.load('swing_robot.json', {})
+    assert rb['capital'] == 60000 and len(rb['history']) == 4 and rb['start'] == '2027-01-04', rb
+    print('robot tests ok')
 
 
 if __name__ == '__main__':
     test_model()
     test_swing()
+    test_robot()

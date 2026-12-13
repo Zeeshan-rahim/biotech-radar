@@ -8,11 +8,11 @@ from math import floor
 
 DEFAULTS = {
     'enabled': True,
-    'capital': 50000,        # A$ set aside for swing trades (separate from the 10-stock plan)
-    'riskPct': 2.0,          # % of the swing pot lost if the stop is hit (2% of A$50k = 0.2% of A$500k)
-    'maxOpen': 3,            # open swing trades at once
+    'capital': 20000,        # A$ swing pot (40% of ZRPL capital) for setups A and B
+    'riskPct': 2.5,          # % of the swing pot lost if the stop is hit (2.5% of A$20k = A$500)
+    'maxOpen': 2,            # open A/B swing trades at once
     'maxPosPct': 40,         # biggest single swing position, % of swing capital
-    'minTradeValue': 10000,  # below this CommSec brokerage eats the edge
+    'minTradeValue': 5000,  # below this CommSec brokerage eats the edge
     'atrMult': 2.0,          # stop distance in ATRs
     'rr': 2.0,               # target = entry + rr x risk
     'timeStopDays': 15,      # trading days; exit if neither stop nor target
@@ -23,6 +23,18 @@ DEFAULTS = {
     'breakoutDays': 55,
     'marketFilter': True,    # only full size when the market (benchmark) is above its 200-day average
     'maxSetupsEmail': 6,
+    # Setup C - short-term dip buying (user's rules, 12 Dec 2026): ASX 100 shares or broad ETFs only
+    'dipEnabled': True,
+    'dipFallPct': 8,         # fell at least this % over the last 5 trading days
+    'dipSize': 10000,        # A$ per trade (rule: A$10-20k)
+    'dipSizeWeak': 10000,    # A$ per trade when the market is below its 200-day average
+    'dipStopPct': 8,         # fixed stop below entry
+    'dipTakePct': 5,         # take-profit zone starts here...
+    'dipStretchPct': 10,     # ...and everything is sold by here
+    'dipDays': 10,           # trading days, then exit
+    'dipPot': 30000,         # A$ dip pot (60% of ZRPL capital)
+    'dipMaxOpen': 3,
+    'dipNewsDayPct': 6,      # a single-day drop this big inside the 5 days = check for company news
 }
 
 
@@ -102,6 +114,8 @@ def indicators(rows):
         'vol': v[-1], 'vol20': (sum(v[-21:-1]) / 20) if len(v) > 21 else None,
         'turn20': sum(cc * vv for cc, vv in zip(c[-20:], v[-20:])) / min(20, len(c)),
         'hi52': max(c[-252:]), 'lo52': min(c[-252:]),
+        'chg5': round(c[-1] / c[-6] - 1, 4) if len(c) > 6 and c[-6] else None,
+        'worstDay5': round(min(c[i] / c[i - 1] - 1 for i in range(len(c) - 5, len(c))), 4) if len(c) > 6 else None,
     }
     if ind['sma50'] and ind['sma200']:
         ind['trend'] = 'up' if c[-1] > ind['sma200'] and ind['sma50'] > ind['sma200'] else (
@@ -133,13 +147,44 @@ def size(entry, risk, s, market_up=True):
     return sh, round(sh * entry, 2), round(sh * risk, 2)
 
 
-def setups(ind, s, market_up=True):
-    """Return the setups today's bar triggers. A: pullback in an uptrend. B: breakout on volume."""
-    if not ind or ind.get('atr') in (None, 0):
+def dip_setup(ind, s, market_up=True, meta=None):
+    """Setup C: short-term dip buy. ASX 100 shares or broad ETFs that fell >= dipFallPct in 5 days.
+    Fixed A$ size, fixed % stop, take profit +5-10%, out after dipDays. Never add to a falling position."""
+    meta = meta or {}
+    if not s.get('dipEnabled', True) or not (meta.get('idx100') or meta.get('etf')):
+        return None
+    if not ind or ind.get('chg5') is None or ind['chg5'] > -s['dipFallPct'] / 100:
+        return None
+    if not meta.get('etf') and (ind.get('turn20') or 0) < s['minTurnover']:
+        return None
+    c = rnd(ind['c'], up=False)
+    stop = rnd(c * (1 - s['dipStopPct'] / 100), up=False)
+    target = rnd(c * (1 + s['dipTakePct'] / 100))
+    stretch = rnd(c * (1 + s['dipStretchPct'] / 100))
+    size_a = s['dipSize'] if market_up else s['dipSizeWeak']
+    sh = floor(size_a / c)
+    news = (ind.get('worstDay5') or 0) <= -s['dipNewsDayPct'] / 100
+    return {'type': 'dip', 'why': f"Dip: down {abs(ind['chg5']) * 100:.1f}% in 5 trading days"
+            + (' (one day fell ' + f"{abs(ind['worstDay5']) * 100:.1f}% - check for company news first)" if news else ''),
+            'entry': c, 'limit': c, 'stop': stop, 'target': target, 'stretch': stretch, 'riskPerShare': round(c - stop, 4),
+            'shares': sh, 'value': round(sh * c, 2), 'atRisk': round(sh * (c - stop), 2), 'tooSmall': False,
+            'rsi': ind.get('rsi'), 'atr': ind.get('atr'), 'turn20': ind.get('turn20'), 'trend': ind.get('trend'),
+            'marketUp': market_up, 'chg5': ind['chg5'], 'newsCheck': news, 'days': s['dipDays']}
+
+
+def setups(ind, s, market_up=True, meta=None):
+    """Return the setups today's bar triggers. A: pullback in an uptrend. B: breakout on volume. C: short-term dip (ASX 100 / ETFs)."""
+    if not ind:
         return []
+    res = []
+    d = dip_setup(ind, s, market_up, meta)
+    if d:
+        res.append(d)
+    if ind.get('atr') in (None, 0):
+        return res
     c = ind['c']
-    if c < s['minPrice'] or (ind.get('turn20') or 0) < s['minTurnover']:
-        return []
+    if c < s['minPrice'] or (ind.get('turn20') or 0) < s['minTurnover'] or (meta or {}).get('etf'):
+        return res
     out = []
     if (ind['trend'] == 'up' and ind.get('rsiPrev') is not None and ind['rsi'] is not None
             and ind['rsiPrev'] < s['rsiLow'] and ind['rsi'] > ind['rsiPrev'] and (ind.get('chg') or 0) > 0):
@@ -149,7 +194,6 @@ def setups(ind, s, market_up=True):
             and ind.get('sma50') and c > ind['sma50']):
         out.append(('breakout', f"Breakout: closed above its {s['breakoutDays']}-day high on "
                     f"{ind['vol'] / ind['vol20']:.1f}x normal volume"))
-    res = []
     for kind, why in out:
         lv = levels(c, ind['atr'], s)
         if not lv:
