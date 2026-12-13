@@ -1,7 +1,7 @@
 {
- "capital": 500000,
+ "capital": 30000,
  "start": null,
- "cash": 500000,
+ "cash": 30000,
  "holdings": {},
  "trades": [],
  "benchStart": null
