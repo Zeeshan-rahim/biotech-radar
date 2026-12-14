@@ -35,7 +35,7 @@
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
   "zone:WTC": "Hold",
-  "zone:ASX": "Sell",
+  "zone:ASX": "Hold",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
   "move:DXB:2026-12-03": 1,
@@ -55,6 +55,16 @@
   "move:GQG:2026-12-11": 1
  },
  "log": [
+  {
+   "at": "2026-12-14T11:52+11:00",
+   "items": [
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is in the hold zone (buy ≤ A$52.736, sell ≥ A$68.926).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-13T18:03+11:00",
    "items": [
