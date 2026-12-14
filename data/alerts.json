@@ -28,14 +28,14 @@
   "move:LTP:2026-11-25": 1,
   "halt:2924-03167012-2A1713114": 1,
   "halt:2924-03166994-2A1713107": 1,
-  "buylvl:EMV:0": "hit",
+  "buylvl:EMV:0": "near",
   "move:NEU:2026-11-27": 1,
   "move:WTC:2026-11-27": 1,
   "ann:2924-03167692-2A1713364": 1,
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
-  "zone:WTC": "Hold",
-  "zone:ASX": "Hold",
+  "zone:WTC": "Sell",
+  "zone:ASX": "Sell",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
   "move:DXB:2026-12-03": 1,
@@ -52,9 +52,40 @@
   "zone:GQG": "Buy",
   "zone:NWL": "Cheap",
   "ann:2924-03173066-2A1716290": 1,
-  "move:GQG:2026-12-11": 1
+  "move:GQG:2026-12-11": 1,
+  "swingscan:2026-12-14": 1
  },
  "log": [
+  {
+   "at": "2026-12-14T20:45+11:00",
+   "items": [
+    {
+     "key": "buylvl:EMV:0",
+     "text": "**GET READY EMV**: A$1.315 is within 1.2% of your entry level 'E1 entry (or at a raise)' (A$1.300).",
+     "level": "info"
+    },
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is above its sell price A$68.926 — not one to buy now (draft assumptions — review them).",
+     "level": "info"
+    },
+    {
+     "key": "zone:WTC",
+     "text": "**WTC** is above its sell price A$54.140 — not one to buy now (draft assumptions — review them).",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "2 new item(s) waiting in your Review queue.",
+     "level": "info"
+    },
+    {
+     "key": "swingscan:2026-12-14",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). **WTC** DIP fell 14% and turned up - buy ≤ A$54.22, stop A$47.71 (−12%), take profit A$60.73–67.24, out after 20 trading days, ~122 sh (~A$6,615) ⚠ check news; **SGP** pullback - entry ~A$4.31 (limit ≤ A$4.34), stop A$4.08, target A$4.77, ~1,856 sh (risk A$427); **JHX** DIP fell 10% and turned up - buy ≤ A$39.49, stop A$36.46 (−7.66%), take profit A$42.52–45.55, out after 20 trading days, ~264 sh (~A$10,425); **JHX** pullback - entry ~A$39.49 (limit ≤ A$39.77), stop A$37.28, target A$43.91, ~202 sh (risk A$446); **CHC** pullback - entry ~A$20.78 (limit ≤ A$20.93), stop A$19.58, target A$23.18, ~384 sh (risk A$461); **AMP** pullback - entry ~A$2.05 (limit ≤ A$2.07), stop A$1.915, target A$2.32, ~3,703 sh (risk A$500). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake. Watching (fell 8%+, waiting for an up close): NST, PRU, STO.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-14T11:52+11:00",
    "items": [

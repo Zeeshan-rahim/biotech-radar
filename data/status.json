@@ -1,7 +1,9 @@
 {
- "lastRun": "2026-12-14T11:52+11:00",
+ "lastRun": "2026-12-14T20:45+11:00",
  "errors": [],
- "notes": [],
+ "notes": [
+  "Swing scan price sources: Yahoo 306"
+ ],
  "sources": {
   "NEU": {
    "price": "Yahoo Finance",
@@ -101,10 +103,22 @@
   },
   "VAS": {
    "price": "Yahoo Finance"
+  },
+  "SGP": {
+   "announcements": "ASX (Markit)"
+  },
+  "JHX": {
+   "announcements": "ASX (Markit)"
+  },
+  "CHC": {
+   "announcements": "ASX (Markit)"
+  },
+  "AMP": {
+   "announcements": "ASX (Markit)"
   }
  },
- "newAnnouncements": 0,
- "newProposals": 0,
- "pendingProposals": 0,
- "alerts": 1
+ "newAnnouncements": 2,
+ "newProposals": 2,
+ "pendingProposals": 2,
+ "alerts": 5
 }

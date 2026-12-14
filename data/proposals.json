@@ -993,7 +993,7 @@
    "created": "2026-12-10",
    "reaction": {
     "d1": 0.4,
-    "d5": -4.4
+    "d5": -3.3
    }
   },
   {
@@ -1153,6 +1153,60 @@
     }
    ],
    "created": "2026-12-13"
+  },
+  {
+   "id": "WTC:2924-03174458-2A1716876",
+   "ticker": "WTC",
+   "company": "wtc",
+   "date": "2026-12-14",
+   "at": "2026-12-14T16:43:13+11:00",
+   "headline": "Proposed issue of securities - WTC",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174458-2A1716876?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "raise",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addRaise",
+     "entry": {
+      "date": "2026-12-14",
+      "amount": null,
+      "price": null
+     }
+    },
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-14",
+      "title": "Proposed issue of securities - WTC",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-14"
+  },
+  {
+   "id": "CUV:2924-03174384-3A708966",
+   "ticker": "CUV",
+   "company": "cuv",
+   "date": "2026-12-14",
+   "at": "2026-12-14T14:08:27+11:00",
+   "headline": "CLINUVEL Topline Results CUV105 - Investor Webinar",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174384-3A708966?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "trial",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-14",
+      "title": "CLINUVEL Topline Results CUV105 - Investor Webinar",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-14"
   }
  ]
 }

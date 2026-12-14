@@ -1567,6 +1567,16 @@
  ],
  "WTC": [
   {
+   "id": "2924-03174458-2A1716876",
+   "at": "2026-12-14T16:43:13+11:00",
+   "date": "2026-12-14",
+   "headline": "Proposed issue of securities - WTC",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174458-2A1716876?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "10KB",
+   "ticker": "WTC"
+  },
+  {
    "id": "2924-03173988-2A1716664",
    "at": "2026-12-11T19:21:37+11:00",
    "date": "2026-12-11",
@@ -1964,6 +1974,16 @@
   }
  ],
  "CUV": [
+  {
+   "id": "2924-03174384-3A708966",
+   "at": "2026-12-14T14:08:27+11:00",
+   "date": "2026-12-14",
+   "headline": "CLINUVEL Topline Results CUV105 - Investor Webinar",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174384-3A708966?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "101KB",
+   "ticker": "CUV"
+  },
   {
    "id": "2924-03171291-3A708344",
    "at": "2026-12-04T19:12:14+11:00",
