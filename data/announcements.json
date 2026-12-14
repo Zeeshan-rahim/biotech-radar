@@ -651,6 +651,16 @@
  ],
  "ALL": [
   {
+   "id": "2924-03174674-2A1716969",
+   "at": "2026-12-15T08:52:06+11:00",
+   "date": "2026-12-15",
+   "headline": "Update - Notification of buy-back - ALL",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174674-2A1716969?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "ALL"
+  },
+  {
    "id": "2924-03173786-2A1716589",
    "at": "2026-12-11T13:07:00+11:00",
    "date": "2026-12-11",
@@ -1149,6 +1159,16 @@
  ],
  "VNT": [
   {
+   "id": "2924-03174614-2A1716949",
+   "at": "2026-12-15T08:22:31+11:00",
+   "date": "2026-12-15",
+   "headline": "Ventia awarded extension to AGFMA contract",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174614-2A1716949?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "526KB",
+   "ticker": "VNT"
+  },
+  {
    "id": "2924-03172026-2A1715820",
    "at": "2026-12-08T08:34:00+11:00",
    "date": "2026-12-08",
@@ -1566,6 +1586,26 @@
   }
  ],
  "WTC": [
+  {
+   "id": "2924-03174654-2A1716959",
+   "at": "2026-12-15T08:33:21+11:00",
+   "date": "2026-12-15",
+   "headline": "Change of Director's Interest Notice (x2)",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174654-2A1716959?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1151KB",
+   "ticker": "WTC"
+  },
+  {
+   "id": "2924-03174646-2A1716956",
+   "at": "2026-12-15T08:29:46+11:00",
+   "date": "2026-12-15",
+   "headline": "Application for quotation of securities - WTC",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174646-2A1716956?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "WTC"
+  },
   {
    "id": "2924-03174458-2A1716876",
    "at": "2026-12-14T16:43:13+11:00",

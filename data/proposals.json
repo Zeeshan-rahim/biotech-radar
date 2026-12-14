@@ -993,7 +993,7 @@
    "created": "2026-12-10",
    "reaction": {
     "d1": 0.4,
-    "d5": -3.3
+    "d5": -2.9
    }
   },
   {
@@ -1020,7 +1020,7 @@
    "created": "2026-12-13",
    "reaction": {
     "d1": 2.1,
-    "d5": -5.3
+    "d5": -9.5
    }
   },
   {
@@ -1207,6 +1207,33 @@
     }
    ],
    "created": "2026-12-14"
+  },
+  {
+   "id": "VNT:2924-03174614-2A1716949",
+   "ticker": "VNT",
+   "company": "vnt",
+   "date": "2026-12-15",
+   "at": "2026-12-15T08:22:31+11:00",
+   "headline": "Ventia awarded extension to AGFMA contract",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03174614-2A1716949?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-15",
+      "title": "Ventia awarded extension to AGFMA contract",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-15",
+   "reaction": {
+    "d1": -0.4,
+    "d5": null
+   }
   }
  ]
 }
