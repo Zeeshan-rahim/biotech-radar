@@ -645,6 +645,9 @@ def build_alerts(cfg, companies, prices, positions, new_anns, new_props, state, 
         held = held_real or held_paper or watch
         who = 'your holding' if held_real else ('paper portfolio' if held_paper else ('watch alert' if watch else ''))
         if last:
+            rv = ((load('universe.json', {}) or {}).get('research') or {}).get(t) or {}
+            if rv.get('verdict'):
+                co = dict(co, researchVerdict=rv['verdict'])
             ev = evaluate(co, last, cfg, today, px)
             tag = ' (draft assumptions — review them)' if ev.get('draft') else ''
             sig = ev['signal']

@@ -170,6 +170,10 @@ def evaluate(co, price, cfg, today=None, history=None):
         sig = 'Sell — thesis broken'
     elif price >= sell:
         sig = 'Sell / trim'
+    elif price <= buy and co.get('animal') in ('snake', 'turtle'):
+        sig = 'Cheap — excluded animal'      # rules: Snakes (turnarounds) and Turtles (slow growers) are never bought
+    elif price <= buy and (co.get('researchVerdict') or '').lower() in ('skip', 'avoid'):
+        sig = 'Cheap — research says skip'
     elif price <= buy:
         sig = 'Cheap — fails checks' if fails else ('Cheap — needs checking' if unknown else 'Buy')
     else:

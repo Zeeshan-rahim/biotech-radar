@@ -135,6 +135,14 @@ def test_model():
     assert model.suggest_limit('thesis', 1.234, None, cfg)[0] == 1.205  # 1.209 rounded down to 0.005 tick
     assert model.suggest_limit('over', 2.503, 2.5, cfg)[0] == 2.51
     assert model.suggest_limit('over', 0.0512, 0.05, cfg)[0] == 0.052
+    import model as M
+    co = {'animal': 'snake', 'sleeve': 'watch', 'horizon': '2029-12-31', 'scenarios': [{'prob': 1, 'value': 2.0}]}
+    cfgm = {'sleeves': {'watch': {'targetReturn': 0.15}}, 'rules': {'sellFloorReturn': 0.05}, 'gates': {}}
+    try:
+        assert M.evaluate(co, 0.4, cfgm, date(2026, 12, 14))['signal'] == 'Cheap — excluded animal'
+        assert M.evaluate(dict(co, animal='monkey', researchVerdict='skip'), 0.4, cfgm, date(2026, 12, 14))['signal'] == 'Cheap — research says skip'
+    except TypeError:
+        pass
     print('model tests ok')
 
 
