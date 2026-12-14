@@ -277,7 +277,8 @@ function evaluate(co,price){
   if(mB)buy=+co.buyOverride; if(mS)sell=+co.sellOverride;
   const expRet=Math.pow(ev/price,1/T)-1;
   const fails=gates.filter(g=>g.ok===false), unknown=gates.filter(g=>g.ok==null);
-  const signal=co.thesisBroken?'Sell — thesis broken':price>=sell?'Sell / trim':price<=buy?(fails.length?'Cheap — fails checks':unknown.length?'Cheap — needs checking':'Buy'):'Hold';
+  const rv=(((S.universe||{}).research||{})[co.ticker]||{}).verdict||'',excl=['snake','turtle'].includes(co.animal);
+  const signal=co.thesisBroken?'Sell — thesis broken':price>=sell?'Sell / trim':price<=buy?(excl?'Cheap — excluded animal':/^(skip|avoid)$/i.test(rv)?'Cheap — research says skip':fails.length?'Cheap — fails checks':unknown.length?'Cheap — needs checking':'Buy'):'Hold';
   return {...out,signal,ev,buy,sell,manualBuy:mB,manualSell:mS,T,expRet,psucc:ps/tot,sv,upIfWorks:sv?sv/price:null,downIfFails:bear/price-1,rule,draft:!co.reviewed,floor,fails,unknown};
 }
 function tick(p){return p<.1?.001:p<2?.005:.01}
@@ -331,7 +332,7 @@ function route(){
   const h=(location.hash||'#home').slice(1); const parts=h.split('/'), view=parts[0];
   renderTop(); renderNav(view); renderSide(parts); renderBanners();
   const m=$('#main');
-  if(view==='co'&&parts[1])m.innerHTML=viewCompany(parts[1]);
+  if(view==='co'&&parts[1]){m.innerHTML=viewCompany(parts[1]);const co=companyById(parts[1]);if(co&&m.firstElementChild){const w=document.createElement('div');w.innerHTML=researchCard(co.ticker)+`<p class="tiny muted" style="margin:-6px 0 12px">Prices, dip check and trades for ${esc(co.ticker)}: <a href="#stock/${co.ticker}">stock page →</a></p>`;m.firstElementChild.after(...w.children)}}
   else if(view==='sector')m.innerHTML=viewGroup(parts[1],parts[2])+(parts[2]?'':uniSectorTable(parts[1]));
   else if(['rare','device','other'].includes(view))m.innerHTML=viewGroup('health',view);
   else if(view==='calendar')m.innerHTML=viewCalendar();
@@ -1526,7 +1527,7 @@ function viewUniverse(){
   const scRows=sc.map(x=>{const co=companyById(x.t),lp=co&&(lastPrice(x.t)||(uniQuote(x.t)&&{v:uniQuote(x.t).c})),e=co&&co.scenarios&&lp?evaluate(co,lp.v):null,u=st.find(s=>s.t===x.t)||{};
     return `<tr><td>${aniIcon(u.animal)} <b>${co?`<a href="#co/${x.t}">${x.t}</a>`:x.t}</b><div class="tiny muted">${esc(x.name)}</div></td><td class="num">${x.npm>1?'>100%*':Math.round(x.npm*100)+'%'}</td><td class="num">${Math.round(x.gm*100)}%${/floor/.test(x.risk)?'+':''}</td>
      <td class="small">${esc(x.pe)}<div class="tiny muted">${money(x.price)} · ${esc(x.priceDate)}</div></td><td class="small">${esc(x.why)}<div class="tiny" style="color:var(--warn)">Risk: ${esc(x.risk)}</div></td>
-     <td>${e?`<span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span><div class="tiny muted">buy ≤ ${money(e.buy)}</div>`:co?'<span class="tiny muted">price at next update</span>':`<button onclick="addFromUniverse('${x.t}')">+ Radar</button>`}</td>
+     <td>${e?`<span class="pill ${pillClass(e.signal)}">${esc(e.signal)}</span><div class="tiny muted">buy ≤ ${money(e.buy)}${e.draft?' · draft numbers, not reviewed':''}</div>${lp&&lp.d?`<div class="tiny muted">price ${fmtDate(lp.d)}</div>`:''}${e.signal==='Cheap — excluded animal'?`<div class="tiny muted">${esc((S.cfg.animals[co.animal]||{}).label||co.animal)}s are never bought (your rules)</div>`:''}`:co?'<span class="tiny muted">price at next update</span>':`<button onclick="addFromUniverse('${x.t}')">+ Radar</button>`}</td>
      <td class="tiny">${(x.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</td></tr>`}).join('');
   const chip=(k,v,l,n)=>`<button class="${UF[k]===v?'primary':''}" style="padding:3px 8px" onclick="uniSet('${k}','${UF[k]===v?'':v}')">${l}${n!=null?` <span class="tiny">${n}</span>`:''}</button>`;
   return `<div class="card"><div class="row"><h3 style="margin:0">ASX 300 — allocated by your rules</h3><span class="sp"></span><span class="tiny muted">${st.length} stocks · list as of ${fmtDate(U.asOf)} · quotes ${sw.scanDay?fmtDate(sw.scanDay):'arrive after the next evening update'}</span></div>
@@ -1886,6 +1887,27 @@ function rqPaste(e){const fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.le
   setTimeout(()=>{const v=$('#rq-imp').value;if(/zrpl-update/.test(v))importUpdate(v);else if(v.trim())toast('That text has no import block — copy the whole block that starts with {"kind":"zrpl-update"')},30)}
 function copyResearch(t){const p=researchPrompt(t);const box=$('#rq-box');if(box){box.style.display='block';box.querySelector('textarea').value=p}
   (navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>toast('Research request copied — paste it into Claude (ZRPL investing project)'),()=>toast('Select the text below and copy it'))}
+function researchCard(t){const s=swCfg(),dw=((S.universe||{}).dipWatch||{}),dwi=(dw.items||[]).find(z=>z.t===t),r=((S.universe||{}).research||{})[t];
+  const li=a=>(a||[]).filter(Boolean).map(z=>`<li>${esc(typeof z==='string'?z:JSON.stringify(z))}</li>`).join('');
+  const vcol={buy:'p-buy',wait:'p-warn',skip:'p-sell'};
+  return `<div class="card"><div class="row"><h3 style="margin:0">🔬 Research</h3><span class="sp"></span><button class="primary" onclick="copyResearch('${t}')">Ask Claude for deep research</button></div>
+   <div id="rq-box" style="display:none;margin-top:8px"><p class="small"><b>1.</b> Paste this into a chat in your Claude <b>ZRPL investing</b> project. <b>2.</b> Copy Claude's import block into the box below and press Import.</p><textarea style="min-height:140px;font-size:12px" readonly></textarea></div>
+   ${r?`<div style="margin-top:10px"><p class="small"><span class="pill ${vcol[r.verdict]||'p-hold'}">${esc(r.verdict||'note')}</span> <b>Research ${fmtDate(r.asOf)}</b> — ${esc(r.summary||'')}</p>
+     ${r.whyFell?`<p class="small"><b>Why it fell:</b> ${esc(r.whyFell)}</p>`:''}
+     ${(r.news||[]).length?`<p class="small" style="margin-bottom:0"><b>News and announcements</b></p><ul class="small">${li(r.news)}</ul>`:''}
+     ${(r.dates||[]).length?`<p class="small" style="margin-bottom:0"><b>Dates ahead</b></p><ul class="small">${(r.dates||[]).map(d=>`<li>${fmtDate(d.date)} — ${esc(d.what)}${d.date&&d.date<=addTradingDays(TODAY,s.dipDays)?' <span class="tiny" style="color:var(--warn)">within a dip’s ${s.dipDays}-day hold</span>':''}</li>`).join('')}</ul>`:''}
+     ${r.valuation?`<p class="small"><b>Valuation:</b> ${esc(r.valuation)}</p>`:''}
+     <div class="row" style="gap:20px;align-items:flex-start">${(r.bull||[]).length?`<div style="flex:1"><b class="small" style="color:var(--buy)">Bull</b><ul class="small">${li(r.bull)}</ul></div>`:''}${(r.bear||[]).length?`<div style="flex:1"><b class="small" style="color:var(--bad)">Bear</b><ul class="small">${li(r.bear)}</ul></div>`:''}</div>
+     ${r.plan?`<p class="small"><b>Suggested plan:</b> buy ≤ ${money(r.plan.buyBelow)} · stop ${money(r.plan.stop)} · take profit ${money(r.plan.takeProfit)} · sell by ${fmtDate(r.plan.sellBy)||'–'}</p>`:''}
+     ${(r.sources||[]).length?`<p class="tiny muted">Sources: ${(r.sources||[]).map((z,i)=>`<a href="${esc(z)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`
+    :dwi?'':'<p class="small muted" style="margin-top:8px">No deep research yet. Press the button, or ask in the Monday review.</p>'}
+   ${dwi?`<p class="small"><span class="pill ${/qualif/.test(dwi.verdict)?'p-buy':/skip/.test(dwi.verdict)?'p-sell':'p-hold'}">${esc(dwi.verdict)}</span> <b>Dip research list ${fmtDate(dw.asOf)}:</b> ${esc(dwi.why)}</p>`:''}
+   <div id="rq-drop" class="row" style="gap:8px;margin-top:10px;padding:10px;border:2px dashed var(--line);border-radius:12px;align-items:center;flex-wrap:wrap" ondragover="event.preventDefault();this.style.borderColor='var(--sc)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';importFile(event.dataTransfer.files[0])">
+     <label class="btn primary" style="cursor:pointer;display:inline-block;padding:7px 12px;border-radius:9px;background:var(--sc);color:#fff;font-weight:600">📂 Choose Claude's file…<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importFile(this.files[0]);this.value=''"></label>
+     <span class="small muted">or drag the downloaded <b>.json</b> file here, or paste its text below (it imports as soon as you paste)</span>
+     <textarea id="rq-imp" placeholder="…or paste Claude's import block here" style="min-height:50px;flex:1 1 100%" onpaste="rqPaste(event)"></textarea>
+     <button onclick="importUpdate($('#rq-imp').value)">Import pasted text</button></div>
+   <p class="small" style="margin-top:10px"><b>Check it yourself:</b> ${stockLinks(t).map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</p></div>`}
 function viewStock(t){
   const u=uniStocks().find(x=>x.t===t),q=uniQuote(t),co=companyById(t),s=swCfg(),sw=S.swing||{};
   if(!u&&!q&&!co)return `<div class="card"><h3>${esc(t)}</h3><p class="small">Not in the ASX 300 list. <a href="#universe">Back to the ASX 300 →</a></p></div>`;
@@ -1913,24 +1935,7 @@ function viewStock(t){
      ${st==='qualifies'?`<div class="row" style="margin-top:8px"><button class="primary" onclick="dipPlan('${t}')">Plan dip →</button><span class="tiny muted">Opens the plan form below; you can change any number.</span></div>`:''}`:''}
    ${setups.length?`<p class="small" style="margin-top:8px"><b>Robot setups today:</b> ${setups.map(z=>`${esc(z.type)} — ${esc(z.why)}`).join('; ')}</p>`:''}</div>
   ${swPlanForm()}
-  <div class="card"><div class="row"><h3 style="margin:0">🔬 Research</h3><span class="sp"></span><button class="primary" onclick="copyResearch('${t}')">Ask Claude for deep research</button></div>
-   <div id="rq-box" style="display:none;margin-top:8px"><p class="small"><b>1.</b> Paste this into a chat in your Claude <b>ZRPL investing</b> project. <b>2.</b> Copy Claude's import block into the box below and press Import.</p><textarea style="min-height:140px;font-size:12px" readonly></textarea></div>
-   ${r?`<div style="margin-top:10px"><p class="small"><span class="pill ${vcol[r.verdict]||'p-hold'}">${esc(r.verdict||'note')}</span> <b>Research ${fmtDate(r.asOf)}</b> — ${esc(r.summary||'')}</p>
-     ${r.whyFell?`<p class="small"><b>Why it fell:</b> ${esc(r.whyFell)}</p>`:''}
-     ${(r.news||[]).length?`<p class="small" style="margin-bottom:0"><b>News and announcements</b></p><ul class="small">${li(r.news)}</ul>`:''}
-     ${(r.dates||[]).length?`<p class="small" style="margin-bottom:0"><b>Dates ahead</b></p><ul class="small">${(r.dates||[]).map(d=>`<li>${fmtDate(d.date)} — ${esc(d.what)}${d.date&&d.date<=addTradingDays(TODAY,s.dipDays)?' <span class="tiny" style="color:var(--warn)">inside the 3-month hold</span>':''}</li>`).join('')}</ul>`:''}
-     ${r.valuation?`<p class="small"><b>Valuation:</b> ${esc(r.valuation)}</p>`:''}
-     <div class="row" style="gap:20px;align-items:flex-start">${(r.bull||[]).length?`<div style="flex:1"><b class="small" style="color:var(--buy)">Bull</b><ul class="small">${li(r.bull)}</ul></div>`:''}${(r.bear||[]).length?`<div style="flex:1"><b class="small" style="color:var(--bad)">Bear</b><ul class="small">${li(r.bear)}</ul></div>`:''}</div>
-     ${r.plan?`<p class="small"><b>Suggested plan:</b> buy ≤ ${money(r.plan.buyBelow)} · stop ${money(r.plan.stop)} · take profit ${money(r.plan.takeProfit)} · sell by ${fmtDate(r.plan.sellBy)||'–'}</p>`:''}
-     ${(r.sources||[]).length?`<p class="tiny muted">Sources: ${(r.sources||[]).map((z,i)=>`<a href="${esc(z)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</p>`:''}</div>`
-    :dwi?'':'<p class="small muted" style="margin-top:8px">No deep research yet. Press the button, or ask in the Monday review.</p>'}
-   ${dwi?`<p class="small"><span class="pill ${/qualif/.test(dwi.verdict)?'p-buy':/skip/.test(dwi.verdict)?'p-sell':'p-hold'}">${esc(dwi.verdict)}</span> <b>Dip research list ${fmtDate(dw.asOf)}:</b> ${esc(dwi.why)}</p>`:''}
-   <div id="rq-drop" class="row" style="gap:8px;margin-top:10px;padding:10px;border:2px dashed var(--line);border-radius:12px;align-items:center;flex-wrap:wrap" ondragover="event.preventDefault();this.style.borderColor='var(--sc)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';importFile(event.dataTransfer.files[0])">
-     <label class="btn primary" style="cursor:pointer;display:inline-block;padding:7px 12px;border-radius:9px;background:var(--sc);color:#fff;font-weight:600">📂 Choose Claude's file…<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importFile(this.files[0]);this.value=''"></label>
-     <span class="small muted">or drag the downloaded <b>.json</b> file here, or paste its text below (it imports as soon as you paste)</span>
-     <textarea id="rq-imp" placeholder="…or paste Claude's import block here" style="min-height:50px;flex:1 1 100%" onpaste="rqPaste(event)"></textarea>
-     <button onclick="importUpdate($('#rq-imp').value)">Import pasted text</button></div>
-   <p class="small" style="margin-top:10px"><b>Check it yourself:</b> ${stockLinks(t).map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</p></div>
+  ${researchCard(t)}
   <div class="card"><h3>Trades in ${esc(t)}</h3>
    <p class="small"><b>You:</b> ${mine.length?mine.map(z=>`${fmtDate(z.date)} ${z.side} ${(+z.qty).toLocaleString()} @ ${money(+z.price)}`).join(' · '):'none'} ${open?' — open now':''}</p>
    <p class="small"><b>🤖 Robot:</b> ${rbT.length?rbT.map(z=>`${fmtDate(z.date)} ${z.side} ${(+z.shares).toLocaleString()} @ ${money(z.price)}${z.gain!=null?` (${money(z.gain,0)})`:''}`).join(' · '):'none'}${rbO?' — holding now':''}</p></div>`;
