@@ -1,46 +1,46 @@
 {
- "date": "2026-12-15",
- "at": "2026-12-15T08:27+11:00",
- "scanDay": "2026-12-14",
+ "date": "2026-12-16",
+ "at": "2026-12-16T08:33+11:00",
+ "scanDay": "2026-12-15",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": -0.0,
+   "chg": 0.0,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 3e-05,
+   "chg": 4e-05,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": 0.0,
+   "chg": -0.0,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": -9e-05,
+   "chg": 0.0,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": 0.0,
+   "chg": -0.01961,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": -0.0,
+   "chg": 0.0,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": 0.0,
+   "chg": -0.0,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": 0.0,
+   "chg": -0.0,
    "src": "Yahoo"
   }
  },
@@ -48,168 +48,131 @@
   {
    "t": "WTC",
    "name": "WiseTech Global",
-   "close": 54.22,
-   "est": 54.22,
-   "lo": 53.12,
-   "hi": 55.33,
-   "move": -5.592676932675289e-09,
+   "close": 54.5,
+   "est": 54.51,
+   "lo": 53.42,
+   "hi": 55.59,
+   "move": 2.833301482318973e-09,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +0.0% × 0.5",
    "news": [
     {
-     "headline": "Proposed issue of securities - WTC",
+     "headline": "Ceasing to be a substantial holder from MQG",
      "sensitive": false,
-     "at": "2026-12-14T16:43:13+11:00"
+     "at": "2026-12-15T19:24:03+11:00"
     }
    ],
    "mine": false,
    "kind": "buy",
    "type": "dip",
-   "why": "Dip: fell 13.9% in 5 trading days, turned up today, in an uptrend; stop 12.0% (2.75x its daily move) (one day fell 10.4% - check for company news first)",
+   "why": "Dip: fell 13.9% in 5 trading days, turned up today, in an uptrend; stop 12.0% (2.75x its daily move)",
    "plan": {
-    "limit": 54.22,
-    "chase": 55.3,
-    "stop": 47.71,
-    "tp": 60.73,
-    "tp2": 67.24,
-    "shares": 122,
+    "limit": 54.5,
+    "chase": 55.59,
+    "stop": 47.96,
+    "tp": 61.04,
+    "tp2": 67.58,
+    "shares": 91,
+    "note": ""
+   },
+   "hold": {
+    "t": "WTC",
+    "stop": 46.97,
+    "target": 59.81,
+    "who": "robot",
+    "kind": "dip",
+    "status": "held"
+   },
+   "holdNote": "Hold — no order change."
+  },
+  {
+   "t": "TNE",
+   "name": "Technology One",
+   "close": 30.4,
+   "est": 30.41,
+   "lo": 29.98,
+   "hi": 30.83,
+   "move": 2.833301482318973e-09,
+   "driver": "spx",
+   "basis": "S&P 500 +0.0% × 0.5",
+   "news": [
+    {
+     "headline": "Change in substantial holding",
+     "sensitive": false,
+     "at": "2026-12-15T16:25:03+11:00"
+    }
+   ],
+   "mine": false,
+   "kind": "buy",
+   "type": "pullback",
+   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
+   "plan": {
+    "limit": 30.41,
+    "chase": 30.64,
+    "stop": 28.49,
+    "tp": 34.22,
+    "tp2": null,
+    "shares": 129,
     "note": ""
    }
   },
   {
    "t": "SGP",
    "name": "Stockland",
-   "close": 4.31,
-   "est": 4.31,
-   "lo": 4.27,
-   "hi": 4.36,
-   "move": -5.592676932675289e-09,
+   "close": 4.43,
+   "est": 4.44,
+   "lo": 4.38,
+   "hi": 4.49,
+   "move": 2.833301482318973e-09,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +0.0% × 0.5",
    "news": [],
    "mine": false,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 4.31,
-    "chase": 4.34,
+   "hold": {
+    "t": "SGP",
     "stop": 4.08,
-    "tp": 4.77,
-    "tp2": null,
-    "shares": 1856,
-    "note": ""
-   }
+    "target": 4.77,
+    "who": "robot",
+    "kind": "pullback",
+    "status": "held"
+   },
+   "holdNote": "Hold — no order change.",
+   "kind": "hold"
   },
   {
    "t": "JHX",
    "name": "James Hardie",
-   "close": 39.49,
-   "est": 39.49,
-   "lo": 39.0,
-   "hi": 39.99,
-   "move": -3.4401645839232664e-05,
+   "close": 39.38,
+   "est": 39.38,
+   "lo": 38.9,
+   "hi": 39.87,
+   "move": -4.106789739466432e-05,
    "driver": "us:JHX",
-   "basis": "JHX in New York +0.0%, AUD +0.0%",
-   "news": [],
+   "basis": "JHX in New York −0.0%, AUD +0.0%",
+   "news": [
+    {
+     "headline": "Notification regarding unquoted securities - JHX",
+     "sensitive": false,
+     "at": "2026-12-16T08:20:31+11:00"
+    }
+   ],
    "mine": false,
-   "kind": "buy",
-   "type": "dip",
-   "why": "Dip: fell 10.1% in 5 trading days, turned up today, in an uptrend; stop 7.7% (2.75x its daily move)",
-   "plan": {
-    "limit": 39.49,
-    "chase": 40.27,
-    "stop": 36.46,
-    "tp": 42.52,
-    "tp2": 45.55,
-    "shares": 264,
-    "note": ""
-   }
-  },
-  {
-   "t": "JHX",
-   "name": "James Hardie",
-   "close": 39.49,
-   "est": 39.49,
-   "lo": 39.0,
-   "hi": 39.99,
-   "move": -3.4401645839232664e-05,
-   "driver": "us:JHX",
-   "basis": "JHX in New York +0.0%, AUD +0.0%",
-   "news": [],
-   "mine": false,
-   "kind": "buy",
-   "type": "dip",
-   "why": "Dip: fell 10.1% in 5 trading days, turned up today, in an uptrend; stop 7.7% (2.75x its daily move)",
-   "plan": {
-    "limit": 39.49,
-    "chase": 40.27,
-    "stop": 36.46,
-    "tp": 42.52,
-    "tp2": 45.55,
-    "shares": 264,
-    "note": ""
-   }
-  },
-  {
-   "t": "CHC",
-   "name": "Charter Hall Group",
-   "close": 20.78,
-   "est": 20.78,
-   "lo": 20.52,
-   "hi": 21.05,
-   "move": -5.592676932675289e-09,
-   "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
-   "news": [],
-   "mine": false,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 20.78,
-    "chase": 20.93,
-    "stop": 19.58,
-    "tp": 23.18,
-    "tp2": null,
-    "shares": 384,
-    "note": ""
-   }
-  },
-  {
-   "t": "AMP",
-   "name": "AMP",
-   "close": 2.05,
-   "est": 2.05,
-   "lo": 2.03,
-   "hi": 2.08,
-   "move": -5.592676932675289e-09,
-   "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
-   "news": [],
-   "mine": false,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 2.05,
-    "chase": 2.07,
-    "stop": 1.915,
-    "tp": 2.32,
-    "tp2": null,
-    "shares": 3703,
-    "note": ""
-   }
+   "hold": {
+    "t": "JHX",
+    "stop": 36.17,
+    "target": 42.19,
+    "who": "robot",
+    "kind": "dip",
+    "status": "held"
+   },
+   "holdNote": "Hold — no order change.",
+   "kind": "hold"
   }
  ],
  "orders": [],
  "ideas": [
   "WTC",
-  "SGP",
-  "JHX",
-  "JHX",
-  "CHC",
-  "AMP"
+  "TNE"
  ],
  "sent": true
 }
