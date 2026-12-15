@@ -57,9 +57,43 @@
   "ann:2924-03174614-2A1716949": 1,
   "move:LTP:2026-12-15": 1,
   "robot:2026-12-15": 1,
-  "swingscan:2026-12-15": 1
+  "swingscan:2026-12-15": 1,
+  "zone:CUV": "Cheap",
+  "move:CUV:2026-12-16": 1,
+  "ann:2924-03175245-3A709135": 1,
+  "ann:2924-03175242-3A709134": 1
  },
  "log": [
+  {
+   "at": "2026-12-16T10:57+11:00",
+   "items": [
+    {
+     "key": "zone:CUV",
+     "text": "**CUV** is below your buy price A$8.231 but fails: Earnings/revenue growth ≥ 15% a year.",
+     "level": "info"
+    },
+    {
+     "key": "move:CUV:2026-12-16",
+     "text": "**CUV** moved -31.1% on 2026-12-16 (A$8.320 → A$5.730).",
+     "level": "action"
+    },
+    {
+     "key": "ann:2924-03175245-3A709135",
+     "text": "**CUV** price-sensitive: CUV105 topline results presentation (2026-12-16). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175245-3A709135?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "ann:2924-03175242-3A709134",
+     "text": "**CUV** price-sensitive: SCENESSE in vitiligo - CUV105 topline results (2026-12-16). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175242-3A709134?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "2 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-15T20:10+11:00",
    "items": [

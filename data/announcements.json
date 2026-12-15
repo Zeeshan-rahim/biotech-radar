@@ -2025,6 +2025,26 @@
  ],
  "CUV": [
   {
+   "id": "2924-03175245-3A709135",
+   "at": "2026-12-16T09:24:56+11:00",
+   "date": "2026-12-16",
+   "headline": "CUV105 topline results presentation",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175245-3A709135?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1550KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03175242-3A709134",
+   "at": "2026-12-16T09:24:26+11:00",
+   "date": "2026-12-16",
+   "headline": "SCENESSE in vitiligo - CUV105 topline results",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175242-3A709134?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "136KB",
+   "ticker": "CUV"
+  },
+  {
    "id": "2924-03174384-3A708966",
    "at": "2026-12-14T14:08:27+11:00",
    "date": "2026-12-14",

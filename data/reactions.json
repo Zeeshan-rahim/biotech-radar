@@ -249,7 +249,7 @@
    "base": 4.98,
    "day": "2026-12-15",
    "d1": -1.0,
-   "d5": null,
+   "d5": -2.6,
    "complete5": false,
    "headline": "Ventia awarded extension to AGFMA contract",
    "date": "2026-12-15",
@@ -338,8 +338,8 @@
    "base": 0.475,
    "day": "2026-12-10",
    "d1": 2.1,
-   "d5": -9.5,
-   "complete5": false,
+   "d5": -12.6,
+   "complete5": true,
    "headline": "FUM as at 30 November 2026",
    "date": "2026-12-10",
    "kind": "info"
@@ -386,6 +386,26 @@
    "headline": "CLINUVEL enters Scheme for Re-domiciliation, Nasdaq listing",
    "date": "2026-12-04",
    "kind": "info"
+  },
+  "2924-03175245-3A709135": {
+   "base": 8.32,
+   "day": "2026-12-16",
+   "d1": -31.1,
+   "d5": null,
+   "complete5": false,
+   "headline": "CUV105 topline results presentation",
+   "date": "2026-12-16",
+   "kind": "trial"
+  },
+  "2924-03175242-3A709134": {
+   "base": 8.32,
+   "day": "2026-12-16",
+   "d1": -31.1,
+   "d5": null,
+   "complete5": false,
+   "headline": "SCENESSE in vitiligo - CUV105 topline results",
+   "date": "2026-12-16",
+   "kind": "trial"
   }
  },
  "CAR": {},

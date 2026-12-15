@@ -1020,7 +1020,7 @@
    "created": "2026-12-13",
    "reaction": {
     "d1": 2.1,
-    "d5": -9.5
+    "d5": -12.6
    }
   },
   {
@@ -1232,6 +1232,60 @@
    "created": "2026-12-15",
    "reaction": {
     "d1": -1.0,
+    "d5": -2.6
+   }
+  },
+  {
+   "id": "CUV:2924-03175245-3A709135",
+   "ticker": "CUV",
+   "company": "cuv",
+   "date": "2026-12-16",
+   "at": "2026-12-16T09:24:56+11:00",
+   "headline": "CUV105 topline results presentation",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175245-3A709135?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "trial",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-16",
+      "title": "CUV105 topline results presentation",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-16",
+   "reaction": {
+    "d1": -31.1,
+    "d5": null
+   }
+  },
+  {
+   "id": "CUV:2924-03175242-3A709134",
+   "ticker": "CUV",
+   "company": "cuv",
+   "date": "2026-12-16",
+   "at": "2026-12-16T09:24:26+11:00",
+   "headline": "SCENESSE in vitiligo - CUV105 topline results",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175242-3A709134?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "trial",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-16",
+      "title": "SCENESSE in vitiligo - CUV105 topline results",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-16",
+   "reaction": {
+    "d1": -31.1,
     "d5": null
    }
   }
