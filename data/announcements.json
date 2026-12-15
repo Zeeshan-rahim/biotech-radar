@@ -1587,6 +1587,16 @@
  ],
  "WTC": [
   {
+   "id": "2924-03175020-2A1717113",
+   "at": "2026-12-15T19:24:03+11:00",
+   "date": "2026-12-15",
+   "headline": "Ceasing to be a substantial holder from MQG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175020-2A1717113?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "564KB",
+   "ticker": "WTC"
+  },
+  {
    "id": "2924-03174654-2A1716959",
    "at": "2026-12-15T08:33:21+11:00",
    "date": "2026-12-15",

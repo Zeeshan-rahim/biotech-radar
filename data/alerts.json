@@ -34,7 +34,7 @@
   "ann:2924-03167692-2A1713364": 1,
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
-  "zone:WTC": "Hold",
+  "zone:WTC": "Sell",
   "zone:ASX": "Sell",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
@@ -54,9 +54,37 @@
   "ann:2924-03173066-2A1716290": 1,
   "move:GQG:2026-12-11": 1,
   "swingscan:2026-12-14": 1,
-  "ann:2924-03174614-2A1716949": 1
+  "ann:2924-03174614-2A1716949": 1,
+  "move:LTP:2026-12-15": 1,
+  "robot:2026-12-15": 1,
+  "swingscan:2026-12-15": 1
  },
  "log": [
+  {
+   "at": "2026-12-15T20:10+11:00",
+   "items": [
+    {
+     "key": "move:LTP:2026-12-15",
+     "text": "**LTP** moved -12.3% on 2026-12-15 (A$0.365 → A$0.320).",
+     "level": "action"
+    },
+    {
+     "key": "zone:WTC",
+     "text": "**WTC** is above its sell price A$54.147 — not one to buy now (draft assumptions — review them).",
+     "level": "info"
+    },
+    {
+     "key": "robot:2026-12-15",
+     "text": "🤖 **Robot paper trader** (2026-12-15 close): BUY 121 WTC @ A$53.39 (dip, stop A$46.97); BUY 1,856 SGP @ A$4.31 (pullback, stop A$4.08); BUY 264 JHX @ A$39.18 (dip, stop A$36.17); SKIP CHC (total open risk is at the 4% limit); SKIP AMP (total open risk is at the 4% limit). Robot equity A$50,401 vs start A$50,000. Did you do the same?",
+     "level": "info"
+    },
+    {
+     "key": "swingscan:2026-12-15",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). Market is below its 200-day average: half risk on every trade. **WTC** DIP fell 14% and turned up - buy ≤ A$54.5, stop A$47.96 (−12%), take profit A$61.04–67.58, out after 20 trading days, ~91 sh (~A$4,960). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake. Skipped by the automatic checks: NST (price-sensitive announcement 2026-12-08: Northern Star Rejects Gold Fields' Revised Proposal); PRU (price-sensitive announcement 2026-12-14: PRU Appendix 3A.1 - Notification of Dividend/ Distribution). Watching (fell 8%+, waiting for an up close): STO.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-15T10:55+11:00",
    "items": [
