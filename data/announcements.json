@@ -103,6 +103,16 @@
  ],
  "DXB": [
   {
+   "id": "2924-03175623-3A709190",
+   "at": "2026-12-17T08:21:07+11:00",
+   "date": "2026-12-17",
+   "headline": "Dimerix DMX-652 Phase 2 Trial Blinded Analysis Due H2 2027",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175623-3A709190?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "306KB",
+   "ticker": "DXB"
+  },
+  {
    "id": "2924-03169110-3A707901",
    "at": "2026-12-01T08:24:38+11:00",
    "date": "2026-12-01",
@@ -1158,6 +1168,16 @@
   }
  ],
  "VNT": [
+  {
+   "id": "2924-03175563-2A1717387",
+   "at": "2026-12-17T08:04:21+11:00",
+   "date": "2026-12-17",
+   "headline": "Ventia awarded extension of Defence Maintenance Contract",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175563-2A1717387?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "110KB",
+   "ticker": "VNT"
+  },
   {
    "id": "2924-03174614-2A1716949",
    "at": "2026-12-15T08:22:31+11:00",

@@ -1288,6 +1288,58 @@
     "d1": -32.3,
     "d5": null
    }
+  },
+  {
+   "id": "DXB:2924-03175623-3A709190",
+   "ticker": "DXB",
+   "company": "dxb",
+   "date": "2026-12-17",
+   "at": "2026-12-17T08:21:07+11:00",
+   "headline": "Dimerix DMX-652 Phase 2 Trial Blinded Analysis Due H2 2027",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175623-3A709190?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "trial",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "catalystDone",
+     "catalystId": "dxb-c91",
+     "title": "DMX-652 Phase 2 first patient (acute kidney injury)",
+     "result": "Dimerix DMX-652 Phase 2 Trial Blinded Analysis Due H2 2027"
+    },
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-17",
+      "title": "Dimerix DMX-652 Phase 2 Trial Blinded Analysis Due H2 2027",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-17"
+  },
+  {
+   "id": "VNT:2924-03175563-2A1717387",
+   "ticker": "VNT",
+   "company": "vnt",
+   "date": "2026-12-17",
+   "at": "2026-12-17T08:04:21+11:00",
+   "headline": "Ventia awarded extension of Defence Maintenance Contract",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03175563-2A1717387?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": true,
+   "kind": "info",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-17",
+      "title": "Ventia awarded extension of Defence Maintenance Contract",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-17"
   }
  ]
 }
