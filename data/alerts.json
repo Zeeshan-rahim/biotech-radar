@@ -35,7 +35,7 @@
   "ann:2924-03167618-2A1713330": 1,
   "overdue:cu6-c0": 1,
   "zone:WTC": "Sell",
-  "zone:ASX": "Sell",
+  "zone:ASX": "Hold",
   "ann:2924-03169879-2A1714383": 1,
   "zone:DRR": "Hold",
   "move:DXB:2026-12-03": 1,
@@ -61,9 +61,25 @@
   "zone:CUV": "Cheap",
   "move:CUV:2026-12-16": 1,
   "ann:2924-03175245-3A709135": 1,
-  "ann:2924-03175242-3A709134": 1
+  "ann:2924-03175242-3A709134": 1,
+  "swingscan:2026-12-16": 1
  },
  "log": [
+  {
+   "at": "2026-12-16T19:04+11:00",
+   "items": [
+    {
+     "key": "zone:ASX",
+     "text": "**ASX** is in the hold zone (buy ≤ A$52.776, sell ≥ A$68.945).",
+     "level": "info"
+    },
+    {
+     "key": "swingscan:2026-12-16",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). Market is below its 200-day average: half risk on every trade. **STO** DIP fell 10% and turned up - buy ≤ A$8.94, stop A$8.09 (−9.45%), take profit A$9.79–10.64, out after 20 trading days, ~559 sh (~A$4,997). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-16T10:57+11:00",
    "items": [
