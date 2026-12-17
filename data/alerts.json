@@ -70,6 +70,16 @@
  },
  "log": [
   {
+   "at": "2026-12-18T10:14+11:00",
+   "items": [
+    {
+     "key": "proposals",
+     "text": "1 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
+  {
    "at": "2026-12-17T19:06+11:00",
    "items": [
     {

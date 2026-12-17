@@ -1348,6 +1348,29 @@
     "d1": 2.2,
     "d5": null
    }
+  },
+  {
+   "id": "ALL:2924-03176299-2A1717716",
+   "ticker": "ALL",
+   "company": "all",
+   "date": "2026-12-18",
+   "at": "2026-12-18T09:37:41+11:00",
+   "headline": "2026 Annual Report and date of 2027 Annual General Meeting",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03176299-2A1717716?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "report",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-18",
+      "title": "2026 Annual Report and date of 2027 Annual General Meeting",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-18"
   }
  ]
 }
