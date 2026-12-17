@@ -405,7 +405,10 @@ def test_preopen():
         if sym not in moves:
             raise ValueError('no')
         a, b = moves[sym]
-        return J.dumps({'chart': {'result': [{'meta': {'regularMarketPrice': b}, 'indicators': {'quote': [{'close': [a, b]}]}}]}})
+        # Real Yahoo shape: dated bars, and the last bar's close carries float noise vs regularMarketPrice
+        return J.dumps({'chart': {'result': [{'meta': {'regularMarketPrice': b, 'regularMarketTime': 1797451200, 'gmtoffset': -18000},
+                                              'timestamp': [1797345000, 1797431400],
+                                              'indicators': {'quote': [{'close': [a, b + 0.0000977]}]}}]}})
     U.yget = fake_yget
     U.fetch_announcements = lambda t: [{'headline': 'Trading halt', 'sensitive': True, 'at': '2026-12-14T09:30:00+11:00'}] if t == 'PLS' else []
     U.save('universe.json', {'stocks': [{'t': 'PLS', 'name': 'PLS Group', 'fn': 'New Battery Elements lithium'}, {'t': 'JHX', 'name': 'James Hardie'},

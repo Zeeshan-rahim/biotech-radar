@@ -15,7 +15,7 @@ import csv
 import io
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import swing as SW
 
@@ -53,16 +53,33 @@ def driver_for(t, meta):
     return 'spx'
 
 
+def _yahoo_two(j):
+    """(previous session close, latest price, time of latest price) from a Yahoo chart reply.
+    Matches bars by DATE, not by price: Yahoo's bar closes carry rounding noise
+    (6052.8500977 vs 6052.85), so an exact price match never works and gave +0.0% for everything."""
+    res = j['chart']['result'][0]
+    meta = res['meta']
+    off = meta.get('gmtoffset') or 0
+    bars = [(ts, c) for ts, c in zip(res.get('timestamp') or [], res['indicators']['quote'][0].get('close') or []) if c]
+    last = meta.get('regularMarketPrice') or (bars[-1][1] if bars else None)
+    lt = meta.get('regularMarketTime') or (bars[-1][0] if bars else None)
+    if not last or not bars or not lt:
+        return None
+    day = lambda ts: datetime.fromtimestamp(ts + off, timezone.utc).date()
+    ld = day(lt)
+    earlier = [c for ts, c in bars if day(ts) < ld]          # sessions before the latest price's session
+    prev = earlier[-1] if earlier else meta.get('chartPreviousClose')
+    if not prev:
+        return None
+    return float(prev), float(last), lt
+
+
 def _last_two(U, ysym, ssym):
-    """(previous close, latest price, source) for a driver."""
+    """(previous close, latest price, source, time) for a driver."""
     try:
-        j = json.loads(U.yget(f'https://query1.finance.yahoo.com/v8/finance/chart/{ysym}?range=5d&interval=1d'))
-        res = j['chart']['result'][0]
-        closes = [c for c in res['indicators']['quote'][0]['close'] if c]
-        last = res['meta'].get('regularMarketPrice') or closes[-1]
-        prev = closes[-2] if closes and abs(closes[-1] - last) < 1e-9 and len(closes) > 1 else closes[-1]
-        if last and prev:
-            return float(prev), float(last), 'Yahoo'
+        r = _yahoo_two(json.loads(U.yget(f'https://query1.finance.yahoo.com/v8/finance/chart/{ysym}?range=5d&interval=1d')))
+        if r:
+            return r[0], r[1], 'Yahoo', r[2]
     except Exception:
         pass
     try:
@@ -70,7 +87,7 @@ def _last_two(U, ysym, ssym):
             txt = U.http(f'https://stooq.com/q/d/l/?s={ssym}&i=d&apikey={U.STOOQ_KEY}', tries=1, timeout=12)
             rows = [r for r in csv.DictReader(io.StringIO(txt)) if r.get('Close')]
             if len(rows) >= 2:
-                return float(rows[-2]['Close']), float(rows[-1]['Close']), 'Stooq'
+                return float(rows[-2]['Close']), float(rows[-1]['Close']), 'Stooq', None
     except Exception:
         pass
     return None
@@ -81,13 +98,18 @@ def overnight(U):
     for k, (ys, ss, lab) in DRIVERS.items():
         r = _last_two(U, ys, ss)
         if r:
-            out[k] = {'label': lab, 'chg': r[1] / r[0] - 1, 'last': r[1], 'src': r[2]}
+            out[k] = {'label': lab, 'chg': r[1] / r[0] - 1, 'last': r[1], 'src': r[2], 'at': r[3]}
     for t, (ys, ss, ratio) in US_LISTED.items():
         if not ratio:
             continue
         r = _last_two(U, ys, ss)
         if r:
-            out['us:' + t] = {'label': f'{t} in New York', 'chg': r[1] / r[0] - 1, 'last': r[1], 'src': r[2]}
+            out['us:' + t] = {'label': f'{t} in New York', 'chg': r[1] / r[0] - 1, 'last': r[1], 'src': r[2], 'at': r[3]}
+    # Safety check: real markets never ALL close exactly flat. If they do, the numbers are wrong —
+    # drop them so the email says so and the estimates fall back to last close (never fake precision).
+    if len(out) >= 4 and all(abs(v['chg']) < 0.0005 for v in out.values()):
+        print('overnight: every driver flat — treating as bad data')
+        return {}
     return out
 
 
@@ -299,7 +321,13 @@ def email_body(out, page):
     L = [f"**{len(acts) or 'No'} order{'s' if len(acts) != 1 else ''} to place this morning.** Place them in the Stake app before you leave — "
          'limit orders wait for the 10:00 open; your limit price is the don’t-chase protection, so you don’t need to watch the open.', '']
     if ov:
-        L.append('Overnight: ' + ' · '.join(f"{v['label']} {move_txt(v['chg'])}" for v in ov.values()))
+        ats = [v['at'] for v in ov.values() if v.get('at')]
+        when = ''
+        if ats:
+            from zoneinfo import ZoneInfo
+            t = datetime.fromtimestamp(max(ats), ZoneInfo('Australia/Brisbane'))
+            when = f" (prices as at {t.strftime('%-I:%M%p').lower()} Brisbane)"
+        L.append(f'Overnight{when}: ' + ' · '.join(f"{v['label']} {move_txt(v['chg'])}" for v in ov.values()))
     else:
         L.append('Overnight data unavailable (price sources blocked) — estimates equal last close.')
     est = {i['t']: i for i in out['items']}
