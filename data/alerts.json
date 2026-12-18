@@ -66,9 +66,20 @@
   "ann:2924-03175623-3A709190": 1,
   "ann:2924-03175563-2A1717387": 1,
   "ladnear:NEU:0": 1,
-  "swingscan:2026-12-17": 1
+  "swingscan:2026-12-17": 1,
+  "swingscan:2026-12-18": 1
  },
  "log": [
+  {
+   "at": "2026-12-18T19:12+11:00",
+   "items": [
+    {
+     "key": "swingscan:2026-12-18",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). Market is below its 200-day average: half risk on every trade. **BOQ** pullback - entry ~A$6.98 (limit ≤ A$7.01), stop A$6.74, target A$7.46, ~1,041 sh (risk A$250). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-18T12:37+11:00",
    "items": [
