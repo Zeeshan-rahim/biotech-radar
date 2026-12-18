@@ -192,6 +192,13 @@ async function load(){
   cfg.sleeves=cfg.sleeves||{};cfg.sleeves.core=cfg.sleeves.core||{label:'Core ETF / income (outside the 10-stock plan)',slots:0,weight:0,targetReturn:.07,maxYears:10,note:'Simple franked income; not a value bet.'};
   if(cfg&&cfg.swing&&(cfg.swing.dipRulesV||1)<3){const dp=cfg.swing.dipPot||30000;Object.assign(cfg.swing,{dipDays:20,dipRulesV:4,dipRisk:Math.round(dp*0.08/3),dipSize:Math.min(20000,Math.max(10000,Math.round(dp/2/1000)*1000)),dipSizeWeak:10000});setTimeout(()=>{markDirty('config');toast('Swing & dip rules v3 applied (ASX 100 only, stops follow each stock’s daily move, 20-day dip hold, Stake fees). Press Save changes.')},900)}
   if(cfg&&cfg.swing&&(cfg.swing.dipRulesV||1)===3){cfg.swing.dipRulesV=4;setTimeout(()=>{markDirty('config');toast('Rules v4 applied: dips wait for an up-day, total risk capped at 4%, automatic news/results checks. Press Save changes.')},1100)}
+  setTimeout(()=>{try{if(!LS.get('zrpl.fresh-2026-12-15',null)){const gone=['VHY','WTC','DRR'];
+    LS.set('zrpl.records.backup-before-stake',JSON.parse(JSON.stringify(R)));
+    const nT=R.trades.length,nD=(R.divs||[]).length;R.trades=R.trades.filter(t=>!gone.includes(t.t));R.divs=(R.divs||[]).filter(d=>!gone.includes(d.t));
+    if(R.swing&&R.swing.plans)R.swing.plans=R.swing.plans.filter(p=>!gone.includes(p.t));LS.set(RK,R);
+    let pc=0;for(const t of gone)if(S.positions&&S.positions[t]){delete S.positions[t];pc++}if(pc){LS.set('radar.positions',S.positions);syncDirty('plan')}
+    LS.set('zrpl.fresh-2026-12-15',{at:new Date().toISOString(),trades:nT-R.trades.length,divs:nD-R.divs.length,positions:pc});
+    toast(`Fresh start: removed ${nT-R.trades.length} old VHY/WTC/DRR trades${nD-R.divs.length?', '+(nD-R.divs.length)+' dividends':''}${pc?' and '+pc+' positions (press Save changes)':''}. A backup is kept in this browser.`);route()}}catch(e){console.error(e)}},1300);
   if(cfg&&cfg.portfolio&&!cfg.portfolio.capital)setTimeout(()=>{setCapital(50000);toast('ZRPL capital set to A$50k for the January start (Settings & positions). Press Save changes.')},800);
   Object.assign(S,{robot,preopen,twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
     paper:paper||{capital:(cfg.portfolio||{}).paperCapital||500000,start:null,cash:(cfg.portfolio||{}).paperCapital||500000,holdings:{},trades:[],benchStart:null}});
@@ -1000,6 +1007,13 @@ function addTrade(){
     t.snap={signal:e&&e.signal,buy:e&&e.buy,sell:e&&e.sell,ev:e&&e.ev,animal:co.animal,sleeve:co.sleeve,reviewed:!!co.reviewed,lastClose:lp&&lp.v};}
   R.trades.push(t);rSave();syncPositionFromLog(t.t);toast('Trade recorded');route();
 }
+function tradeBucket(t){return t.strategy==='swing'?(t.setup==='dip'?'dip':'swing'):t.strategy==='value'?'value':''}
+function bucketSel(t){const b=tradeBucket(t);return `<select onchange="setBucket('${t.id}',this.value)" style="font-size:.85em">${[['swing','Swing'],['dip','Dip'],['value','Value'],['','Other']].map(([x,n])=>`<option value="${x}" ${b===x?'selected':''}>${n}</option>`).join('')}</select>`}
+function setBucket(id,b){const t=R.trades.find(x=>x.id===id);if(!t)return;
+  if(b==='swing'||b==='dip'){t.strategy='swing';if(b==='dip')t.setup='dip';else delete t.setup;
+    if(t.side==='buy'&&!t.stop){const v=+prompt(`Stop price for ${t.t} (your Stake stop order)? Leave empty to add later.`,'');if(v>0)t.stop=v}}
+  else{t.strategy=b||'';delete t.setup}
+  rSave();if(S.swingWatch&&(S.swingWatch.trades||[]).some(x=>x.t===t.t))markDirty('swing_watch');toast(`${t.t} moved to ${b?b[0].toUpperCase()+b.slice(1):'Other'}`);route()}
 function delTrade(id){const t=R.trades.find(x=>x.id===id);if(!t||!confirm(`Delete the ${t.side} of ${t.qty} ${t.t} on ${fmtDate(t.date)}?`))return;R.trades=R.trades.filter(x=>x.id!==id);rSave();syncPositionFromLog(t.t);route()}
 function saveReview(id){const t=R.trades.find(x=>x.id===id);if(!t)return;
   const v=k=>($('#rv-'+k+'-'+id)||{}).value||'';
@@ -1048,7 +1062,7 @@ function viewRecords(pre){
   const fys=[...new Set([fyOf(TODAY_ISO),...R.trades.map(t=>fyOf(t.date)),...R.divs.map(d=>fyOf(d.date))])].filter(Boolean).sort((a,b)=>b-a);
   const trows=[...R.trades].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
     const isDue=t.reviewOn&&!t.review&&t.reviewOn<=TODAY_ISO;
-    return `<tr><td>${fmtDate(t.date)}</td><td><a href="#co/${t.t}">${t.t}</a></td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span></td><td class="num">${(+t.qty).toLocaleString()}</td><td class="num">${money(t.price)}</td><td class="num">${money(t.fee)}</td>
+    return `<tr><td>${fmtDate(t.date)}</td><td><a href="#co/${t.t}">${t.t}</a></td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span></td><td>${bucketSel(t)}</td><td class="num">${(+t.qty).toLocaleString()}</td><td class="num">${money(t.price)}</td><td class="num">${money(t.fee)}</td>
      <td class="small"><details ${isDue?'open':''}><summary>${esc(t.why)}${t.snap&&t.snap.signal?` <span class="tiny muted">(site said: ${esc(t.snap.signal)}${t.snap.buy?', buy ≤ '+money(t.snap.buy):''}${t.snap.sell?', sell ≥ '+money(t.snap.sell):''}${t.snap.reviewed===false?', DRAFT research':''})</span>`:''}</summary>
        ${t.expect?`<div><b>Expected:</b> ${esc(t.expect)}</div>`:''}${t.wrong?`<div><b>I'm wrong if:</b> ${esc(t.wrong)}</div>`:''}
        ${t.review?`<div style="margin-top:4px"><b>Review ${fmtDate(t.review.date)}:</b> ${esc(t.review.verdict)} — ${esc(t.review.what)}${t.review.lesson?` <i>Lesson: ${esc(t.review.lesson)}</i>`:''}</div>`:
@@ -1066,7 +1080,7 @@ function viewRecords(pre){
   ${due.length?`<div class="card"><h3>Journal reviews due (${due.length})</h3><p class="small">Open each trade below and write what happened. This is how the method gets better.</p></div>`:''}
   <div class="card"><div class="row"><h3 style="margin:0">Record a trade</h3><span class="sp"></span><a class="btn primary" href="#trade">Go to Buy & Sell →</a></div><p class="small muted">Trades are now recorded in <b>Buy & Sell</b>: type Stake trades there (brokerage fills in as A$3); old CommSec contract-note PDFs can still be dropped in.</p><datalist id="t-cos">${coOpts}</datalist></div>
   <div class="card"><h3>Parcels held (from the log)</h3><table><thead><tr><th>Stock</th><th class="num">Shares</th><th class="num">Parcels</th><th class="num">Avg cost</th><th class="num">Cost base</th><th class="num">Value</th><th class="num">Gain</th></tr></thead><tbody>${hold||'<tr><td colspan="7" class="muted">No trades recorded yet.</td></tr>'}</tbody></table></div>
-  <div class="card"><h3>Trade log and decision journal</h3><table><thead><tr><th>Date</th><th>Stock</th><th></th><th class="num">Shares</th><th class="num">Price</th><th class="num">Fee</th><th>Why / review</th><th></th></tr></thead><tbody>${trows||'<tr><td colspan="8" class="muted">None yet.</td></tr>'}</tbody></table></div>
+  <div class="card"><h3>Trade log and decision journal</h3><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Stock</th><th></th><th>Bucket</th><th class="num">Shares</th><th class="num">Price</th><th class="num">Fee</th><th>Why / review</th><th></th></tr></thead><tbody>${trows||'<tr><td colspan="9" class="muted">None yet.</td></tr>'}</tbody></table></div><p class="tiny muted">Bucket: change it any time — Swing and Dip trades show on the Swing and Dip tabs; Value and Other don't.</p></div>
   <div class="card"><h3>Dividends received</h3>
    <div class="row"><input type="date" id="d-date" value="${TODAY_ISO}" title="Payment date"><input id="d-tk" list="t-cos" placeholder="Ticker" style="width:90px"><input type="number" step="0.01" id="d-cash" placeholder="Cash A$" oninput="frankAuto()" style="width:110px">
    <input type="number" id="d-fpct" value="100" oninput="frankAuto()" style="width:80px" title="Franked %"> <span class="small">% franked</span>
@@ -1396,7 +1410,36 @@ async function pdfText(file){
   for(let p=1;p<=Math.min(doc.numPages,3);p++){const tc=await (await doc.getPage(p)).getTextContent();out.push(tc.items.map(i=>i.str).join('\n'))}
   return out.join('\n');
 }
+/* Stake AUS trade confirmations (ZRPL from 15 Dec 2026) */
+function parseStake(text,fname){
+  const T=text.replace(/ /g,' '), up=T.toUpperCase(), r={file:fname,warn:[],broker:'Stake'};
+  const fn=(fname||'').toUpperCase().match(/([A-Z0-9]{2,6})\.ASX_(BUY|SELL)_(\d{4}-\d{2}-\d{2})_(\d{6,})/);
+  r.side=/SELL CONFIRMATION|NET PROCEEDS|HAVE BEEN SOLD/.test(up)?'sell':/BUY CONFIRMATION|HAVE BEEN PURCHASED|AMOUNT DUE/.test(up)?'buy':fn?fn[2].toLowerCase():null;
+  r.t=(up.match(/\b([A-Z0-9]{2,6})\.ASX\b/)||[])[1]||(fn&&fn[1])||null;
+  const od=(up.match(/ORDER DATE\s*(\d{2})-(\d{2})-(\d{4})/)||[]), odIso=od[3]?`${od[3]}-${od[2]}-${od[1]}`:null;
+  const ds=[...T.matchAll(/\b(\d{2})-(\d{2})-(\d{4})\b/g)].map(m=>`${m[3]}-${m[2]}-${m[1]}`), uniq=[...new Set(ds)].sort();
+  const rest=uniq.filter(d=>d!==odIso||ds.filter(x=>x===d).length>1);
+  r.date=(rest.length>=2?rest[0]:rest[0])||(fn&&fn[3])||null; r.settle=rest.length>=2?rest[rest.length-1]:null; r.orderDate=odIso;
+  r.conf=(T.match(/\b(\d{8,10})\s*\n\s*(?:LIMIT|MARKET|STOP)\b/i)||[])[1]||(fn&&fn[4])||null;
+  r.account=(up.match(/ACCOUNT NUMBER[\s\S]{0,80}?\b(\d{7,})\b/)||[])[1]||null;
+  r.holder=(T.split('\n').map(x=>x.trim()).find(x=>/PTY LTD|LIMITED/.test(x.toUpperCase()))||'');
+  r.price=+((T.match(/\$(\d+\.\d{3,6})/)||[])[1])||null;
+  const money=[...T.matchAll(/A\$([\d,]+\.\d{2})/g)].map(m=>+m[1].replace(/,/g,''));
+  const ints=[...T.matchAll(/(?:^|\n)\s*(\d{1,3}(?:,\d{3})+|\d{1,8})\s*(?=\n|$)/g)].map(m=>+m[1].replace(/,/g,'')).filter(n=>n>0);
+  if(r.price)for(const n of ints){const c=money.find(d=>Math.abs(n*r.price-d)<=Math.max(0.05,n*r.price*0.0005));if(c){r.qty=n;r.consideration=c;break}}
+  if(r.consideration){const o=money.filter(d=>d!==r.consideration);
+    const tot=r.side==='buy'?o.filter(d=>d>r.consideration&&d-r.consideration<=600).sort((x,y)=>x-y)[0]:o.filter(d=>d<r.consideration&&r.consideration-d<=600).sort((x,y)=>y-x)[0];
+    if(tot)r.fee=Math.round(Math.abs(tot-r.consideration)*100)/100}
+  if(r.fee==null){const bro=(up.match(/BROKERAGE\s*&\s*GST\s*A\$([\d,]+\.\d{2})/)||[])[1];r.fee=bro?+bro.replace(/,/g,''):(r.consideration?brokerFee(r.consideration):null);if(!bro&&r.fee!=null)r.warn.push('brokerage estimated')}
+  const u=S.universe&&uniStocks().find(x=>x.t===r.t),co=r.t&&companyById(r.t);r.name=co?co.name:(u?u.name:'');
+  ['side','date','t','qty','price'].forEach(k=>{if(r[k]==null)r.warn.push('could not read '+k)});
+  if(r.t&&!co&&!u)r.warn.push(r.t+' is not on the site yet (it will still be recorded)');
+  r.id=r.conf?'stake'+r.conf:null;
+  r.dup=R.trades.some(x=>(r.id&&x.id===r.id)||(x.date===r.date&&x.t===r.t&&+x.qty===r.qty&&Math.abs(x.price-r.price)<1e-6&&x.side===r.side));
+  return r;
+}
 function parseCN(text,fname){
+  if(/STAKESHOP|\bSTAKE\b|FINCLEAR|\.ASX_(BUY|SELL)_/i.test(text+' '+(fname||'')))return parseStake(text,fname);
   const T=text.replace(/ /g,' '), up=T.toUpperCase(), r={file:fname,warn:[]};
   r.side=/WE HAVE SOLD|\bSELL\b|CNOTESELL|NET PROCEEDS/.test(up)&&!/WE HAVE BOUGHT/.test(up)?'sell':/WE HAVE BOUGHT|\bBUY\b/.test(up)?'buy':null;
   const dates=[...T.matchAll(/\b(\d{2})\/(\d{2})\/(\d{4})\b/g)].map(m=>`${m[3]}-${m[2]}-${m[1]}`).sort(); r.date=dates[0]||null;
@@ -1432,7 +1475,8 @@ function cnDrop(ev){ev.preventDefault();ev.currentTarget.classList.remove('over'
 function cnRecord(i){
   const r=CN_PENDING[i],g=k=>($(`#cn-${k}-${i}`)||{}).value;
   const t={id:r.id||rid(),date:g('date'),t:(g('t')||'').toUpperCase(),side:g('side'),qty:+g('qty'),price:+g('price'),fee:+g('fee')||0,why:(g('why')||'').trim(),expect:(g('expect')||'').trim(),wrong:'',
-    reviewOn:iso(new Date(TODAY.getTime()+182*864e5)),created:new Date().toISOString(),source:`CommSec contract note ${r.conf||''} (${r.file})`};
+    reviewOn:iso(new Date(TODAY.getTime()+182*864e5)),created:new Date().toISOString(),source:`${r.broker||'CommSec'} ${r.broker?'confirmation':'contract note'} ${r.conf||''} (${r.file})`,broker:r.broker||'CommSec'};
+  if(g('strat')==='value')t.strategy='value';
   if(swTag(t,g('strat'),null,null,'')===false)return;
   if(!t.date||!t.t||!(t.qty>0)||!(t.price>0))return alert('Date, ticker, shares and price are needed.');
   if(!t.why)return alert('Write one line on why — the journal is how the platform keeps a check on you.');
@@ -1441,6 +1485,7 @@ function cnRecord(i){
   const co=companyById(t.t);if(co&&co.scenarios){const lp=lastPrice(t.t),e=evaluate(co,t.price);t.snap={signal:e.signal,buy:e.buy,sell:e.sell,ev:e.ev,animal:co.animal,sleeve:co.sleeve,reviewed:!!co.reviewed,lastClose:lp&&lp.v}}
   R.trades.push(t);rSave();syncPositionFromLog(t.t);CN_PENDING.splice(i,1);toast(`${t.side==='buy'?'Bought':'Sold'} ${t.qty} ${t.t} recorded`);route();
 }
+function cnKeep(i){const r=CN_PENDING[i];if(!r)return;r.keep=r.keep||{};for(const f of ['date','t','side','qty','price','fee','strat','why','expect']){const el=$(`#cn-${f}-${i}`);if(el)r.keep[f]=el.value}}
 function cnDiscard(i){CN_PENDING.splice(i,1);route()}
 function signalsNow(){
   const b=[],s=[];
@@ -1451,23 +1496,35 @@ function signalsNow(){
 }
 function viewTrade(pre){
   const coOpts=S.data.companies.map(c=>`<option value="${c.ticker}">`).join(''), t0=pre&&(companyById(pre)||(typeof swActive==='function'&&swActive(pre))||(S.universe&&uniStocks().some(x=>x.t===pre)))?pre:'', sig=signalsNow();
-  const rows=CN_PENDING.map((r,i)=>r.bad?`<tr><td colspan="9" class="small" style="color:var(--bad)">${esc(r.file)}: ${esc(r.warn.join('; '))} <button onclick="cnDiscard(${i})">✕</button></td></tr>`:`
-   <tr style="${r.dup?'opacity:.6':''}"><td><input type="date" id="cn-date-${i}" value="${r.date||''}"></td><td><input id="cn-t-${i}" value="${r.t||''}" style="width:70px" list="tr-cos"></td>
-   <td><select id="cn-side-${i}"><option value="buy" ${r.side==='buy'?'selected':''}>Buy</option><option value="sell" ${r.side==='sell'?'selected':''}>Sell</option></select></td>
-   <td><input type="number" id="cn-qty-${i}" value="${r.qty??''}" style="width:90px"></td><td><input type="number" step="0.0001" id="cn-price-${i}" value="${r.price??''}" style="width:95px"></td>
-   <td><input type="number" step="0.01" id="cn-fee-${i}" value="${r.fee??''}" style="width:75px"></td>
-   <td><input id="cn-why-${i}" placeholder="Why (one line) — required" style="width:100%;min-width:220px"><input id="cn-expect-${i}" placeholder="What I expect (optional)" style="width:100%;margin-top:4px"><select id="cn-strat-${i}" style="margin-top:4px"><option value="swing" ${cnStratGuess(r)==='swing'?'selected':''}>Swing</option><option value="dip" ${cnStratGuess(r)==='dip'?'selected':''}>Dip</option><option value="" ${cnStratGuess(r)===''?'selected':''}>Other</option></select></td>
-   <td>${r.dup?'<span class="pill p-warn">already recorded</span>':`<button class="primary" onclick="cnRecord(${i})">Record</button>`} <button onclick="cnDiscard(${i})">✕</button></td></tr>
-   <tr><td colspan="8" class="tiny muted" style="border-top:none">${esc(r.file)} · confirmation ${esc(r.conf||'?')} · ${esc(r.name||'')} ${r.consideration?`· consideration ${money(r.consideration,2)}`:''} ${r.warn.length?`<span style="color:var(--warn)">· ${esc(r.warn.join('; '))}</span>`:'· all fields read ✓'}</td></tr>`).join('');
+  const rows=CN_PENDING.map((r,i)=>{if(r.bad)return `<div class="small" style="color:var(--bad);margin:8px 0;overflow-wrap:anywhere">${esc(r.file)}: ${esc(r.warn.join('; '))} <button onclick="cnDiscard(${i})">✕</button></div>`;
+   const k=r.keep||{}, v=(f,d)=>esc(k[f]!=null?k[f]:(d??'')), st=k.strat!=null?k.strat:cnStratGuess(r), on=`oninput="cnKeep(${i})" onchange="cnKeep(${i})"`;
+   const L=(lab,html)=>`<label class="tiny muted" style="display:flex;flex-direction:column;gap:2px">${lab}${html}</label>`;
+   return `<div style="border:1px solid var(--line,#dde);border-radius:10px;padding:10px 12px;margin:10px 0;${r.dup?'opacity:.6':''}">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+     ${L('Date',`<input type="date" id="cn-date-${i}" value="${v('date',r.date)}" ${on}>`)}
+     ${L('Stock',`<input id="cn-t-${i}" value="${v('t',r.t)}" style="width:80px" list="tr-cos" ${on}>`)}
+     ${L('Buy / sell',`<select id="cn-side-${i}" ${on}><option value="buy" ${(k.side||r.side)==='buy'?'selected':''}>Buy</option><option value="sell" ${(k.side||r.side)==='sell'?'selected':''}>Sell</option></select>`)}
+     ${L('Units',`<input type="number" id="cn-qty-${i}" value="${v('qty',r.qty)}" style="width:95px" ${on}>`)}
+     ${L('Price',`<input type="number" step="0.0001" id="cn-price-${i}" value="${v('price',r.price)}" style="width:95px" ${on}>`)}
+     ${L('Brokerage',`<input type="number" step="0.01" id="cn-fee-${i}" value="${v('fee',r.fee)}" style="width:80px" ${on}>`)}
+     ${L('Bucket',`<select id="cn-strat-${i}" ${on}>${[['swing','Swing'],['dip','Dip'],['value','Value'],['','Other']].map(([x,n])=>`<option value="${x}" ${st===x?'selected':''}>${n}</option>`).join('')}</select>`)}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center">
+     <input id="cn-why-${i}" value="${v('why')}" placeholder="Why (one line) — required" style="flex:2 1 280px" ${on}>
+     <input id="cn-expect-${i}" value="${v('expect')}" placeholder="What I expect (optional)" style="flex:1 1 200px" ${on}>
+     <span style="white-space:nowrap">${r.dup?'<span class="pill p-warn">already recorded</span>':`<button class="primary" onclick="cnRecord(${i})">Record</button>`} <button onclick="cnDiscard(${i})" title="Remove">✕</button></span>
+    </div>
+    <div class="tiny muted" style="margin-top:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.45">${r.broker?'<b>'+esc(r.broker)+'</b> · ':''}${r.orderDate&&r.orderDate!==r.date?'ordered '+fmtDate(r.orderDate)+' · ':''}${r.settle?'settles '+fmtDate(r.settle)+' · ':''}${esc(r.file)} · confirmation ${esc(r.conf||'?')} · ${esc(r.name||'')} ${r.consideration?`· consideration ${money(r.consideration,2)}`:''} ${r.warn.length?`<span style="color:var(--warn)">· ${esc(r.warn.join('; '))}</span>`:'· all fields read ✓'}</div>
+   </div>`}).join('');
   const recent=[...R.trades].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(t=>`<tr><td>${fmtDate(t.date)}</td><td><span class="pill ${t.side==='buy'?'p-buy':'p-sell'}">${t.side}</span> <a href="#co/${t.t}">${t.t}</a></td><td class="num">${(+t.qty).toLocaleString()} @ ${money(t.price)}</td><td class="num">${money(t.fee)}</td><td class="small">${esc(t.why)}</td></tr>`).join('');
   return `<div class="grid g2">
    <div class="card"><h3>🟢 Value plan suggestions (for ZHWA SF — research only)</h3>${sig.b.length?`<ul class="small">${sig.b.join('')}</ul>`:'<p class="small muted">Nothing in the buy zone. Waiting is the plan.</p>'}</div>
    <div class="card"><h3>🔴 Value plan sell signals (ZHWA SF)</h3>${sig.s.length?`<ul class="small">${sig.s.join('')}</ul>`:'<p class="small muted">No sell triggers on your holdings.</p>'}</div></div>
-  <div class="card"><h3>📄 Drop CommSec contract notes here <span class="tiny muted">(old trades; Stake trades: type them in below — brokerage fills in as A$3)</span></h3>
+  <div class="card"><h3>📄 Drop your Stake trade confirmations here <span class="tiny muted">(the PDFs from Stake → Activity; buys and sells; old CommSec notes still work)</span></h3>
    <label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="cnDrop(event)">
      <input type="file" accept="application/pdf,.pdf" multiple hidden onchange="cnFiles([...this.files])">
      <b>Drag the PDF(s) here</b> or click to choose — buys and sells, one or many at a time.<br><span class="tiny muted" id="cn-status">Read in your browser only; the PDF is never uploaded anywhere.</span></label>
-   ${rows?`<div style="overflow-x:auto"><table style="margin-top:10px"><thead><tr><th>Date</th><th>Stock</th><th></th><th>Units</th><th>Price</th><th>Brokerage</th><th>Journal</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><datalist id="tr-cos">${coOpts}</datalist>
+   ${rows?`<div style="margin-top:6px">${rows}</div><datalist id="tr-cos">${coOpts}</datalist>
      <p class="tiny muted">Check the figures, write one line on why, then Record. Brokerage is read from the note (total cost − consideration for buys; consideration − net proceeds for sells).</p>`:''}</div>
   <div class="card"><h3>Or type it in</h3>
    <div class="row"><input type="date" id="t-date" value="${TODAY_ISO}"><input id="t-tk" list="t-cos" placeholder="Ticker" value="${t0}" style="width:90px" onchange="if($('#t-strat').value==='swing')tStrat()"><datalist id="t-cos">${coOpts}</datalist>
@@ -1686,11 +1743,13 @@ function tStrat(){const sw=$('#t-strat').value==='swing'||$('#t-strat').value===
 function swTag(t,strat,stop,tg,ts){
   if(strat!=='swing'&&strat!=='dip')return;
   if(S.swingWatch&&(S.swingWatch.trades||[]).some(x=>x.t===t.t))setTimeout(()=>markDirty('swing_watch'),50);
-  if(strat==='dip'&&t.side==='buy'&&!stop&&!swActive(t.t)){const s=swCfg();t.setup='dip';stop=Math.floor(t.price*(1-s.dipStopPct/100)*100)/100;tg=Math.ceil(t.price*(1+s.dipTakePct/100)*100)/100;ts=ts||addTradingDays(pd(t.date)||TODAY,s.dipDays);t.stretch=Math.ceil(t.price*(1+s.dipStretchPct/100)*100)/100}
+  if(strat==='dip'&&t.side==='buy'&&!stop&&!swActive(t.t)){const s=swCfg();t.setup='dip';stop=Math.floor(t.price*(1-dipStopFrac(uniQuote(t.t),s))*100)/100;tg=Math.ceil(t.price*(1+s.dipTakePct/100)*100)/100;ts=ts||addTradingDays(pd(t.date)||TODAY,s.dipDays);t.stretch=Math.ceil(t.price*(1+s.dipStretchPct/100)*100)/100}
   t.strategy='swing';
   if(t.side==='buy'&&swFalling(t.t)){alert(`Rule: no adding to a position that is falling. Your open swing trade in ${t.t} is below its entry price — this buy was not recorded.`);return false}
   if(t.side==='buy'){const p=swActive(t.t)||{};t.stop=stop||p.stop||null;t.target=tg||p.target||null;t.timeStop=ts||p.timeStop||addTradingDays(pd(t.date)||TODAY,swCfg().timeStopDays);
-    if(!t.stop){const v=+prompt(`Swing trades need a stop. Stop price for ${t.t}?`,'');if(v>0)t.stop=v}
+    if(!t.stop&&!p.stop){const v=+prompt(`No saved plan for ${t.t}. Stop price (the Stake stop order)?`,'');if(v>0)t.stop=v;
+      const g=+prompt(`Take-profit target for ${t.t}? (leave empty for none)`,'');if(g>0)t.target=g;
+      const d=prompt(`Time limit / review date for ${t.t} (YYYY-MM-DD)? Leave empty for the usual ${swCfg().timeStopDays} trading days.`,'');if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.trim()))t.timeStop=d.trim()}
     t.reviewOn=t.timeStop||t.reviewOn;if(p.type==='dip'){t.setup='dip';t.stretch=p.stretch}}
 }
 function swHousekeep(){ // plans that became trades, and email watches with nothing left open
