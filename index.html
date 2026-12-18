@@ -199,6 +199,7 @@ async function load(){
     let pc=0;for(const t of gone)if(S.positions&&S.positions[t]){delete S.positions[t];pc++}if(pc){LS.set('radar.positions',S.positions);syncDirty('plan')}
     LS.set('zrpl.fresh-2026-12-15',{at:new Date().toISOString(),trades:nT-R.trades.length,divs:nD-R.divs.length,positions:pc});
     toast(`Fresh start: removed ${nT-R.trades.length} old VHY/WTC/DRR trades${nD-R.divs.length?', '+(nD-R.divs.length)+' dividends':''}${pc?' and '+pc+' positions (press Save changes)':''}. A backup is kept in this browser.`);route()}}catch(e){console.error(e)}},1300);
+  setTimeout(()=>{try{if(!LS.get('zrpl.fresh-2026-12-18',null)){clearOldHistory(true);LS.set('zrpl.fresh-2026-12-18',{at:new Date().toISOString()})}}catch(e){console.error(e)}},1700);
   if(cfg&&cfg.portfolio&&!cfg.portfolio.capital)setTimeout(()=>{setCapital(50000);toast('ZRPL capital set to A$50k for the January start (Settings & positions). Press Save changes.')},800);
   Object.assign(S,{robot,preopen,twin,universe,swing,swingWatch:swingWatch||{trades:[]},cfg,data,prices,anns,props,decisions:dec,reactions:rx,alerts:al,status:st,value,
     paper:paper||{capital:(cfg.portfolio||{}).paperCapital||500000,start:null,cash:(cfg.portfolio||{}).paperCapital||500000,holdings:{},trades:[],benchStart:null}});
@@ -1007,6 +1008,21 @@ function addTrade(){
     t.snap={signal:e&&e.signal,buy:e&&e.buy,sell:e&&e.sell,ev:e&&e.ev,animal:co.animal,sleeve:co.sleeve,reviewed:!!co.reviewed,lastClose:lp&&lp.v};}
   R.trades.push(t);rSave();syncPositionFromLog(t.t);toast('Trade recorded');route();
 }
+/* Keep only Stake trades (ZRPL started on Stake, 15 Dec 2026). Old CommSec/other history, dividends and their positions are removed; a backup stays in this browser. NEU (personal holding) keeps its position. */
+function isStakeTrade(t){return t.broker==='Stake'||/^stake/.test(t.id||'')||/^Stake /.test(t.source||'')}
+function clearOldHistory(auto){
+  const old=R.trades.filter(t=>!isStakeTrade(t)),nD=(R.divs||[]).length;
+  if(!old.length&&!nD){if(!auto)toast('Nothing to clear — only Stake trades are in the log.');return}
+  if(!auto&&!confirm(`Delete ${old.length} older trade(s)${nD?' and '+nD+' dividend(s)':''} that are not from Stake? A backup is kept in this browser.`))return;
+  LS.set('zrpl.records.backup-before-clean-'+TODAY_ISO,JSON.parse(JSON.stringify(R)));
+  const keep=new Set(R.trades.filter(isStakeTrade).map(t=>t.t));
+  const gone=[...new Set(old.map(t=>t.t))].filter(t=>!keep.has(t));
+  R.trades=R.trades.filter(isStakeTrade);R.divs=[];
+  if(R.swing&&R.swing.plans)R.swing.plans=R.swing.plans.filter(p=>!gone.includes(p.t));
+  LS.set(RK,R);
+  let pc=0;for(const t of gone)if(t!=='NEU'&&S.positions&&S.positions[t]){delete S.positions[t];pc++}
+  if(pc){LS.set('radar.positions',S.positions);syncDirty('plan')}
+  toast(`History cleaned: removed ${old.length} old trade(s)${nD?', '+nD+' dividend(s)':''}${pc?' and '+pc+' position(s) — press Save changes':''}. Stake trades kept; a backup is in this browser.`);route()}
 function tradeBucket(t){return t.strategy==='swing'?(t.setup==='dip'?'dip':'swing'):t.strategy==='value'?'value':''}
 function bucketSel(t){const b=tradeBucket(t);return `<select onchange="setBucket('${t.id}',this.value)" style="font-size:.85em">${[['swing','Swing'],['dip','Dip'],['value','Value'],['','Other']].map(([x,n])=>`<option value="${x}" ${b===x?'selected':''}>${n}</option>`).join('')}</select>`}
 function setBucket(id,b){const t=R.trades.find(x=>x.id===id);if(!t)return;
@@ -1075,7 +1091,7 @@ function viewRecords(pre){
   const t0=pre&&(companyById(pre)||(typeof swActive==='function'&&swActive(pre))||(S.universe&&uniStocks().some(x=>x.t===pre)))?pre:'';
   return `${warn}
   <div class="card"><div class="row"><h3 style="margin:0">Records — Z Rahim Pty Ltd</h3><span class="sp"></span>
-   <button onclick="backupRecords()">Download backup</button><label class="btn">Restore backup<input type="file" accept=".json" hidden onchange="restoreRecords(this.files[0])"></label></div>
+   <button onclick="backupRecords()">Download backup</button><button class="danger" onclick="clearOldHistory(false)" title="Removes every trade and dividend not from Stake">Clear old (non-Stake) history</button><label class="btn">Restore backup<input type="file" accept=".json" hidden onchange="restoreRecords(this.files[0])"></label></div>
    <p class="small muted">Real trades only (the paper portfolio stays on the Home page). Stored only in this browser — never sent to GitHub. Recording a trade also updates "Your position" on the stock page, so the sell-ladder alerts stay right.</p></div>
   ${due.length?`<div class="card"><h3>Journal reviews due (${due.length})</h3><p class="small">Open each trade below and write what happened. This is how the method gets better.</p></div>`:''}
   <div class="card"><div class="row"><h3 style="margin:0">Record a trade</h3><span class="sp"></span><a class="btn primary" href="#trade">Go to Buy & Sell →</a></div><p class="small muted">Trades are now recorded in <b>Buy & Sell</b>: type Stake trades there (brokerage fills in as A$3); old CommSec contract-note PDFs can still be dropped in.</p><datalist id="t-cos">${coOpts}</datalist></div>
