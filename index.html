@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zeeshan Investing (v3)</title>
+<title>Zeeshan Investing (v4)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zeeshan Investing</h1><span class="badge">Version 3</span>
+  <h1>Zeeshan Investing</h1><span class="badge">Version 4</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    - Prices: the GitHub robot's public data files (ASX). PSX prices typed in for now (robot comes in step 4).
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='3';
+const VERSION='4';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -86,7 +86,7 @@ const ASX_ETFS=['VAS','A200','IOZ','STW'];
 const ZRPL_START='2026-12-13', FROZEN_FROM='2026-12-20', FROZEN_TO='2027-06-20';
 const ANIMALS={bear:'🐻 Bear',elephant:'🐘 Elephant',snake:'🐍 Snake',turtle:'🐢 Turtle',monkey:'🐒 Monkey',insect:'🐝 Insect'};
 const DEFAULTS={
-  capital:{ZHWA:0,ZRPL:50000,RDA:0,AKD:0},  // cash + holdings at start; holdings value comes from prices
+  capital:{ZHWA:200000,ZRPL:150000,RDA:10000,AKD:1000},  // 2027 planned capital, in A$ for every account (set 20 Dec 2026)
   cash:{ZHWA:0,ZRPL:0,RDA:0,AKD:0},
   pkrPerAud:185,
   maxWeight:18, healthCap:30, neuCap:0, starterPct:2,
@@ -113,7 +113,7 @@ const ccyOf=a=>ACCTS[a].ccy;
 function money(v,ccy,dp){if(v==null||isNaN(v))return '–';const s=ccy==='PKR'?'Rs ':'A$';const n=Math.abs(v);const d=dp??(n>=1000?0:2);return (v<0?'-':'')+s+n.toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function px(v){if(v==null||isNaN(v))return '–';return v>=10?v.toFixed(2):v>=1?v.toFixed(3):v.toFixed(4)}
 const pct=(v,d=1)=>v==null||isNaN(v)?'–':(v>0?'+':'')+(v*100).toFixed(d)+'%';
-const toAud=(v,ccy)=>ccy==='PKR'?v/(S.set.pkrPerAud||185):v;
+const toAud=(v,ccy)=>ccy==='PKR'?v/pkrRate():v;
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('Could not save in this browser: '+e.message);return false}}};
 
 /* ---------------- state */
@@ -121,6 +121,16 @@ const S=LS.get(KEY,{});
 S.v=1; S.trades=S.trades||[]; S.divs=S.divs||[]; S.prices=S.prices||{}; S.facts=S.facts||{}; S.meta=S.meta||{};
 S.set=Object.assign({},DEFAULTS,S.set||{}); S.set.capital=Object.assign({},DEFAULTS.capital,(S.set||{}).capital); S.set.cash=Object.assign({},DEFAULTS.cash,(S.set||{}).cash);
 S.routine=S.routine||{};S.proposals=S.proposals||[];
+/* capital is entered in A$; PKR accounts use it at your rupee rate */
+/* rupees per A$: fetched once a day in the browser (free, no key), your typed rate is the fallback */
+function pkrRate(){const f=S.meta.fx;return (S.set.fxAuto!==false&&f&&f.rate>0)?f.rate:(+S.set.pkrPerAud||185)}
+function fxLabel(){const f=S.meta.fx;return (S.set.fxAuto!==false&&f&&f.rate>0)?`${f.rate.toFixed(2)} (live, ${f.d}, ${f.src})`:`${+S.set.pkrPerAud||185} (typed in)`}
+async function loadFx(){if(S.set.fxAuto===false)return;const f=S.meta.fx;if(f&&f.d===TODAY_ISO&&f.rate>0)return;
+  const srcs=[['open.er-api.com','https://open.er-api.com/v6/latest/AUD',j=>j&&j.result==='success'&&j.rates&&+j.rates.PKR],
+    ['currency-api','https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/aud.json',j=>j&&j.aud&&+j.aud.pkr]];
+  for(const[name,u,pick]of srcs){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const v=pick(await r.json());if(v>50&&v<1000){S.meta.fx={rate:v,d:TODAY_ISO,src:name};LS.set(KEY,S);return}}catch(e){}}}
+function capL(a){const c=+S.set.capital[a]||0;return ccyOf(a)==='PKR'?c*pkrRate():c}
+if(!S.meta.cap2027){const c=S.set.capital;if(!c.ZHWA&&!c.RDA&&!c.AKD&&(c.ZRPL===50000||!c.ZRPL))S.set.capital=Object.assign({},DEFAULTS.capital);S.meta.cap2027=true;LS.set(KEY,S)}
 function save(){S.meta.saved=new Date().toISOString();LS.set(KEY,S);renderSaveBar()}
 /* research on file (ZRPL handover, 20 Dec 2026): seeded once, editable in company facts */
 if(!S.meta.seeded20dec){const seed={GQG:['Skip (Snake).','snake'],JHX:['Buy only if it still qualifies, limit A$38.50 or less.',''],PLS:['Wait: it is in a downtrend.',''],TPW:['Snake: watch only.','snake'],CUV:['Wait for the vitiligo data.',''],
@@ -234,7 +244,7 @@ function checksForPosition(p,all){
   return out;
 }
 function acctChecks(a,pos){
-  const A=ACCTS[a],st=S.set,out=[],v=acctValue(a,pos),tot=Math.max(v.total,A.kind==='trade'?(+st.capital[a]||0):0)||1;
+  const A=ACCTS[a],st=S.set,out=[],v=acctValue(a,pos),tot=Math.max(v.total,capL(a))||1;
   // concentration
   for(const p of pos){const w=p.value/tot;
     if(p.t==='NEU'&&a==='ZHWA'&&st.neuCap>0&&w*100>st.neuCap)out.push({lvl:'red',rule:'Concentration',t:p.t,text:`NEU is ${(w*100).toFixed(0)}% of ${A.name}, over your ${st.neuCap}% trim level.`});
@@ -242,14 +252,14 @@ function acctChecks(a,pos){
   if(a==='ZHWA'){const h=pos.filter(p=>p.info.health).reduce((s,p)=>s+p.value,0)/tot;if(h*100>st.healthCap)out.push({lvl:'red',rule:'Concentration',text:`Health care is ${(h*100).toFixed(0)}% of the fund, over the ${st.healthCap}% cap. No new health care buys.`});}
   // trading risk cap
   if(A.kind==='trade'){
-    const cap=(+st.capital[a]||0)*st.riskCapPct/100;let risk=0;
+    const cap=capL(a)*st.riskCapPct/100;let risk=0;
     for(const p of pos){if(p.bucket!=='play'&&+p.stop>0){const ref=p.price?Math.min(p.price.c,p.avg):p.avg;risk+=Math.max(0,(ref-+p.stop)*p.qty)}}
     if(cap>0)out.push({lvl:risk>cap?'red':risk>cap*.8?'amber':'ok',rule:'Risk cap',text:`Open stops risk ${money(risk,A.ccy)} of the ${money(cap,A.ccy)} cap (${st.riskCapPct}% of capital).`,risk,cap});
     if(a==='ZRPL'){
       const play=pos.filter(p=>p.bucket==='play'),gap=play.reduce((s,p)=>s+p.value*st.gapPct/100,0);
       if(play.length)out.push({lvl:gap>st.playBudget?'red':'ok',rule:'Play budget',text:`Ring-fenced catalyst trades could lose ${money(gap,A.ccy)} on a ${st.gapPct}% gap, against a ${money(st.playBudget,A.ccy)} play budget.`});
       for(const p of pos.filter(p=>p.bucket!=='play'&&(p.setup==='catalyst'||/FDA|binary/i.test(p.info.research||'')))){const g=p.value*st.gapPct/100;
-        out.push({lvl:'amber',rule:'Binary catalyst',t:p.t,text:`${p.t} is a binary catalyst trade. If the result fails and it gaps ${st.gapPct}%, you lose about ${money(g,A.ccy)}, more than the whole ${money((+st.capital[a]||0)*st.riskCapPct/100,A.ccy)} risk cap; a stop won't protect you. Options (not decided): shrink it, or move it to the ring-fenced Catalyst / play bucket (Records, Edit, type play).`})}
+        out.push({lvl:'amber',rule:'Binary catalyst',t:p.t,text:`${p.t} is a binary catalyst trade. If the result fails and it gaps ${st.gapPct}%, you lose about ${money(g,A.ccy)}, more than the whole ${money(capL(a)*st.riskCapPct/100,A.ccy)} risk cap; a stop won't protect you. Options (not decided): shrink it, or move it to the ring-fenced Catalyst / play bucket (Records, Edit, type play).`})}
     }
     const ps=pauseState(a,pos);if(ps)out.push({lvl:'red',rule:'Pause',text:ps.text,until:ps.until});
     const weak=a==='ZRPL'&&D.swing&&D.swing.market&&D.swing.market.up===false,dips=pos.filter(p=>p.bucket==='dip').length,sw=pos.filter(p=>p.bucket==='swing').length,maxD=weak?2:3;
@@ -265,7 +275,7 @@ function pauseState(a,pos){
   const l3=cl.slice(-3);if(l3.length===3&&l3.every(c=>c.gain<0)){const u=new Date(pd(l3[2].sellDate).getTime()+7*864e5);if(u>TODAY)res.push({text:`3 losses in a row. No new trades until ${iso(u)}.`,until:iso(u),why:'3 losses in a row'})}
   const l10=cl.slice(-10);if(l10.length===10){const rs=l10.map(c=>{const r1=(c.buyPrice&&c.stop&&c.buyPrice>c.stop)?(c.buyPrice-c.stop)*c.qty:null;return r1?c.gain/r1:null}).filter(x=>x!=null);
     if(rs.length>=8){const avg=rs.reduce((s,x)=>s+x,0)/rs.length;const u=new Date(pd(l10[9].sellDate).getTime()+30*864e5);if(avg<0&&u>TODAY)res.push({text:`Last 10 trades average ${avg.toFixed(2)}R. Pause for a month, until ${iso(u)}.`,until:iso(u),why:'last 10 trades below 0R'})}}
-  const cap=+S.set.capital[a]||0;if(cap>0){let eq=cap,peak=cap,peakDay=null,ddDay=null;
+  const cap=capL(a);if(cap>0){let eq=cap,peak=cap,peakDay=null,ddDay=null;
     for(const c of cl){eq+=c.gain;if(eq>peak){peak=eq;ddDay=null}else if(eq<=peak*.9&&!ddDay)ddDay=c.sellDate}
     const open=(pos||positions(a)).reduce((s,p)=>s+(p.price?(p.price.c-p.avg)*p.qty:0),0);if(cap+cl.reduce((s,c)=>s+c.gain,0)+open<=peak*.9&&!ddDay)ddDay=TODAY_ISO;
     if(ddDay){const u=addBizDays(pd(ddDay),20);if(u>TODAY)res.push({text:`Down 10% from the peak (${money(peak,ccyOf(a))}). No new trades for 20 trading days, until ${iso(u)}.`,until:iso(u),why:'10% fall from the peak'})}}
@@ -274,7 +284,7 @@ function pauseState(a,pos){
 /* checks on a trade before it is saved */
 function checksForTrade(d){
   const out=[],A=ACCTS[d.acct];if(!A||!d.t)return out;
-  const st=S.set,m=A.market,I=info(m,d.t),all=positions(),pos=all.filter(p=>p.acct===d.acct),cur=pos.find(p=>p.t===d.t),value=(+d.qty||0)*(+d.price||0),tot=Math.max(acctValue(d.acct,pos).total,A.kind==='trade'?(+st.capital[d.acct]||0):0);
+  const st=S.set,m=A.market,I=info(m,d.t),all=positions(),pos=all.filter(p=>p.acct===d.acct),cur=pos.find(p=>p.t===d.t),value=(+d.qty||0)*(+d.price||0),tot=Math.max(acctValue(d.acct,pos).total,capL(d.acct));
   if(d.side==='buy'){
     if(!A.buckets.includes(d.bucket))out.push({lvl:'red',rule:'Account purpose',text:`Pick a trade type that belongs in ${A.name}: ${A.buckets.map(b=>BUCKET[b]).join(', ')}.`});
     const other=all.filter(p=>p.t===d.t&&p.market===m&&p.acct!==d.acct);
@@ -326,7 +336,7 @@ function checksForTrade(d){
         else out.push({lvl:'ok',rule:'Risk',text:`Risk if stopped: ${money(risk,A.ccy)} (${(((+d.price-+d.stop)/+d.price)*100).toFixed(1)}% below the buy).`});
         const weak=d.acct==='ZRPL'&&D.swing&&D.swing.market&&D.swing.market.up===false;
         if(d.bucket==='swing'&&!cur){const n=pos.filter(p=>p.bucket==='swing').length;if(n>=2)out.push({lvl:'red',rule:'Swing pot',text:`Already ${n} swing trades open. The limit is 2.`})}
-        {const potPct=d.bucket==='dip'?60:40,pot=(+st.capital[d.acct]||0)*potPct/100,used=pos.filter(p=>p.bucket===d.bucket).reduce((s,p)=>s+p.cost,0);if(pot>0&&used+value>pot)out.push({lvl:'amber',rule:d.bucket==='dip'?'Dip pot':'Swing pot',text:`This takes the ${d.bucket} pot to ${money(used+value,A.ccy)}, over its ${potPct}% share (${money(pot,A.ccy)}).`})}
+        {const potPct=d.bucket==='dip'?60:40,pot=capL(d.acct)*potPct/100,used=pos.filter(p=>p.bucket===d.bucket).reduce((s,p)=>s+p.cost,0);if(pot>0&&used+value>pot)out.push({lvl:'amber',rule:d.bucket==='dip'?'Dip pot':'Swing pot',text:`This takes the ${d.bucket} pot to ${money(used+value,A.ccy)}, over its ${potPct}% share (${money(pot,A.ccy)}).`})}
         if(d.bucket==='dip'&&!cur){const dips=pos.filter(p=>p.bucket==='dip');if(dips.length>=(weak?2:3))out.push({lvl:'red',rule:'Dip rule',text:`Already ${dips.length} dip trades open. The limit is ${weak?'2 while the market is weak':'3'}.`});
           const same=I.sector&&dips.find(p=>p.info.sector===I.sector);if(same)out.push({lvl:'amber',rule:'Dip rule',text:`${same.t} is already a dip trade in the same sector. One per sector.`})}
         if(d.bucket==='dip'){const sp=(+d.price-+d.stop)/+d.price;if(sp<.05||sp>.12)out.push({lvl:'amber',rule:'Dip rule',text:`Dip stop is ${(sp*100).toFixed(1)}% below the buy. The rule keeps it between 5% and 12%.`})}
@@ -394,7 +404,7 @@ function pgHome(){
   const empty=!S.trades.length;
   const robot=!D.loaded?'Loading prices from the robot…':D.status&&D.status.lastRun?`Robot last ran ${esc(D.status.lastRun.replace('T',' ').slice(0,16))}`:'Robot data not loaded';
   return `${empty?`<div class="card note"><b>Start here.</b> Your accounts are empty. Enter your current holdings under <a href="#trade">Buy & sell</a> (one buy per holding, with the date and price you paid), or bring in your old ZRPL records under <a href="#backup">Backup & USB</a>. Then set each account's capital and cash in <a href="#rules">Rules & settings</a>.</div>`:''}
-  <div class="card"><div class="row"><h2 style="margin:0">Today, ${TODAY.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'short'})}</h2><span class="sp"></span><span class="small muted">All 4 accounts ≈ ${money(totAud,'AUD')} (PKR at ${S.set.pkrPerAud} per A$)</span></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Today, ${TODAY.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'short'})}</h2><span class="sp"></span><span class="small muted">All 4 accounts ≈ ${money(totAud,'AUD')} (rupees per A$: ${esc(fxLabel())})</span></div>
    ${todo.length?`<ul class="todo">${todo.map(c=>`<li><span class="flag f-${c.lvl}">${esc(ACCTS[c.acct].name)}${c.t?' · '+esc(c.t):''}</span> <b>${esc(c.rule)}:</b> ${esc(c.text)}</li>`).join('')}</ul>`:'<p class="small">Nothing needs action under your rules today.</p>'}
    <p class="tiny muted">${robot} · ${!D.loaded?'':D.err.length?`<span class="warn">Some robot files did not load (${esc(D.err.join('; '))}).</span>`:'Prices from '+esc(D.src||'the robot')}${staleN?` · <span class="stale">${staleN} holding${staleN>1?'s have':' has'} no fresh price, so no instruction is given for ${staleN>1?'them':'it'}.</span>`:''}</p></div>
   ${ordersCard()}
@@ -649,9 +659,9 @@ function pgEdge(){
 /* ---------------- Rules & settings */
 function pgRules(){
   const st=S.set,n=(k,l,u)=>`<div><label>${l}</label><input id="s-${k}" type="number" step="any" value="${esc(st[k])}">${u?`<div class="tiny muted">${u}</div>`:''}</div>`;
-  return `<div class="card"><h2>Accounts</h2><p class="small muted">Capital is the starting amount the risk cap uses. Cash is what is uninvested today. Holdings come from your trades and prices.</p>
-   <table><thead><tr><th>Account</th><th>Currency</th><th>Capital</th><th>Cash today</th></tr></thead><tbody>${Object.keys(ACCTS).map(a=>`<tr><td>${ACCTS[a].full}</td><td>${ACCTS[a].ccy}</td><td><input id="cap-${a}" type="number" step="any" value="${esc(st.capital[a])}"></td><td><input id="cash-${a}" type="number" step="any" value="${esc(st.cash[a])}"></td></tr>`).join('')}</tbody></table>
-   <div class="form" style="margin-top:6px">${n('pkrPerAud','Rupees per A$','For the combined total on Home')}</div></div>
+  return `<div class="card"><h2>Accounts</h2><p class="small muted">2027 capital is what each account plans to invest, in A$. The risk cap, pots and position sizes are worked out from it. Cash is optional. Both stay in this browser only and are never sent to GitHub.</p>
+   <table><thead><tr><th>Account</th><th>Trades in</th><th>2027 capital (A$)</th><th>Cash today (optional, its own currency)</th></tr></thead><tbody>${Object.keys(ACCTS).map(a=>`<tr><td>${ACCTS[a].full}</td><td>${ACCTS[a].ccy}</td><td><input id="cap-${a}" type="number" step="any" value="${esc(st.capital[a])}"></td><td><input id="cash-${a}" type="number" step="any" value="${esc(st.cash[a])}"></td></tr>`).join('')}</tbody></table>
+   <div class="form" style="margin-top:6px">${n('pkrPerAud','Rupees per A$ (fallback)','Used only when the live rate can\'t be fetched')}<div><label>Live rate</label><div class="check"><input type="checkbox" id="s-fxAuto" ${S.set.fxAuto!==false?'checked':''}><span>Fetch the rate every day</span></div><div class="tiny muted">Now using ${esc(fxLabel())}</div></div></div></div>
   <div class="card"><h2>Rules</h2><p class="note small">Rules v4 are frozen from ${FROZEN_FROM} to ${FROZEN_TO}. Changing a number below asks you to write the proposal and why; it is kept in the list underneath. The play budget and gap size are new options from the critique and are not decided.</p><div class="form">
    ${n('maxWeight','Max per holding (% of account)')}${n('healthCap','Health care cap in the SF (%)')}${n('neuCap','NEU trim level in the SF (%)','0 = off. You decide the level.')}
    ${n('starterPct','Starter size before a raise (% of account)')}${n('runwayMinQ','Raise warning when cash lasts under (quarters)')}${n('lossReview','Thesis check when down (%)')}
@@ -660,7 +670,7 @@ function pgRules(){
    ${n('playBudget','ZRPL play budget (A$ lost on a gap)')}${n('gapPct','Gap size assumed for a failed catalyst (%)')}${n('cashRate','Your cash interest rate (% a year)')}
    ${n('npmMin','Dividend: min net profit margin (%)')}${n('debtMax','Dividend: max debt to assets (%)')}${n('peDiscount','Dividend: PE below its average by (%)')}</div>
    ${S.proposals.length?`<h3 style="margin-top:10px">Written rule proposals</h3><ul class="small">${S.proposals.slice().reverse().map(p=>`<li>${esc(p.date)}: ${esc(p.changes)}. <i>${esc(p.why)}</i></li>`).join('')}</ul>`:''}
-   <div class="row" style="margin-top:10px"><button onclick="setSave()">Save settings</button><button class="sec" onclick="if(confirm('Put every rule back to the agreed defaults?')){S.set=Object.assign({},DEFAULTS,{capital:S.set.capital,cash:S.set.cash,pkrPerAud:S.set.pkrPerAud});save();route()}">Reset rules to defaults</button></div></div>
+   <div class="row" style="margin-top:10px"><button onclick="setSave()">Save settings</button><button class="sec" onclick="if(confirm('Put every rule back to the agreed defaults?')){S.set=Object.assign({},DEFAULTS,{capital:S.set.capital,cash:S.set.cash,pkrPerAud:pkrRate()});save();route()}">Reset rules to defaults</button></div></div>
   <div class="card"><h2>The rulebook in short</h2><ul class="small">
    <li><b>ZHWA SF</b>: growth picks pass Castle, Moat and Lords (rare disease also Four Walls), bought after a raise where possible; dividend payers pass the screen; dip buys in quality large caps. Health care capped.</li>
    <li><b>ZRPL</b>: v4 rules (13 Dec 2026), frozen until ${FROZEN_TO}. No off-rule trades; play ideas only in the small ring-fenced Catalyst / play bucket. Setups A (pullback), B (breakout), C (dip). ASX 100 plus VAS, A200, IOZ, STW. 40% swing pot (max 2 open), 60% dip pot (max 3 open, 2 when weak, one per sector). Stop on every trade. 4% total risk cap. Pauses: a week after 3 losses in a row, a month if the last 10 trades average under 0R, 20 trading days after a 10% fall from the peak. The 6:25am email gives the BUY orders itself (one new trade a morning); Save changes tells it what you hold and the risk left.</li>
@@ -673,6 +683,7 @@ function setSave(){const ch=[];for(const k of Object.keys(DEFAULTS)){if(typeof D
   if(ch.length&&TODAY_ISO<FROZEN_TO){const why=prompt(`Rules are frozen until ${FROZEN_TO}. Write the proposal: why change ${ch.map(c=>c[0]+' '+c[1]+' to '+c[2]).join(', ')}? (Cancel keeps the rules as they are.)`,'');
     if(!why||!why.trim()){route();return}S.proposals.push({date:TODAY_ISO,changes:ch.map(c=>c[0]+' '+c[1]+' to '+c[2]).join(', '),why:why.trim()})}
   for(const k of Object.keys(DEFAULTS)){if(typeof DEFAULTS[k]!=='number')continue;const e=$('#s-'+k);if(e&&e.value!==''&&!isNaN(+e.value))S.set[k]=+e.value}
+  S.set.fxAuto=$('#s-fxAuto').checked;if(S.set.fxAuto)S.meta.fx=null;
   for(const a of Object.keys(ACCTS)){S.set.capital[a]=+$('#cap-'+a).value||0;S.set.cash[a]=+$('#cash-'+a).value||0}save();alert('Saved.');route()}
 
 /* ---------------- Backup & USB */
@@ -690,6 +701,10 @@ function pgBackup(){
   <div class="card"><h2>Bring in your old ZRPL records</h2>
    ${oldN?`<p class="small">This browser has ${oldN} trade${oldN>1?'s':''} and ${(old.divs||[]).length} dividend${(old.divs||[]).length===1?'':'s'} from the old ZRPL app.</p><button onclick="importOld(LS.get('zrpl.records',{}))">Import them into ZRPL</button>`:`<p class="small">No old ZRPL records found in this browser. If you made a backup in the old app (a file named <code>ZRPL-records-backup-….json</code>), load it here.</p>`}
    <label class="btn sec" style="margin-top:6px;color:#1f3b6e">Load an old ZRPL backup file<input type="file" accept=".json" style="display:none" onchange="importOldFile(this.files[0])"></label></div>
+  <div class="card"><h2>Import holdings from your share CSV</h2>
+   <p class="small">Choose your "Share data all owners" CSV. It is read inside this browser only: nothing is uploaded, and the public site never sees it. Only the Holdings section is used, for your 4 accounts (ZHWA SF CDIA 6605, ZRPL Stake, ZR AKD RDA CNRP1343, ZR AKD CKHI3900). Other owners and accounts are skipped.</p>
+   <label class="btn" style="margin:0;color:#fff">Choose the CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="csvHoldings(this.files[0])"></label>
+   <div id="csv-out" class="small" style="margin-top:8px"></div></div>
   <div class="card"><h2>GitHub connection (for the morning email)</h2>
    <p class="small">Only ZRPL's open trades go to GitHub: tickers, entry, stop, take-profits, time limit, risk left and any pause. Never share counts or costs. The token is the same one the old app used; it stays in this browser.</p>
    <div class="form"><div><label>GitHub user</label><input value="${esc(GH.owner||'')}" onchange="ghSet('owner',this.value.trim())"></div><div><label>Repository</label><input value="${esc(GH.repo||'')}" onchange="ghSet('repo',this.value.trim())"></div>
@@ -714,6 +729,38 @@ function importOld(o){
   for(const d of (o&&o.divs)||[]){const id='old-'+(d.id||rid());if(S.divs.some(x=>x.id===id))continue;S.divs.push({id,acct:'ZRPL',date:d.date,t:String(d.t||'').toUpperCase(),amount:+d.amount||+d.cash||0,franking:+d.franking||+d.fr||0});dn++}
   if(n)S.meta.watchDirty=true;save();alert(`Imported ${n} trade${n===1?'':'s'} and ${dn} dividend${dn===1?'':'s'} into ZRPL. Check each one's type and stop under Records.`);location.hash='#records/ZRPL';route()}
 function importOldFile(f){if(!f)return;f.text().then(x=>{try{const j=JSON.parse(x);importOld(j)}catch(e){alert('That file could not be read.')}})}
+/* ---------------- CSV holdings import (browser only) */
+const CSV_ACCT=[[/ZHWA SF CDIA/i,'ZHWA'],[/^ZRPL Stake/i,'ZRPL'],[/AKD RDA CNRP1343/i,'RDA'],[/AKD CKHI3900/i,'AKD']];
+function csvRows(txt){const out=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+let CSV_PENDING=null;
+function csvHoldings(file){if(!file)return;file.text().then(txt=>{
+  const rows=csvRows(txt.replace(/^\ufeff/,''));let hdr=null;const found=[];
+  for(const r of rows){if(r[0]==='Section'){hdr=r;continue}
+    if(r[0]!=='Holdings'||!hdr||hdr[1]!=='Account')continue;
+    const o={};hdr.forEach((h,i)=>o[h]=r[i]);const m=CSV_ACCT.find(([re])=>re.test(o.Account||''));if(!m)continue;
+    const a=m[1],qty=+o.Quantity,avgAud=+o['Average cost per unit (AUD)'];if(!(qty>0)||!(avgAud>0))continue;
+    const pk=ACCTS[a].ccy==='PKR';
+    found.push({acct:a,t:String(o.Code||'').trim().toUpperCase(),qty,price:pk?r2(avgAud*pkrRate()):avgAud,date:o['First bought']||TODAY_ISO,last:+o['Last price']||null,lastD:o['Price date']||'',pk})}
+  CSV_PENDING=found;
+  const by=a=>found.filter(x=>x.acct===a);
+  const zr=S.trades.filter(t=>t.acct==='ZRPL').length;
+  $('#csv-out').innerHTML=found.length?`<p>Found ${found.length} holdings: ${Object.keys(ACCTS).map(a=>`${ACCTS[a].name} ${by(a).length}`).join(', ')}.</p>
+   <table><thead><tr><th>Account</th><th>Share</th><th class="num">Qty</th><th class="num">Avg cost</th><th>First bought</th></tr></thead><tbody>${found.map(x=>`<tr><td>${ACCTS[x.acct].name}</td><td>${esc(x.t)}</td><td class="num">${x.qty.toLocaleString()}</td><td class="num">${px(x.price)}${x.pk?' <span class="tiny muted">(from A$ at '+pkrRate()+')</span>':''}</td><td>${esc(x.date)}</td></tr>`).join('')}</tbody></table>
+   <p class="tiny muted">Each holding becomes one buy at its average cost, dated when first bought. PSX costs are in A$ in the CSV, so they are converted at your rupee rate (${pkrRate()}); fix any under Records. Set each holding's type under Records afterwards.${zr?` ZRPL already has ${zr} trades in this app, so ZRPL holdings from the CSV are skipped (check TTX: the CSV says ${(by('ZRPL').find(x=>x.t==='TTX')||{}).qty||'–'} shares).`:''}</p>
+   <button onclick="csvApply()">Replace ZHWA SF, RDA and AKD holdings with these${zr?'':' (and ZRPL)'}</button>`:'<p class="bad">No holdings for your 4 accounts were found in that file.</p>'})}
+function csvApply(){const F=CSV_PENDING||[];if(!F.length)return;const zr=S.trades.some(t=>t.acct==='ZRPL');
+  const accts=['ZHWA','RDA','AKD'].concat(zr?[]:['ZRPL']);
+  const drop=S.trades.filter(t=>accts.includes(t.acct)).length;
+  if(drop&&!confirm(`This removes the ${drop} trade${drop>1?'s':''} already recorded in ${accts.map(a=>ACCTS[a].name).join(', ')} and puts in the CSV holdings. Continue?`))return;
+  S.trades=S.trades.filter(t=>!accts.includes(t.acct));const c=new Date().toISOString();let n=0;
+  for(const x of F){if(!accts.includes(x.acct))continue;const A=ACCTS[x.acct];
+    S.trades.push({id:'csv-'+x.acct+'-'+x.t+'-'+n,acct:x.acct,date:x.date,t:x.t,side:'buy',qty:x.qty,price:x.price,fee:0,bucket:A.kind==='long'?'growth':'swing',why:'Holding brought in from the share CSV ('+TODAY_ISO+')',source:'share CSV',created:c,flags:[]});n++;
+    if(x.pk&&x.last){const k=keyOf('PSX',x.t),cur=S.prices[k];if(!cur||String(cur.d)<x.lastD)S.prices[k]={c:x.last,d:x.lastD}}}
+  if(!zr&&F.some(x=>x.acct==='ZRPL'))S.meta.watchDirty=true;
+  save();alert(`Brought in ${n} holdings. Next: open each account, set each holding's type (growth, dividend, dip or swing) under Records, then download a backup.`);location.hash='#home';route()}
 function addHandoverTrades(){const c=new Date().toISOString(),src='ZRPL handover 20 Dec 2026';
   S.trades.push({id:'ho-tpw-b',acct:'ZRPL',date:'2026-12-15',t:'TPW',side:'buy',qty:1660,price:6.02,fee:3,bucket:'dip',setup:'dip',why:'Dip trade',source:src,created:c,flags:[]},
     {id:'ho-tpw-s',acct:'ZRPL',date:'2026-12-15',t:'TPW',side:'sell',qty:1660,price:6.24,fee:3,why:'Took the profit',source:src,created:c,flags:[]},
@@ -786,7 +833,7 @@ function disciplineCard(pos){
   const m=D.swing&&D.swing.market,gapTo200=m&&m.c&&m.sma200?m.c/m.sma200-1:null;
   return `<div class="card"><h3>Discipline and edge</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="small"><b>Off-rule trades since ${FROZEN_FROM}:</b> <span class="${off.length?'bad':'ok'}">${off.length}</span><br>Clean since ${esc(cleanFrom)} (${Math.max(0,days(pd(cleanFrom)))} days). Goal: none until ${FROZEN_TO}. Play ideas go in the ring-fenced bucket.</div>
-   <div class="small"><b>Whole A$${(cap/1000).toFixed(0)}k since ${ZRPL_START}:</b> <span class="${ret>=0?'ok':'bad'}">${pct(ret)}</span> (${money(realised+unreal,'AUD')})<br>VAS ${pct(vasRet)} · cash interest at ${st.cashRate}% would be ${pct(cash)} · now invested ${invested==null?'–':(invested*100).toFixed(0)+'%'}</div>
+   <div class="small"><b>Whole ${money(cap,'AUD',0)} since ${ZRPL_START}:</b> <span class="${ret>=0?'ok':'bad'}">${pct(ret)}</span> (${money(realised+unreal,'AUD')})<br>VAS ${pct(vasRet)} · cash interest at ${st.cashRate}% would be ${pct(cash)} · now invested ${invested==null?'–':(invested*100).toFixed(0)+'%'}</div>
    <div class="small"><b>Closed trades:</b> ${n}<br>30 to judge you against the robot (${Math.min(n,30)}/30). About 100, or the backtest, to judge the edge (${Math.min(n,100)}/100).</div>
    ${gapTo200!=null?`<div class="small"><b>Market filter:</b> VAS is ${pct(gapTo200)} ${gapTo200>=0?'above':'below'} its 200-day average.${Math.abs(gapTo200)<0.01?' <span class="warn">Within 1%, so weak/strong sizing can flip day to day.</span>':''}</div>`:''}
   </div></div>`}
@@ -803,7 +850,7 @@ function stakeCard(){return `<div class="card"><h3>Stake reminders</h3><ul class
 
 /* ---------------- start */
 renderSaveBar();route();
-loadData().then(()=>loadBacktest()).then(route);
+Promise.all([loadData().then(()=>loadBacktest()),loadFx()]).then(route);
 </script>
 </body>
 </html>
