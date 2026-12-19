@@ -1,1 +1,18 @@
-{"updated":"2026-12-12","note":"Swing stop/target alerts only - no shares or costs.","trades":[]}
+{
+ "updated": "2026-12-20",
+ "note": "Swing/dip holdings for the morning email: prices and dates only - no shares or costs.",
+ "trades": [
+  {
+   "t": "TTX",
+   "status": "held",
+   "entry": 5.1,
+   "stop": 4.5,
+   "target": null,
+   "timeStop": "2027-01-08",
+   "half": false,
+   "kind": "swing"
+  }
+ ],
+ "riskLeft": 900,
+ "pause": false
+}
