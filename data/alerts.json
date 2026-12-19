@@ -67,9 +67,20 @@
   "ann:2924-03175563-2A1717387": 1,
   "ladnear:NEU:0": 1,
   "swingscan:2026-12-17": 1,
-  "swingscan:2026-12-18": 1
+  "swingscan:2026-12-18": 1,
+  "overdue:dxb-c1": 1
  },
  "log": [
+  {
+   "at": "2026-12-20T09:48+11:00",
+   "items": [
+    {
+     "key": "overdue:dxb-c1",
+     "text": "**DXB** catalyst date has passed without being marked done: New licensing deals (was Rolling). Check for news or a delay.",
+     "level": "action"
+    }
+   ]
+  },
   {
    "at": "2026-12-18T19:12+11:00",
    "items": [
