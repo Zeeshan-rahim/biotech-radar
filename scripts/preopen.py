@@ -152,6 +152,9 @@ def plan_buy(su, e, s):
         stop = limit * (su['stop'] / c if su.get('stop') else 1 - s['dipStopPct'] / 100)   # same % as the setup (2.75 x daily move)
         tp = limit * (1 + (su.get('tp1Pct') or s['dipTakePct']) / 100)
         tp2 = limit * (1 + (su.get('tp2Pct') or s['dipStretchPct']) / 100)
+        if s.get('dipExitR', True):                          # rules v4: the larger of +5% and 1R, then +10% and 2R
+            r1 = limit - stop
+            tp, tp2 = max(tp, limit + r1), max(tp2, limit + 2 * r1)
     else:
         limit = min(su.get('limit') or c, max(e['est'], c))  # pullback/breakout: up to the planned limit
         chase = su.get('limit') or c
@@ -225,7 +228,7 @@ def my_orders(watch, quotes, setups, ests, news, today, s):
             est = e['est'] if e else close
             o = {'t': t, 'act': 'hold', 'stop': stop, 'target': tg}
             if not close:
-                o['note'] = 'No price last night — nothing to change.'
+                o['note'] = (f"Not in the evening scan — keep your Stake stop order at A${stop:g} in place." if stop else 'No price last night — nothing to change.')
             elif stop and close <= stop:
                 o.update(act='sell-all', limit=sell_px(close, est), note=f"Closed A${close:g}, at or below your stop A${stop:g}. If your Stake stop order has not sold it: cancel it, then Limit SELL ALL at {money(sell_px(close, est))}, Good for day.")
             elif w.get('timeStop') and today.isoformat() >= w['timeStop']:
@@ -245,9 +248,76 @@ def my_orders(watch, quotes, setups, ests, news, today, s):
     return orders
 
 
+SETUP_ORDER = {'dip': 0, 'pullback': 1, 'breakout': 2}
+
+
+def rule_buys(setups, items, watch, wfile, sw, uni, s):
+    """Setups that pass every rule become YOUR buy orders (20 Dec 2026: no evening planning needed).
+    Same limits as the plan form: one new trade a morning, max open per pot, one dip per sector,
+    the 4% total-risk budget left after your open trades (riskLeft from the app), pauses."""
+    it = {i['t']: i for i in items}
+    held = [w for w in watch if (w.get('status') or 'plan') == 'held']
+    planned = {w['t'] for w in watch if (w.get('status') or 'plan') == 'plan'}
+    weak = (sw.get('market') or {}).get('up') is False
+    n_dip = sum(1 for w in held if w.get('kind') == 'dip')
+    n_sw = len(held) - n_dip
+    max_dip = int(s.get('dipMaxOpenWeak', 2) if weak else s.get('dipMaxOpen', 3))
+    max_sw = int(s.get('maxOpen', 2))
+    sec = lambda t: (uni.get(t) or {}).get('sector')
+    dip_secs = {sec(w['t']) for w in held if w.get('kind') == 'dip'} - {None}
+    risk_left = wfile.get('riskLeft')
+    pause = wfile.get('pause')
+    buys, skipped = [], []
+    cands = sorted([x for x in setups if x['t'] not in planned and x['t'] not in {w['t'] for w in held}],
+                   key=lambda x: SETUP_ORDER.get(x['type'], 9))
+    for su in cands:
+        t, kind = su['t'], su['type']
+        i = it.get(t) or {}
+        pl = i.get('plan') or {}
+        why = None
+        if pause:
+            why = f'pause in force ({pause})'
+        elif any(n['sensitive'] for n in i.get('news') or []):
+            why = 'price-sensitive announcement since the close'
+        elif not pl.get('limit') or not pl.get('stop') or pl['limit'] <= pl['stop']:
+            why = 'no usable price'
+        elif 'skip' in (pl.get('note') or '') or 'no trade today' in (pl.get('note') or ''):
+            why = pl['note'].rstrip('.').lower()
+        elif kind == 'dip' and n_dip >= max_dip:
+            why = f'already {n_dip} dip{"s" if n_dip != 1 else ""} open (max {max_dip}{" in a weak market" if weak else ""})'
+        elif kind != 'dip' and n_sw >= max_sw:
+            why = f'already {n_sw} swing trade{"s" if n_sw != 1 else ""} open (max {max_sw})'
+        elif kind == 'dip' and s.get('dipOnePerSector', True) and sec(t) in dip_secs:
+            why = 'you already hold a dip in this sector'
+        elif buys:
+            why = 'one new trade a morning — this one is next in line'
+        if not why:
+            rps = pl['limit'] - pl['stop']
+            full = int(pl.get('shares') or 0)
+            qty = min(full, int(risk_left // rps)) if risk_left is not None else full
+            min_val = s.get('dipSizeMin', 5000) if kind == 'dip' else s.get('minTradeValue', 5000)
+            if qty <= 0 or (qty < full and qty * pl['limit'] < min_val * 0.95):
+                why = (f'not enough risk budget left (A${risk_left:,.0f} of the 4% limit free; this trade needs about A${min_val / pl["limit"] * rps:,.0f})'
+                       if risk_left is not None else 'trade would be under the minimum size')
+            else:
+                buys.append({'t': t, 'act': 'buy', 'rule': True, 'type': kind, 'limit': pl['limit'], 'chase': pl.get('chase'), 'qty': qty,
+                             'stop': pl['stop'], 'target': pl.get('tp'), 'target2': pl.get('tp2'), 'risk': round(qty * rps),
+                             'why': su.get('why', ''), 'note': pl.get('note') or '', 'riskKnown': risk_left is not None,
+                             'timeDays': s.get('dipDays', 20) if kind == 'dip' else s.get('timeStopDays', 15)})
+                if kind == 'dip':
+                    n_dip += 1
+                    dip_secs.add(sec(t))
+                else:
+                    n_sw += 1
+                continue
+        skipped.append({'t': t, 'type': kind, 'why': why})
+    return buys, skipped
+
+
 def run(U, today, now):
     sw = U.load('swing.json', {}) or {}
-    watch = (U.load('swing_watch.json', {}) or {}).get('trades') or []
+    wfile = U.load('swing_watch.json', {}) or {}
+    watch = wfile.get('trades') or []
     robot = U.load('swing_robot.json', {}) or {}
     uni = {x['t']: x for x in ((U.load('universe.json', {}) or {}).get('stocks') or [])}
     cfg = U.load('config.json', {}) or {}
@@ -299,10 +369,12 @@ def run(U, today, now):
             it.setdefault('kind', 'hold')
         items.append(it)
     orders = my_orders(watch, quotes, setups, ests, news_by, today, s)
+    rbuys, rskip = rule_buys(setups, items, watch, wfile, sw, uni, s)
+    orders = rbuys + orders
     out = {'date': today.isoformat(), 'at': now.isoformat(timespec='minutes'), 'scanDay': scan_day,
            'overnight': {k: {'label': v['label'], 'chg': round(v['chg'], 5), 'src': v['src']} for k, v in ov.items() if not k.startswith('us:')},
-           'items': items, 'orders': orders,
-           'ideas': [x['t'] for x in setups if x['t'] not in mine]}
+           'items': items, 'orders': orders, 'skipped': rskip, 'weak': (sw.get('market') or {}).get('up') is False,
+           'riskLeft': wfile.get('riskLeft'), 'pause': wfile.get('pause')}
     U.save('preopen.json', out)
     return items, out
 
@@ -335,7 +407,21 @@ def email_body(out, page):
     for o in orders:
         i = est.get(o['t']) or {}
         e_txt = f" · likely open {money(i.get('est'))} ({money(i.get('lo'))}–{money(i.get('hi'))})" if i.get('est') else ''
-        if o['act'] == 'buy':
+        if o['act'] == 'buy' and o.get('rule'):
+            n += 1
+            kind = {'dip': 'dip', 'pullback': 'pullback (setup A)', 'breakout': 'breakout (setup B)'}.get(o['type'], o['type'])
+            tp = f"half at **{money(o['target'])}**" + (f", the rest at **{money(o['target2'])}**" if o.get('target2') else ', then the rest by the plan')
+            L += ['', f"### {n}. BUY {o['t']} — {kind}{e_txt}",
+                  f"- Why: {o['why']}.",
+                  f"- Stake: **Buy → Limit → {money(o['limit'])} → {o['qty']:,} shares → Good for day** (about A${o['qty'] * o['limit']:,.0f}). Don’t raise the limit; if it opens above {money(o['chase'])} it won’t fill — that’s fine.",
+                  f"- **As soon as it has filled** (check between patients): Sell → **Stop** → **{money(o['stop'])}** → all {o['qty']:,} shares → **Good till cancelled, 30 days**. Risk if stopped: about A${o['risk']:,}.",
+                  f"- Take profit: {tp}. Time limit: sell after {o['timeDays']} trading days if neither is hit.",
+                  '- Tonight: record the fill in Buy & Sell (bucket ' + ('Dip' if o['type'] == 'dip' else 'Swing') + '), then press Save changes.']
+            if not o.get('riskKnown'):
+                L.append('- ⚠️ Sized at the full rule size: the site has not yet told the robot your open trades. Open the site tonight and press Save changes once.')
+            if o.get('note'):
+                L.append(f"- {o['note']}")
+        elif o['act'] == 'buy':
             n += 1
             L += ['', f"### {n}. BUY {o['t']} (your plan){e_txt}",
                   f"- Stake: **Buy → Limit → A${o['limit']:g} → {(str(o['qty']) + ' shares') if o.get('qty') else 'quantity from your plan'} → Good for day**",
@@ -350,8 +436,10 @@ def email_body(out, page):
     holds = [o for o in orders if o['act'] == 'hold']
     if holds:
         L += ['', '**Your holdings — no action:** ' + ' · '.join(f"{o['t']} ({o.get('note', '')})" for o in holds)]
-    if out.get('ideas'):
-        L += ['', f"Robot-only ideas (you didn’t plan them — no action; the robot paper-trades them): {', '.join(out['ideas'])}"]
+    if out.get('skipped'):
+        L += ['', '**Also qualified, but not for you today:** ' + ' · '.join(f"{x['t']} ({x['why']})" for x in out['skipped'])]
+    if out.get('riskLeft') is not None:
+        L += ['', f"Risk budget: A${out['riskLeft']:,.0f} of your 4% limit was free before today’s orders" + (' · market weak (VAS under its 200-day average): half-size dips, max 2 open' if out.get('weak') else '') + '.']
     L += ['', 'Rules: limit orders only · never raise a buy limit · a fill means a stop order the same day, as soon as you see it (Stake can’t hold a stop and a take-profit on the same shares — split the parcel when selling half) · '
           'if this email is late, use last night’s plan prices.', '', f'Site (evening): {page}']
     return '\n'.join(L)

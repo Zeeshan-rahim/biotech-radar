@@ -429,11 +429,56 @@ def test_preopen():
     assert o['PLS']['act'] == 'skip' and 'Price-sensitive' in o['PLS']['note'], o['PLS']
     assert o['CBA']['act'] == 'sell-half' and 'cancel the stop' in o['CBA']['note'] and 'A$152' in o['CBA']['note'], o['CBA']
     assert o['WOW']['act'] == 'sell-all' and 'Time limit' in o['WOW']['note'], o['WOW']
-    assert out['ideas'] == ['BXB'], out['ideas']
+    assert o['BXB']['act'] == 'buy' and o['BXB'].get('rule') and o['BXB']['qty'] > 0, o['BXB']
     body = PO.email_body(out, 'https://x/')
     assert 'Buy → Limit → A$38.42 → 160 shares → Good for day' in body and 'SELL HALF CBA' in body and 'do not buy today' in body, body
     print(body)
     print('preopen tests ok')
+
+
+def test_rule_buys():
+    """20 Dec 2026: setups that pass every rule become your BUY orders (real 18 Dec scan: STO dip, TNE/AMP pullbacks; TTX held)."""
+    import tempfile
+    from datetime import date as D, datetime as DT
+    import update as U, preopen as PO
+    U.DATA = tempfile.mkdtemp()
+    U.yget = lambda url: (_ for _ in ()).throw(ValueError('offline'))
+    U.STOOQ_KEY = None
+    U.fetch_announcements = lambda t: []
+    U.save('universe.json', {'stocks': [{'t': 'STO', 'name': 'Santos', 'sector': 'energy'}, {'t': 'TNE', 'name': 'Technology One', 'sector': 'it'},
+                                        {'t': 'AMP', 'name': 'AMP', 'sector': 'financials'}, {'t': 'WDS', 'name': 'Woodside', 'sector': 'energy'}]})
+    scan = {'scanDay': '2026-12-18', 'market': {'up': False, 'c': 109.08, 'sma200': 109.61},
+            'quotes': {'STO': {'c': 9.2, 'atr': 0.3}, 'TNE': {'c': 30.57, 'atr': 0.9}, 'AMP': {'c': 2.04, 'atr': 0.05}},
+            'setups': [{'t': 'TNE', 'type': 'pullback', 'why': 'Pullback', 'entry': 30.57, 'limit': 30.57, 'stop': 28.7, 'target': 34.31, 'shares': 132},
+                       {'t': 'STO', 'type': 'dip', 'why': 'Dip: fell 9.9%', 'entry': 9.2, 'stop': 8.35, 'target': 10.05, 'shares': 542},
+                       {'t': 'AMP', 'type': 'pullback', 'why': 'Pullback', 'entry': 2.04, 'limit': 2.08, 'stop': 1.915, 'target': 2.29, 'shares': 1999}]}
+    U.save('swing.json', scan)
+    ttx = {'t': 'TTX', 'status': 'held', 'kind': 'swing', 'entry': 5.1, 'stop': 4.2, 'target': 10.6, 'timeStop': '2027-09-30'}
+    # A) A$585 of risk left: the dip comes first and fits (542 x 0.85 = A$461); the others wait (one a morning)
+    U.save('swing_watch.json', {'riskLeft': 585, 'pause': None, 'trades': [ttx]})
+    _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
+    buys = [o for o in out['orders'] if o.get('rule')]
+    assert [b['t'] for b in buys] == ['STO'] and buys[0]['qty'] == 542 and buys[0]['risk'] <= 585, buys
+    sk = {x['t']: x['why'] for x in out['skipped']}
+    assert 'one new trade' in sk['TNE'] and 'one new trade' in sk['AMP'], sk
+    body = PO.email_body(out, 'https://x/')
+    assert '1 order to place' in body and 'BUY STO — dip' in body and '542 shares' in body and 'A$10.05' in body and 'A$10.90' in body and 'Stop** → **A$8.35' in body and 'TTX' in body, body
+    # B) only A$200 left: the dip is cut below the minimum size -> skipped with the reason; nothing to buy
+    U.save('swing_watch.json', {'riskLeft': 200, 'trades': [ttx]})
+    _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
+    assert not [o for o in out['orders'] if o.get('rule')], out['orders']
+    assert 'risk budget' in {x['t']: x['why'] for x in out['skipped']}['STO']
+    # C) a dip already open in energy (WDS): STO skipped for the sector, TNE (pullback) is bought instead
+    U.save('swing_watch.json', {'riskLeft': 1500, 'trades': [{'t': 'WDS', 'status': 'held', 'kind': 'dip', 'entry': 30, 'stop': 28}]})
+    _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
+    assert [o['t'] for o in out['orders'] if o.get('rule')] == ['TNE'], out['orders']
+    assert 'sector' in {x['t']: x['why'] for x in out['skipped']}['STO']
+    # D) pause in force: nothing bought
+    U.save('swing_watch.json', {'riskLeft': 1500, 'pause': '3 losses in a row — one-week pause', 'trades': []})
+    _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
+    assert not [o for o in out['orders'] if o.get('rule')] and all('pause' in x['why'] for x in out['skipped'])
+    print(body)
+    print('rule buy tests ok')
 
 
 if __name__ == '__main__':
@@ -442,5 +487,6 @@ if __name__ == '__main__':
     test_robot()
     test_price_fallback()
     test_preopen()
+    test_rule_buys()
     test_entry_checks()
     test_preopen_empty()
