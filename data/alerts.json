@@ -68,9 +68,25 @@
   "ladnear:NEU:0": 1,
   "swingscan:2026-12-17": 1,
   "swingscan:2026-12-18": 1,
-  "overdue:dxb-c1": 1
+  "overdue:dxb-c1": 1,
+  "ann:2924-03177004-2A1718063": 1
  },
  "log": [
+  {
+   "at": "2026-12-21T10:22+11:00",
+   "items": [
+    {
+     "key": "ann:2924-03177004-2A1718063",
+     "text": "**CU6** price-sensitive: Clarity in-licenses a chelator technology for alpha-emitters (2026-12-21). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177004-2A1718063?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "1 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-20T09:48+11:00",
    "items": [
