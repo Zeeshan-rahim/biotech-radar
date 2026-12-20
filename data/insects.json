@@ -1,0 +1,1584 @@
+{
+ "updated": "2026-12-20T02:30",
+ "asOf": "2026-12-20",
+ "rules": "Drug in Phase 3, or Phase 2 finishing within 6 months; device with a pending FDA/TGA/CE submission (approval possible within about 6 months). Promises and staff costs: check in the growth tracker.",
+ "screened": 67,
+ "candidates": 14,
+ "companies": [
+  {
+   "t": "ACW",
+   "name": "Actinogen",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT06125951",
+     "title": "Effect of 10 mg Xanamem on Dementia Due to Alzheimer's Disease",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2026-09-22",
+     "cond": "Dementia Moderate, Dementia, Mild, Alzheimer Disease",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 6,
+   "candidate": true
+  },
+  {
+   "t": "ATX",
+   "name": "Amplia Therapeutics",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT05355298",
+     "title": "ACCENT: AMP945 in Combination With Nab-paclitaxel and Gemcitabine for Treatment of Pancreatic Cancer",
+     "phase": "2",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2027-02-01",
+     "cond": "Pancreatic Cancer, PDAC, Pancreatic Ductal Adenocarcinoma",
+     "why": "Phase 2 finishing 2027-02-01"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 2 finishing 2027-02-01",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 2,
+   "candidate": true
+  },
+  {
+   "t": "CHM",
+   "name": "Chimeric Therapeutics",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT06055439",
+     "title": "A Phase 1/2 Study to Evaluate CHM-2101, an Autologous Cadherin 17 Chimeric Antigen Receptor (CAR) T Cell Therapy",
+     "phase": "2",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2026-12-31",
+     "cond": "Neuroendocrine Tumors, Colorectal Cancer, Gastric Cancer",
+     "why": "Phase 2 finishing 2026-12-31"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 2 finishing 2026-12-31",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 2,
+   "candidate": true
+  },
+  {
+   "t": "CSL",
+   "name": "CSL",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT07080905",
+     "title": "Phase 3, Open-label, Single-dose Study of CSL222 in Adolescent Male Subjects (≥ 12 to < 18 Years of Age) With Severe or Moderately Severe Hemophilia B",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2033-07-21",
+     "cond": "Hemophilia B",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06617897",
+     "title": "Phase 3 Study of Fibrinogen Concentrate (CSL511) in Subjects With Pseudomyxoma Peritonei Undergoing Cytoreductive Surgery",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2027-06-30",
+     "cond": "Acquired Fibrinogen Deficiency",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06399289",
+     "title": "Recombinant Fusion Protein Linking Coagulation Factor IX With Albumin (rIX-FP) in Chinese Subjects With Hemophilia B Previously Treated With FIX Therapy",
+     "phase": "3",
+     "status": "COMPLETED",
+     "pcd": "2026-07-07",
+     "cond": "Hemophilia B",
+     "why": "Phase 3 finished 2026-07-07"
+    },
+    {
+     "nct": "NCT06738485",
+     "title": "Recombinant Single-chain Factor VIII (rVIII-SingleChain) in Chinese Participants With Hemophilia A Previously Treated With FVIII Products",
+     "phase": "3",
+     "status": "COMPLETED",
+     "pcd": "2026-09-23",
+     "cond": "Congenital Hemophilia A",
+     "why": "Phase 3 finished 2026-09-23"
+    },
+    {
+     "nct": "NCT06003387",
+     "title": "Efficacy and Safety of CSL222 (Etranacogene Dezaparvovec) Gene Therapy in Adults With Hemophilia B With Pretreatment Adeno-associated Virus Serotype 5 (AAV5) Ne",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2028-10-04",
+     "cond": "Hemophilia B",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 73,
+   "candidate": true
+  },
+  {
+   "t": "CU6",
+   "name": "Clarity Pharmaceuticals",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT04868604",
+     "title": "64Cu-SAR-bisPSMA and 67Cu-SAR-bisPSMA for Identification and Treatment of PSMA-expressing Metastatic Castrate Resistant Prostate Cancer (SECuRE)",
+     "phase": "2",
+     "status": "RECRUITING",
+     "pcd": "2026-09",
+     "cond": "Prostatic Neoplasms, Castration-Resistant",
+     "why": "Phase 2 finished 2026-09"
+    },
+    {
+     "nct": "NCT06056830",
+     "title": "Positron Emission Tomography Using 64Cu-SAR-bisPSMA in Participants With High-risk Prostate Cancer Prior to Radical Prostatectomy",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2026-09",
+     "cond": "Prostate Cancer, Prostatic Neoplasms",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06970847",
+     "title": "64Cu-SAR-bisPSMA Positron Emission Tomography: A Phase 3 Study of Participants With Biochemical Recurrence of Prostate Cancer",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2026-12-31",
+     "cond": "Prostate Cancer, Prostate Cancer Patients With Detectable PSA Following Prostatectomy, Prostate Cancer Recurrent",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 2 finished 2026-09",
+    "staffShare": null,
+    "promisesKept": 1.0
+   },
+   "allTrials": 11,
+   "candidate": true
+  },
+  {
+   "t": "CUV",
+   "name": "Clinuvel",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT06109649",
+     "title": "A Study to Compare the Efficacy and Safety of SCENESSE and Narrow-Band Ultraviolet (NB-UVB) Light Versus NB-UVB Light Alone in Patients With Vitiligo",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2025-12",
+     "cond": "Vitiligo",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 23,
+   "candidate": true
+  },
+  {
+   "t": "DXB",
+   "name": "Dimerix",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT05183646",
+     "title": "A Study of the Efficacy and Safety of DMX-200 in Patients With FSGS Who Are Receiving an ARB",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2029-12",
+     "cond": "FSGS",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": 0.67
+   },
+   "allTrials": 3,
+   "candidate": true
+  },
+  {
+   "t": "LTR",
+   "name": "Lumos",
+   "kind": "device",
+   "trials": [
+    {
+     "nct": "NCT06948214",
+     "title": "Phase 3 Study of LUM-201 in Children With Growth Hormone Deficiency",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2027-12",
+     "cond": "Growth Hormone Deficiency (GHD)",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07129759",
+     "title": "Phase 3 Long Term Safety Extension Study of LUM-201 in Children With Growth Hormone Deficiency",
+     "phase": "3",
+     "status": "NOT_YET_RECRUITING",
+     "pcd": "2030-02",
+     "cond": "Growth Hormone Deficiency (GHD)",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 24,
+   "candidate": true
+  },
+  {
+   "t": "MSB",
+   "name": "Mesoblast",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT07568535",
+     "title": "A Randomized, Double-Blind, Placebo-Controlled, Multicenter Phase III Trial of Remestemcel-L-rknd Added to Ruxolitinib for Grade III-IV Steroid-Refractory Acute",
+     "phase": "3",
+     "status": "NOT_YET_RECRUITING",
+     "pcd": "2028-02-28",
+     "cond": "GVHD - Graft-Versus-Host Disease",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06325566",
+     "title": "Efficacy and Safety of Rexlemestrocel-L Combined With HA* in Participants With Moderate to Severe Chronic Low Back Pain",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2027-07",
+     "cond": "Degenerative Disc Disease",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 39,
+   "candidate": true
+  },
+  {
+   "t": "NEU",
+   "name": "Neuren",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT07281079",
+     "title": "A Study of NNZ-2591 in Pediatric Participants With Phelan-McDermid Syndrome",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2027-10-31",
+     "cond": "Phelan-McDermid Syndrome",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07593391",
+     "title": "An Open-label Study of NNZ-2591 in Pediatric Participants With Phelan-McDermid Syndrome",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2028-10-29",
+     "cond": "Phelan-McDermid Syndrome",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": [
+     {
+      "date": "2026-11-27",
+      "headline": "Neuren updates on Pitt Hopkins Phase 3 development program",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03167692-2A1713364?access_token=83ff96335c2d45a094df02a206a39ff4"
+     }
+    ]
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": 1.0
+   },
+   "allTrials": 15,
+   "candidate": true
+  },
+  {
+   "t": "PAR",
+   "name": "Paradigm Biopharmaceuticals",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT04809376",
+     "title": "Treatment Effects of Subcutaneous Injections of Pentosan Polysulfate Sodium vs Placebo in Participants With Knee OA Pain",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2024-10-15",
+     "cond": "Osteoarthritis, Knee",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06917404",
+     "title": "A Study to Investigate the Treatment Effect of Subcutaneous Injections of Pentosan Polysulfate Sodium Compared With Placebo in Adult Participants With Knee Oste",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2027-07",
+     "cond": "Osteoarthritis, Knee",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 3,
+   "candidate": true
+  },
+  {
+   "t": "PNV",
+   "name": "PolyNovo",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": {
+     "date": "2026-11-23",
+     "headline": "NovoSorb BTM Achieves Pivotal Trial Endpoints, PMA Submitted",
+     "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165003-3A707151?access_token=83ff96335c2d45a094df02a206a39ff4"
+    },
+    "lastClearance": null,
+    "phase3News": [
+     {
+      "date": "2026-11-23",
+      "headline": "NovoSorb BTM Achieves Pivotal Trial Endpoints, PMA Submitted",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03165003-3A707151?access_token=83ff96335c2d45a094df02a206a39ff4"
+     }
+    ]
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "submission 2026-11-23: NovoSorb BTM Achieves Pivotal Trial Endpoints, PMA Submitted",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 3,
+   "candidate": true
+  },
+  {
+   "t": "SNT",
+   "name": "Syntara",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT05904717",
+     "title": "Effect of PXS-4728A on Microglia Activation in Participants With Isolated Rapid Eye Movement Sleep Behaviour Disorder",
+     "phase": "2",
+     "status": "COMPLETED",
+     "pcd": "2026-07-31",
+     "cond": "REM Sleep Behavior Disorder",
+     "why": "Phase 2 finished 2026-07-31"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 2 finished 2026-07-31",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 31,
+   "candidate": true
+  },
+  {
+   "t": "TLX",
+   "name": "Telix",
+   "kind": "drug",
+   "trials": [
+    {
+     "nct": "NCT07197580",
+     "title": "Phase 3 Study to Assess Safety and Efficacy of 177Lu-TLX250 in Advanced Relapsed or Recurrent ccRCC",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2027-08-31",
+     "cond": "ccRCC, Renal Cell Carcinoma (Kidney Cancer), Renal Cell Carcinoma (RCC)",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06750419",
+     "title": "89Zr-TLX250 for PET/CT Imaging of ccRCC - ZIRCON-CP Study",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2026-06-30",
+     "cond": "Clear Cell Renal Cell Carcinoma",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07052214",
+     "title": "PSMA PET Combined With MRI for the Detection of PCa",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2027-01",
+     "cond": "PCA, Prostate Cancer, Prostatic Neoplasm",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT06520345",
+     "title": "The Study of 177Lu-TLX591 Plus SOC Versus SOC Alone in Patients With mCRPC (ProstACT Global)",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2027-12",
+     "cond": "Metastatic Castration-resistant Prostate Cancer",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07100730",
+     "title": "Study of TLX101-Tx Plus Standard of Care (SoC) Versus SoC Alone for the Treatment of Patients With Recurrent Glioblastoma",
+     "phase": "3",
+     "status": "RECRUITING",
+     "pcd": "2028-07",
+     "cond": "Neoplastic Disease, Glioblastoma, Glioblastoma (GBM)",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07931261",
+     "title": "[18F]FET PET for Differentiating Tumor Progression vs Treatment-Related Changes in Brain Metastases",
+     "phase": "3",
+     "status": "NOT_YET_RECRUITING",
+     "pcd": "2028-04",
+     "cond": "Brain Metastasis, Radiation Necrosis, Pseudoprogression",
+     "why": "Phase 3 running"
+    }
+   ],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "yes",
+    "stageWhy": "Phase 3 running",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 25,
+   "candidate": true
+  },
+  {
+   "t": "4DX",
+   "name": "4DMedical",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "ACL",
+   "name": "Australian Clinical Labs",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "ALA",
+   "name": "Arovella",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "ARX",
+   "name": "Aroa",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": {
+     "date": "2026-12-09",
+     "headline": "Aroa Secures US FDA Clearance For Symphony Powder Format",
+     "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172667-2A1716100?access_token=83ff96335c2d45a094df02a206a39ff4"
+    },
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 4,
+   "candidate": false
+  },
+  {
+   "t": "AT1",
+   "name": "Atomo",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "ATH",
+   "name": "Alterity",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 4,
+   "candidate": false
+  },
+  {
+   "t": "AVH",
+   "name": "Avita",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 15,
+   "candidate": false
+  },
+  {
+   "t": "AVR",
+   "name": "Anteris",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 6,
+   "candidate": false
+  },
+  {
+   "t": "AYA",
+   "name": "Artrya",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "BIT",
+   "name": "Biotron",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "BOT",
+   "name": "Botanix",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 11,
+   "candidate": false
+  },
+  {
+   "t": "CBR",
+   "name": "Cynata",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 4,
+   "candidate": false
+  },
+  {
+   "t": "COH",
+   "name": "Cochlear",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 81,
+   "candidate": false
+  },
+  {
+   "t": "CVB",
+   "name": "CurveBeam",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "CYC",
+   "name": "Cyclopharm",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "EBO",
+   "name": "EBOS",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "EBR",
+   "name": "EBR Systems",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 6,
+   "candidate": false
+  },
+  {
+   "t": "EIQ",
+   "name": "EchoIQ",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "EMV",
+   "name": "EMVision",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": 0.52,
+    "promisesKept": 0.5
+   },
+   "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "EYE",
+   "name": "Nova Eye",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 4,
+   "candidate": false
+  },
+  {
+   "t": "FPH",
+   "name": "Fisher & Paykel Healthcare",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "IDX",
+   "name": "Integral Diagnostics",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "ILA",
+   "name": "Island Pharmaceuticals",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 2,
+   "candidate": false
+  },
+  {
+   "t": "IMC",
+   "name": "Immuron",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 4,
+   "candidate": false
+  },
+  {
+   "t": "IMM",
+   "name": "Immutep",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 12,
+   "candidate": false
+  },
+  {
+   "t": "IMR",
+   "name": "Imricor",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 2,
+   "candidate": false
+  },
+  {
+   "t": "IMU",
+   "name": "Imugene",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 7,
+   "candidate": false
+  },
+  {
+   "t": "IXC",
+   "name": "Invex Therapeutics",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "MDR",
+   "name": "MedAdvisor",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "MX1",
+   "name": "Micro-X",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "NAN",
+   "name": "Nanosonics",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "NOX",
+   "name": "Noxopharm",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 7,
+   "candidate": false
+  },
+  {
+   "t": "NTI",
+   "name": "Neurotech International",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": [
+     {
+      "date": "2026-12-03",
+      "headline": "NTI Advances Phase III ASD Trial and Registration Readiness",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170319-6A1358716?access_token=83ff96335c2d45a094df02a206a39ff4"
+     }
+    ]
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "NUZ",
+   "name": "Neurizon",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 2,
+   "candidate": false
+  },
+  {
+   "t": "OCC",
+   "name": "Orthocell",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "OPT",
+   "name": "Opthea",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 5,
+   "candidate": false
+  },
+  {
+   "t": "OSL",
+   "name": "OncoSil",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": {
+     "date": "2026-12-08",
+     "headline": "FDA approves OncoSil post approval study in the US",
+     "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03172140-2A1715872?access_token=83ff96335c2d45a094df02a206a39ff4"
+    },
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 5,
+   "candidate": false
+  },
+  {
+   "t": "PAB",
+   "name": "Patrys",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "PER",
+   "name": "Percheron",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "PME",
+   "name": "Pro Medicus",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "PTX",
+   "name": "Prescient Therapeutics",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 7,
+   "candidate": false
+  },
+  {
+   "t": "PYC",
+   "name": "PYC Therapeutics",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 8,
+   "candidate": false
+  },
+  {
+   "t": "RAC",
+   "name": "Race Oncology",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "RCE",
+   "name": "Recce Pharmaceuticals",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": [
+     {
+      "date": "2026-12-03",
+      "headline": "Phase 3 Recruitment and Indonesian Regulatory Update",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03170481-6A1358766?access_token=83ff96335c2d45a094df02a206a39ff4"
+     }
+    ]
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "REG",
+   "name": "Regis Healthcare",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "RHC",
+   "name": "Ramsay Health Care",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "RMD",
+   "name": "ResMed",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 65,
+   "candidate": false
+  },
+  {
+   "t": "RSH",
+   "name": "Respiri",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "SHL",
+   "name": "Sonic Healthcare",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "SIG",
+   "name": "Sigma Healthcare",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "SOM",
+   "name": "SomnoMed",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 0,
+   "candidate": false
+  },
+  {
+   "t": "SPL",
+   "name": "Starpharma",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 9,
+   "candidate": false
+  },
+  {
+   "t": "TRP",
+   "name": "Tissue Repair",
+   "kind": "drug",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 6,
+   "candidate": false
+  }
+ ],
+ "errors": []
+}
