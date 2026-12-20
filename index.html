@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zeeshan Investing (v5)</title>
+<title>Zeeshan Investing (v7)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zeeshan Investing</h1><span class="badge">Version 5</span>
+  <h1>Zeeshan Investing</h1><span class="badge">Version 6</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -69,10 +69,10 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    Zeeshan Investing, version 1 (step 2 of the plan)
    One app for 4 accounts: ZHWA SF, ZRPL, RDA, AKD.
    - Holdings, trades, dividends: localStorage key 'zi.v1' only. Never sent anywhere.
-   - Prices: the GitHub robot's public data files (ASX). PSX prices typed in for now (robot comes in step 4).
+   - Prices: the GitHub robot's public data files (ASX). PSX prices from the robot (psx_prices.json, after the Karachi close), typed prices as fallback.
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='5';
+const VERSION='7';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -120,7 +120,7 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const S=LS.get(KEY,{});
 S.v=1; S.trades=S.trades||[]; S.divs=S.divs||[]; S.prices=S.prices||{}; S.facts=S.facts||{}; S.meta=S.meta||{};
 S.set=Object.assign({},DEFAULTS,S.set||{}); S.set.capital=Object.assign({},DEFAULTS.capital,(S.set||{}).capital); S.set.cash=Object.assign({},DEFAULTS.cash,(S.set||{}).cash);
-S.routine=S.routine||{};S.proposals=S.proposals||[];
+S.routine=S.routine||{};S.qtr=S.qtr||{};S.proposals=S.proposals||[];
 if(!S.proposals.some(p=>p.id==='optb')){S.proposals.push({id:'optb',date:'2026-12-20',changes:'Real trades (v5): breakouts off; ZRPL = A$100k VAS core + A$50k dips and pullbacks. The robot keeps paper-trading full v4 (breakouts on) for a side-by-side test through 2027; review in Dec 2027',why:'10-year backtest (issue #50): +5.1% a year vs VAS +8.7%, no proven edge overall (+0.12R, range -0.01 to +0.24); breakouts -0.01R; morning-email way +0.14R (+0.02 to +0.25).'})}
 /* capital is entered in A$; PKR accounts use it at your rupee rate */
 /* rupees per A$: fetched once a day in the browser (free, no key), your typed rate is the fallback */
@@ -140,7 +140,7 @@ if(!S.meta.seeded20dec){const seed={GQG:['Skip (Snake).','snake'],JHX:['Buy only
   TTX:['Hand-tracked catalyst trade (Insect): FDA 510(k) for Tegenix, decision expected H1 2027. Outside the ASX 100; the robot does not trade it. A binary FDA result could jump past the stop.','insect']};
   for(const[t,[n,a]]of Object.entries(seed)){const k='ASX:'+t;S.facts[k]=Object.assign({},S.facts[k]||{});if(!S.facts[k].research)S.facts[k].research=n;if(a&&!S.facts[k].animal)S.facts[k].animal=a}
   S.meta.seeded20dec=true;LS.set(KEY,S)}
-const D={robot:null,preopen:null,watch:null,prices:null,swing:null,closes:null,companies:[],universe:null,status:null,loaded:false,src:'',err:[]};
+const D={psx:null,robot:null,preopen:null,watch:null,prices:null,swing:null,closes:null,companies:[],universe:null,status:null,loaded:false,src:'',err:[]};
 
 /* ---------------- data from the robot (public files only) */
 async function getJSON(name){
@@ -150,8 +150,8 @@ async function getJSON(name){
   throw new Error(name+': '+last);
 }
 async function loadData(){
-  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json']];
-  await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){D.err.push(e.message)}}));
+  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json']],optional=new Set(['psxp','psxf']);
+  await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){if(!optional.has(k))D.err.push(e.message)}}));
   D.loaded=true;
 }
 
@@ -170,7 +170,9 @@ function info(m,t){
     if(u){out.name=out.name||u.name;out.animal=out.animal||u.animal||'';out.sector=out.sector||u.sector||'';if(u.sector==='health')out.health=true;out.idx=!!u.idx100}
     if(ASX_ETFS.includes(t))out.idx=true,out.etf=true;
   }
-  out.runwayQ=(out.cash!=null&&out.burnQ>0)?out.cash/out.burnQ:null;
+  if(m==='PSX'){const pc=psxCo(t);if(pc){out.name=out.name||pc.name;out.sector=out.sector||pc.sector||'';if(pc.fin&&pc.fin.profitable)out.profitable=true;if(/pharma/i.test(pc.sector||''))out.health=out.health||false}}
+  if(f.cash==null&&(S.qtr[k]||m==='ASX')){try{const x=trackCalc(m,t);if(x.last&&x.burn!=null){out.cash=x.last.cash+(x.facility||0);out.burnQ=x.burn;out.finAsOf=x.asOf;out.finSrc='growth tracker';out.profitable=out.profitable||x.profitable}}catch(e){}}
+  out.runwayQ=(out.cash!=null&&out.burnQ>0&&!out.profitable)?out.cash/out.burnQ:null;
   return out;
 }
 
@@ -182,6 +184,7 @@ function priceOf(m,t){
     const q=D.swing&&D.swing.quotes&&D.swing.quotes[t];if(q&&q.c)c.push({c:+q.c,d:q.d,src:'robot scan'});
     const cl=D.closes&&D.closes[t];if(Array.isArray(cl)&&cl.length){const h=cl[cl.length-1];c.push({c:+h[1],d:h[0],src:'robot history'})}
   }
+  if(m==='PSX'){const p=D.psxp&&D.psxp.prices&&D.psxp.prices[String(t).toUpperCase()];if(p&&p.last&&p.lastDate)c.push({c:+p.last,d:p.lastDate,src:'robot (PSX)'})}
   if(!c.length)return null;
   c.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   const best=c[0];best.age=bizDaysSince(pd(best.d));best.stale=best.age>2;return best;
@@ -365,7 +368,7 @@ const order={red:0,amber:1,grey:2,ok:3};
 /* =====================================================================
    PAGES
    ===================================================================== */
-const PAGES=[['home','Home'],['ZHWA','ZHWA SF'],['ZRPL','ZRPL'],['RDA','RDA'],['AKD','AKD'],['trade','Buy & sell'],['divs','Dividends'],['prices','Prices'],['edge','My edge'],['rules','Rules & settings'],['backup','Backup & USB']];
+const PAGES=[['home','Home'],['ZHWA','ZHWA SF'],['ZRPL','ZRPL'],['RDA','RDA'],['AKD','AKD'],['trade','Buy & sell'],['tracker','Growth tracker'],['calendar','Catalysts'],['divs','Dividends'],['prices','Prices'],['edge','My edge'],['rules','Rules & settings'],['backup','Backup & USB']];
 function renderNav(cur){$('#nav').innerHTML=PAGES.map(([k,l])=>`<a href="#${k}" class="${k===cur?'on':''}">${l}</a>`).join('')+`<a href="old.html" title="The previous ZRPL app: swing scan, catalyst calendar, robot pages">Old ZRPL tools</a>`}
 function route(){
   const h=decodeURIComponent((location.hash||'#home').slice(1)),[p,arg]=h.split('/');
@@ -381,6 +384,8 @@ function route(){
     else if(p==='backup')app.innerHTML=pgBackup();
     else if(p==='co')app.innerHTML=pgCompany(arg);
     else if(p==='records')app.innerHTML=pgRecords(arg);
+    else if(p==='tracker')app.innerHTML=pgTracker();
+    else if(p==='calendar')app.innerHTML=pgCalendar(arg);
     else app.innerHTML=pgHome();
   }catch(e){app.innerHTML=`<div class="card bad">Something went wrong on this page: ${esc(e.message)}</div>`;console.error(e)}
   window.scrollTo(0,0);
@@ -405,6 +410,7 @@ function pgHome(){
       <div style="margin-top:6px">${red?`<span class="flag f-red">${red} to act on</span>`:''}${amb?`<span class="flag f-amber">${amb} to watch</span>`:''}${gry?`<span class="flag f-grey">${gry} without a fresh price</span>`:''}${!red&&!amb&&!gry&&pos.length?'<span class="flag f-ok">All rules OK</span>':''}</div>
     </div></a>`;
   }
+  const week=weekItems(all);
   if(TODAY_ISO>=REVIEW_FROM)todo.unshift({lvl:'red',acct:'ZRPL',rule:'Annual review',text:'December 2027: compare your real v5 trades with the robot\'s v4 paper trades (ZRPL page) and decide the 2028 rules.'});
   todo.sort((x,y)=>order[x.lvl]-order[y.lvl]);
   const empty=!S.trades.length;
@@ -412,10 +418,33 @@ function pgHome(){
   return `${empty?`<div class="card note"><b>Start here.</b> Your accounts are empty. Enter your current holdings under <a href="#trade">Buy & sell</a> (one buy per holding, with the date and price you paid), or bring in your old ZRPL records under <a href="#backup">Backup & USB</a>. Then set each account's capital and cash in <a href="#rules">Rules & settings</a>.</div>`:''}
   <div class="card"><div class="row"><h2 style="margin:0">Today, ${TODAY.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'short'})}</h2><span class="sp"></span><span class="small muted">All 4 accounts ≈ ${money(totAud,'AUD')} (rupees per A$: ${esc(fxLabel())})</span></div>
    ${todo.length?`<ul class="todo">${todo.map(c=>`<li><span class="flag f-${c.lvl}">${esc(ACCTS[c.acct].name)}${c.t?' · '+esc(c.t):''}</span> <b>${esc(c.rule)}:</b> ${esc(c.text)}</li>`).join('')}</ul>`:'<p class="small">Nothing needs action under your rules today.</p>'}
+   ${week.length?`<h3 style="margin:12px 0 4px">Before you act this week</h3><ul class="todo">${week.map(c=>`<li><span class="flag f-${c.lvl}">${esc(c.accts)} · ${esc(c.t)}</span> <b>${esc(c.rule)}:</b> ${esc(c.text)}${c.url?` <a href="${esc(c.url)}" target="_blank" rel="noopener">PDF</a>`:''}</li>`).join('')}</ul>`:''}
+   ${psxRobotNote(all)}
    <p class="tiny muted">${robot} · ${!D.loaded?'':D.err.length?`<span class="warn">Some robot files did not load (${esc(D.err.join('; '))}).</span>`:'Prices from '+esc(D.src||'the robot')}${staleN?` · <span class="stale">${staleN} holding${staleN>1?'s have':' has'} no fresh price, so no instruction is given for ${staleN>1?'them':'it'}.</span>`:''}</p></div>
   ${ordersCard()}
   <div class="grid">${cards}</div>
   <div class="card"><h3>Your edge in one line</h3><p class="small">You make money on quick dip trades (31–60 days: 79% wins) and on asymmetric rare disease picks. You lose it when a losing trade drifts into a 4–12 month hold, when you average down in weak small caps, and when you buy biotech just before a raise. The checks on this site watch for exactly those. <a href="#edge">See your numbers</a>.</p></div>`;
+}
+
+/* ---------------- step 4: this week's events and filings for what you hold, and the PSX robot's health */
+function weekItems(all){
+  const by=new Map();for(const p of all){const k=p.market+':'+p.t;if(!by.has(k))by.set(k,{m:p.market,t:p.t,accts:new Set()});by.get(k).accts.add(ACCTS[p.acct].name)}
+  const out=[],soon=iso(addBizDays(TODAY,5)),back=iso(new Date(TODAY.getTime()-14*864e5)),fback=iso(new Date(TODAY.getTime()-7*864e5));
+  for(const h of by.values()){const accts=[...h.accts].join(', ');
+    for(const c of catalystsFor(h.m,h.t)){if(!c.date)continue;
+      if(c.date>=TODAY_ISO&&c.date<=soon)out.push({lvl:c.big?'red':'amber',accts,t:h.t,rule:c.big?'Big event due':'Event due',d:c.date,
+        text:`${c.title} (${c.when||c.date}). ${h.m==='PSX'?'PSX moves on results days: don\'t add the day before, and check the numbers before you trade.':'Don\'t add in the 2 days before; plan what you will do on a good and a bad result.'}`});
+      else if(c.big&&c.date<TODAY_ISO&&c.date>=back)out.push({lvl:'amber',accts,t:h.t,rule:'Check the result',d:c.date,text:`"${c.title}" was due ${c.when||c.date}. Read what happened and update the company's facts before you buy or sell.`})}
+    if(h.m==='PSX'){const f=((D.psxf&&D.psxf.filings)||{})[String(h.t).toUpperCase()]||[];
+      for(const x of f.filter(x=>x.date>=fback).slice(0,3))out.push({lvl:/result|financial|dividend|payout|bonus|right/i.test(x.title)?'red':'amber',accts,t:h.t,rule:'New filing',d:x.date,text:`${x.date}: ${x.title}.`,url:x.url})}}
+  return out.sort((a,b)=>(order[a.lvl]-order[b.lvl])||String(a.d).localeCompare(String(b.d)));
+}
+function psxRobotNote(all){
+  const held=[...new Set(all.filter(p=>p.market==='PSX').map(p=>String(p.t).toUpperCase()))];if(!held.length||!D.loaded)return '';
+  const P=D.psxp;if(!P)return `<p class="tiny muted">PSX prices: the robot hasn't fetched any yet (it runs at 9:45 pm on weekdays after the Karachi close), so the typed prices are used.</p>`;
+  const list=new Set([...((D.psx&&D.psx.companies)||[]).map(c=>c.ticker),...((D.psx&&D.psx.extra)||[])].map(x=>String(x).toUpperCase()));
+  const miss=held.filter(t=>!list.has(t)),none=held.filter(t=>list.has(t)&&!(P.prices||{})[t]);
+  return `<p class="tiny muted">PSX prices from the robot: ${P.got!=null?`${P.got} of ${P.of} last run`:''} (${esc(String(P.updated||'').replace('T',' ').slice(0,16))} Karachi time).${none.length?` <span class="warn">No robot price yet for ${esc(none.join(', '))}.</span>`:''}${miss.length?` <span class="warn">Not on the robot's list: ${esc(miss.join(', '))}. Add ${miss.length>1?'them':'it'} to "extra" in data/psx_companies.json.</span>`:''}</p>`;
 }
 
 /* ---------------- Account page */
@@ -600,9 +629,9 @@ function pgPrices(){
   const psx=need.filter(p=>p.market==='PSX'),asx=need.filter(p=>p.market==='ASX');
   const row=p=>{const pr=priceOf(p.market,p.t);return `<tr><td><b>${esc(p.t)}</b></td><td class="num ${pr&&pr.stale?'stale':''}">${pr?px(pr.c):'–'}</td><td>${pr?esc(pr.d):''}</td><td class="small muted">${pr?esc(pr.src):''}</td>
     <td><input id="p-${esc(p.market+'-'+p.t)}" type="number" step="any" style="width:110px" placeholder="new price"></td></tr>`};
-  return `<div class="card"><h2>Prices</h2><p class="small">ASX prices come from your GitHub robot (after each run). Pakistan prices are typed in for now; step 4 adds the automatic PSX fetch. Any price older than 2 trading days is greyed out and the app gives no instruction on it.</p>
+  return `<div class="card"><h2>Prices</h2><p class="small">ASX prices come from your GitHub robot (after each run). Pakistan prices come from the robot each weekday at 9:45 pm Brisbane time, after the Karachi close. You only need to type one in if the robot missed it. A typed price is used when it is newer than the robot's. Any price older than 2 trading days is greyed out and the app gives no instruction on it.</p>
    <p class="tiny muted">${D.status&&D.status.lastRun?'Robot last ran '+esc(D.status.lastRun):'Robot status not loaded'}${D.err.length?' · <span class="warn">'+esc(D.err.join('; '))+'</span>':''}</p></div>
-  <div class="card"><h3>Pakistan (PSX) holdings</h3>${psx.length?`<table><thead><tr><th>Share</th><th class="num">Price</th><th>Date</th><th>Source</th><th>Type today's close</th></tr></thead><tbody>${psx.map(row).join('')}</tbody></table>
+  <div class="card"><h3>Pakistan (PSX) holdings</h3>${psx.length?`<table><thead><tr><th>Share</th><th class="num">Price</th><th>Date</th><th>Source</th><th>Type a price (only if the robot missed it)</th></tr></thead><tbody>${psx.map(row).join('')}</tbody></table>
    <label>Or paste lines like "LUCK 812.50" (one per line)</label><textarea id="p-paste"></textarea>`:'<p class="small muted">No PSX holdings yet.</p>'}
    <div class="row" style="margin-top:8px"><label style="margin:0">Price date</label><input id="p-date" type="date" value="${TODAY_ISO}" style="width:auto"><button onclick="pricesSave('PSX')">Save PSX prices</button></div></div>
   <div class="card"><h3>Australia (ASX) holdings</h3>${asx.length?`<table><thead><tr><th>Share</th><th class="num">Price</th><th>Date</th><th>Source</th><th>Override</th></tr></thead><tbody>${asx.map(row).join('')}</tbody></table>
@@ -623,7 +652,8 @@ function pgCompany(k){
    <div class="row small"><span>Price <b>${pr?px(pr.c):'–'}</b> ${pr?esc(pr.d):''}</span><span>Animal <b>${esc(ANIMALS[I.animal]||'not set')}</b></span>
    <span>Runway <b>${I.runwayQ!=null?I.runwayQ.toFixed(1)+' quarters':'–'}</b>${I.finSrc?` <span class="tiny muted">(${esc(I.finSrc)}${I.finAsOf?', '+esc(I.finAsOf):''})</span>`:''}</span>
    ${held.map(p=>`<span>${ACCTS[p.acct].name}: ${p.qty.toLocaleString()} @ ${px(p.avg)}</span>`).join('')}</div>
-   ${c&&c.tagline?`<p class="small">${esc(c.tagline)}</p>`:''}${I.research?`<p class="small"><b>Research on file:</b> ${esc(I.research)}</p>`:''}</div>
+   ${c&&c.tagline?`<p class="small">${esc(c.tagline)}</p>`:''}${!c&&psxCo(t)&&psxCo(t).tagline?`<p class="small">${esc(psxCo(t).tagline)}</p>`:''}${I.research?`<p class="small"><b>Research on file:</b> ${esc(I.research)}</p>`:''}</div>
+  ${trackerSection(m,t)}
   <div class="card"><h3>Your facts for ${esc(t)}</h3><p class="small muted">These feed the checks. For ASX shares the robot's research fills the blanks; anything you type here wins.</p>
    <div class="form">${inp('name','Name',f.name,I.name)}
    <div><label>Animal</label><select id="c-animal"><option value="">${I.animal&&!f.animal?'(site: '+esc(ANIMALS[I.animal]||I.animal)+')':'not set'}</option>${Object.entries(ANIMALS).map(([a,l])=>`<option value="${a}" ${f.animal===a?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -860,6 +890,161 @@ function stakeCard(){return `<div class="card"><h3>Stake reminders</h3><ul class
   <li>You can't hold a stop and a take-profit on the same shares: split the parcel to sell half.</li><li>Good Till Cancelled lasts 30 or 90 days: renew stops before they lapse (TTX's 90-day stop needs renewing).</li>
   <li>When a stop triggers, Stake places a limit slightly below it (0.75% below for A$5 to A$15 shares), which expires at the end of that day.</li>
   <li>ZRPL gets no CGT discount. Ask the accountant about trader status.</li></ul></div>`}
+
+/* =====================================================================
+   STEP 3: GROWTH AND BIOTECH TRACKER
+   Quarterly cash flow per company -> staff share, underlying burn, runway, raise window, path to profit, second raise.
+   Sources: the robot's quarterly figures (data/companies.json, ASX), the PSX radar (data/psx_companies.json),
+   and your own quarterly entries (this browser only, S.qtr). Amounts in millions of the company's currency.
+   ===================================================================== */
+const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+Math.round(m));return x};
+const qLabel=d=>{if(!d)return '–';const m=d.getMonth();return (m<3?'Mar':m<6?'Jun':m<9?'Sep':'Dec')+' qtr '+d.getFullYear()};
+function psxCo(t){return ((D.psx&&D.psx.companies)||[]).find(c=>c.ticker===t)||null}
+function qtrRows(m,t){
+  const k=keyOf(m,t),own=((S.qtr[k]||{}).rows)||[],by={};
+  const c=m==='ASX'?coRobot(t):null;
+  for(const f of (c&&c.finance)||[]){if(!f.period)continue;by[f.period]={period:f.period,receipts:f.earned!=null?+f.earned:null,staff:f.staff!=null?Math.abs(f.staff):null,rnd:f.rnd!=null?Math.abs(f.rnd):null,
+    admin:f.admin!=null?Math.abs(f.admin):null,other:null,oneoff:null,opcf:f.opcf!=null?+f.opcf:null,cash:f.cash!=null?+f.cash:null,note:f.source||'',src:'robot'}}
+  for(const r of own){by[r.period]=Object.assign({},by[r.period]||{},Object.fromEntries(Object.entries(r).filter(([k,v])=>v!==''&&v!=null)),{src:'you'})}
+  return Object.values(by).sort((a,b)=>a.period.localeCompare(b.period));
+}
+// median quarter-on-quarter growth over the last 4 steps, capped at +/-50%, so one lumpy quarter can't drive the forecast
+function medG(v){v=v.slice(-5);const g=[];for(let i=1;i<v.length;i++)if(v[i-1]>0)g.push(v[i]/v[i-1]-1);if(!g.length)return 0;g.sort((a,b)=>a-b);const n=g.length,md=n%2?g[(n-1)/2]:(g[n/2-1]+g[n/2])/2;return Math.max(-0.5,Math.min(0.5,md))}
+function trackCalc(m,t){
+  const k=keyOf(m,t),q=S.qtr[k]||{},rows=qtrRows(m,t),c=m==='ASX'?coRobot(t):null,pc=m==='PSX'?psxCo(t):null,pr=priceOf(m,t);
+  const out={key:k,m,t,rows,ccy:m==='PSX'?'PKR':'AUD',notes:[]};
+  // spend and staff share per quarter
+  for(const r of rows){const parts=[r.staff,r.rnd,r.admin,r.other].filter(v=>v!=null);r.spend=parts.length?parts.reduce((s,v)=>s+v,0):null;r.staffShare=(r.staff!=null&&r.spend)?r.staff/r.spend:null;
+    r.burn=r.opcf!=null?-(r.opcf-(+r.oneoff||0)):null}
+  const last=[...rows].reverse().find(r=>r.cash!=null);out.last=last||null;
+  const burns=rows.filter(r=>r.burn!=null).slice(-2).map(r=>r.burn);
+  const robLast=((c&&c.finance)||[]).map(f=>f.period||'').sort().pop()||'',useSite=c&&c.burnQ!=null&&!(last&&last.src==='you'&&last.period>robLast);
+  out.burn=q.burnOverride!=null&&q.burnOverride!==''?+q.burnOverride:(useSite?+c.burnQ:(burns.length?burns.reduce((s,v)=>s+v,0)/burns.length:null));
+  out.burnSrc=q.burnOverride!=null&&q.burnOverride!==''?'your figure':(useSite?'site research':(burns.length?`average of last ${burns.length} quarter${burns.length>1?'s':''}, one-offs removed`:''));
+  const sh=rows.filter(r=>r.staffShare!=null);out.staffShare=sh.length?sh[sh.length-1].staffShare:null;out.staffTrend=sh.length>=2?sh[sh.length-1].staffShare-sh[Math.max(0,sh.length-4)].staffShare:null;
+  const st=rows.filter(r=>r.staff!=null);out.staff=st.length?st[st.length-1].staff:null;out.staffGrowth=st.length>=2&&st[0].staff>0?Math.pow(st[st.length-1].staff/st[Math.max(0,st.length-5)].staff,1/Math.min(4,st.length-1))-1:null;
+  out.profitable=!!q.profitable||(pc&&pc.fin&&pc.fin.profitable)||(out.burn!=null&&out.burn<=0)||(c&&(c.finance||[]).some(f=>f.profitable));
+  const asOf=last?pd(last.period):null;out.asOf=last?last.period:null;
+  const facility=+q.facility||0;out.facility=facility;
+  if(last&&out.burn>0&&!out.profitable){
+    out.runwayQ=(last.cash+facility)/out.burn;out.runwayEnd=addMonths(asOf,out.runwayQ*3);
+    let win=addMonths(asOf,(out.runwayQ-4)*3),why='cash falls to about 4 quarters';
+    const big=((c&&c.catalysts)||[]).filter(x=>x.big&&!x.done&&x.date&&x.date>TODAY_ISO&&pd(x.date)<out.runwayEnd).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    if(big&&pd(big.date)<win){win=pd(big.date);why=`right after "${big.title}" (${big.when||big.date}), when companies usually raise`}
+    if(q.loanDue&&pd(q.loanDue)&&addMonths(pd(q.loanDue),-3)<win){win=addMonths(pd(q.loanDue),-3);why=`ahead of the loan due ${q.loanDue}${q.loanAmt?` (${q.loanAmt}m)`:''}`}
+    if(win<TODAY){win=new Date(TODAY);why=out.runwayQ<4?'under 4 quarters of cash left now':why}
+    out.raiseWin=win;out.raiseWhy=why;
+  }
+  // path to profit: receipts trend vs spend trend (last up to 4 quarters, quarterly growth rates)
+  const rc=rows.filter(r=>r.receipts!=null&&r.receipts>0);
+  if(out.profitable)out.path='profitable';
+  else if(!rows.length)out.path='no figures yet';
+  else if(rc.length<2||!last)out.path=rc.length?'too little revenue history':'no revenue yet';
+  else{const b=rc[rc.length-1],g=medG(rc.map(r=>Math.max(0,r.receipts-(+r.oneoff||0))||r.receipts));
+    const sp=rows.filter(r=>r.spend!=null),sg=sp.length>=2?medG(sp.map(r=>r.spend)):0.02;
+    let rev=Math.max(0.0001,b.receipts-(+b.oneoff||0)),cost=rev+(out.burn||0),cum=0,qn=0;
+    if(g>sg)while(rev<cost&&qn<40){qn++;rev*=1+g;cost*=1+sg;cum+=Math.max(0,cost-rev)}
+    out.revGrowth=g;out.spendGrowth=sg;
+    if(g<=sg||qn>=40){out.path='no path yet at current trends';out.burnToProfit=null}else{out.profitQ=addMonths(asOf,qn*3);out.path=qLabel(out.profitQ);out.burnToProfit=cum}}
+  // second raise
+  const raises=((c&&c.raises)||[]).concat(q.raises||[]).filter(r=>r&&r.date).sort((a,b)=>a.date.localeCompare(b.date)),lr=raises[raises.length-1];out.lastRaise=lr||null;
+  out.raiseSize=q.raiseSize?+q.raiseSize:(lr&&lr.amount?+lr.amount:(out.burn>0?out.burn*6:null));
+  if(out.raiseWin&&out.raiseSize){const qToWin=Math.max(0,(out.raiseWin-asOf)/(864e5*91.3)),cashAtWin=last.cash+facility-out.burn*qToWin;out.cashAtWin=cashAtWin;
+    if(out.burnToProfit==null)out.second=out.path==='no revenue yet'||/no path/.test(out.path)?'likely: no path to profit yet':'unclear';
+    else{const need=out.burnToProfit-Math.max(0,(out.profitQ-asOf)/(864e5*91.3))*0;const left=cashAtWin+out.raiseSize-(out.burnToProfit);out.second=left<0?`likely: about ${Math.round(-left)}m short`:`probably not: about ${Math.round(left)}m to spare`}}
+  // after-raise flag
+  if(lr&&lr.price&&pr&&!pr.stale&&pr.c<+lr.price)out.belowRaise={price:+lr.price,date:lr.date,gap:pr.c/lr.price-1};
+  // promises and catalysts
+  const prom=((c&&c.promises)||[]).concat((pc&&pc.promises)||[]),done=prom.filter(p=>['kept','late','missed','changed'].includes(p.status));
+  out.promises=prom;out.kept=done.length?prom.filter(p=>p.status==='kept').length/done.length:null;
+  out.cats=catalystsFor(m,t);
+  return out;
+}
+function catalystsFor(m,t){const L=[];
+  if(m==='ASX'){const c=coRobot(t);for(const x of (c&&c.catalysts)||[])if(!x.done&&x.date)L.push({t,m,date:x.date,when:x.when||x.date,title:x.title,desc:x.desc||'',big:!!x.big})}
+  for(const x of ((D.psx&&D.psx.catalysts)||[]))if(m==='PSX'&&x.t===t&&!x.done&&x.date)L.push({t,m,date:x.date,when:x.when||x.date,title:x.title,desc:x.desc||'',big:x.big});
+  for(const x of ((S.qtr[keyOf(m,t)]||{}).cats||[]))if(!x.done)L.push(Object.assign({t,m,mine:true},x));
+  return L.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function trackedList(){
+  const keys=new Set();
+  for(const c of D.companies||[])if(['rare','device','other'].includes(c.section)||(c.finance||[]).length)keys.add('ASX:'+c.ticker);
+  for(const p of positions())if(p.bucket==='growth')keys.add(p.market+':'+p.t);
+  for(const [k,v] of Object.entries(S.qtr))if(v&&v.tracked!==false)keys.add(k);
+  for(const [k,v] of Object.entries(S.qtr))if(v&&v.tracked===false)keys.delete(k);
+  return [...keys].map(k=>{const [m,t]=k.split(':');return trackCalc(m,t)});
+}
+const fm=(v,dp=1)=>v==null||isNaN(v)?'–':(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toLocaleString('en-AU');
+function pgTracker(){
+  const L=trackedList(),held=new Set(positions().map(p=>p.market+':'+p.t));
+  const rank=x=>x.profitable?9:x.runwayQ==null?8:x.runwayQ;L.sort((a,b)=>rank(a)-rank(b));
+  const empty=L.filter(x=>!x.rows.length&&!x.profitable);
+  const rows=L.filter(x=>x.rows.length||x.profitable).map(x=>{const I=info(x.m,x.t),warn=x.runwayQ!=null&&x.runwayQ<4;
+    return `<tr><td><a href="#co/${esc(x.key)}"><b>${esc(x.t)}</b></a>${held.has(x.key)?' <span class="flag f-ok">held</span>':''}<div class="tiny muted">${esc(I.name||'')}</div></td>
+    <td class="num">${fm(x.last&&x.last.cash)}<div class="tiny muted">${esc(x.asOf||'')}</div></td><td class="num">${x.profitable?'<span class="ok">cash positive</span>':fm(x.burn,2)}</td>
+    <td class="num">${x.staffShare!=null?Math.round(x.staffShare*100)+'%':'–'}${x.staffTrend!=null?` <span class="tiny ${x.staffTrend>0.02?'warn':'muted'}">${x.staffTrend>0?'▲':'▼'}</span>`:''}</td>
+    <td class="num ${warn?'bad':''}">${x.runwayQ!=null?x.runwayQ.toFixed(1)+' q':'–'}<div class="tiny muted">${x.runwayEnd?qLabel(x.runwayEnd):''}</div></td>
+    <td class="small ${warn?'bad':''}">${x.raiseWin?esc(qLabel(x.raiseWin)):'–'}</td><td class="small">${esc(x.path||'–')}</td><td class="small">${esc(x.second||'–')}</td>
+    <td class="small">${x.belowRaise?`<span class="flag f-ok">${pct(x.belowRaise.gap,0)} vs raise ${px(x.belowRaise.price)}</span>`:''}${x.cats.find(c=>c.big)?`<div class="tiny">Next big: ${esc(x.cats.find(c=>c.big).title)} (${esc(x.cats.find(c=>c.big).when)})</div>`:''}</td></tr>`}).join('');
+  return `<div class="card"><h2>Growth and biotech tracker</h2><p class="small">One row per growth company: the cash it holds, what it burns each quarter with one-offs (R&D refunds, grants, milestones) removed, how much of its spending is staff, how long the cash lasts, when the next raise is likely, when it should turn a profit, and whether it will need another raise after that. Amounts in millions (A$ for ASX, Rs for PSX). Shortest runway first.</p>
+   <div class="scroll"><table><thead><tr><th>Company</th><th class="num">Cash</th><th class="num">Burn / qtr</th><th class="num">Staff share</th><th class="num">Runway</th><th>Raise window</th><th>Profit from</th><th>Another raise?</th><th>Signals</th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="muted">No growth companies yet.</td></tr>'}</tbody></table></div>
+   ${empty.length?`<p class="small" style="margin-top:8px">No quarterly figures yet for ${empty.map(x=>`<a href="#co/${esc(x.key)}">${esc(x.t)}</a>`).join(', ')}. Open one to enter its latest report, or set it to "not tracked" there if it isn't a growth company.</p>`:''}
+   <div class="row" style="margin-top:8px"><input id="tr-add" placeholder="Add a company, e.g. ASX:IMU or PSX:SEARL" style="max-width:280px"><button class="sec" onclick="trAdd()">Track it</button><span class="tiny muted">Open a company to enter its quarterly report. The site's figures come from your robot's research; yours override them.</span></div></div>
+  <div class="card"><h3>How the numbers are worked out</h3><ul class="small">
+   <li><b>Underlying burn</b>: operating cash flow minus one-offs, averaged over the last 2 quarters. The site's research figure is used until you enter a newer quarter; your own burn figure beats both.</li>
+   <li><b>Runway</b>: (cash + undrawn facilities) divided by underlying burn.</li>
+   <li><b>Raise window</b>: when cash falls to about 4 quarters, moved earlier for a big readout before then (companies raise into good news) or a loan repayment.</li>
+   <li><b>Profit from</b>: typical (median) quarterly growth in receipts against spending over the last 4 quarters, one-offs taken out and capped at 50% a quarter, projected forward up to 10 years. Lumpy quarters move it less, but treat it as a rough guide.</li>
+   <li><b>Another raise?</b>: cash at the raise window plus a typical raise (the last one, or 6 quarters of burn) against the total burn until profit.</li>
+   <li><b>Signals</b>: green when the price is below the last raise price, which is your preferred entry; then it depends on the case.</li></ul></div>`;
+}
+function trAdd(){const v=$('#tr-add').value.trim().toUpperCase();const m=v.match(/^(ASX|PSX)[:\s]+([A-Z0-9.]+)$/)||v.match(/^()([A-Z0-9.]+)$/);if(!m)return alert('Type it like ASX:IMU or PSX:SEARL.');
+  const k=keyOf(m[1]||'ASX',m[2]);S.qtr[k]=Object.assign({rows:[]},S.qtr[k]||{},{tracked:true});save();location.hash='#co/'+k}
+function trackerSection(m,t){
+  const x=trackCalc(m,t),q=S.qtr[x.key]||{},u=x.ccy==='PKR'?'Rs m':'A$m';
+  const rows=x.rows.map(r=>`<tr><td>${esc(r.period)}${r.src==='you'?' <span class="tiny ok">you</span>':''}</td><td class="num">${fm(r.receipts,2)}</td><td class="num">${fm(r.staff,2)}</td><td class="num">${fm(r.rnd,2)}</td><td class="num">${fm(r.admin,2)}</td><td class="num">${fm(r.other,2)}</td>
+    <td class="num">${r.staffShare!=null?Math.round(r.staffShare*100)+'%':'–'}</td><td class="num">${fm(r.oneoff,2)}</td><td class="num ${r.opcf<0?'bad':'ok'}">${fm(r.opcf,2)}</td><td class="num"><b>${fm(r.burn,2)}</b></td><td class="num">${fm(r.cash,2)}</td><td class="tiny muted">${esc(r.note||'')}</td></tr>`).join('');
+  const inp=(id,l,v,ph)=>`<div><label>${l}</label><input id="q-${id}" value="${esc(v??'')}" placeholder="${esc(ph||'')}"></div>`;
+  const promRows=x.promises.map(p=>`<li><span class="flag ${p.status==='kept'?'f-ok':['late','missed','changed'].includes(p.status)?'f-red':'f-grey'}">${esc(p.status||'open')}</span> ${esc(p.text)}${p.due?` <span class="tiny muted">due ${esc(p.due)}</span>`:''}${p.comment?`<div class="tiny muted">${esc(p.comment)}</div>`:''}</li>`).join('');
+  return `<div class="card"><h3>Quarterly tracker (${u})</h3>
+   <div class="row small"><span>Burn <b>${x.profitable?'cash positive':fm(x.burn,2)}</b>${x.burnSrc?` <span class="tiny muted">(${esc(x.burnSrc)})</span>`:''}</span>
+   <span>Staff <b>${fm(x.staff,2)}</b>${x.staffShare!=null?` = ${Math.round(x.staffShare*100)}% of spend`:''}${x.staffGrowth!=null?` (${pct(x.staffGrowth)} a quarter)`:''}</span>
+   <span>Runway <b class="${x.runwayQ<4?'bad':''}">${x.runwayQ!=null?x.runwayQ.toFixed(1)+' quarters, to '+qLabel(x.runwayEnd):'–'}</b></span></div>
+   <div class="row small"><span>Raise window <b>${x.raiseWin?qLabel(x.raiseWin):'–'}</b>${x.raiseWhy?` <span class="tiny muted">(${esc(x.raiseWhy)})</span>`:''}</span><span>Profit from <b>${esc(x.path||'–')}</b>${x.revGrowth!=null?` <span class="tiny muted">(receipts ${pct(x.revGrowth)} vs spend ${pct(x.spendGrowth)} a quarter)</span>`:''}</span>
+   <span>Another raise <b>${esc(x.second||'–')}</b>${x.raiseSize?` <span class="tiny muted">(assumes a ${fm(x.raiseSize,0)}m raise)</span>`:''}</span>
+   ${x.lastRaise?`<span>Last raise ${esc(x.lastRaise.date)}${x.lastRaise.amount?' · '+fm(x.lastRaise.amount,0)+'m':''}${x.lastRaise.price?' at '+px(+x.lastRaise.price):''}${x.belowRaise?` <span class="flag f-ok">now ${pct(x.belowRaise.gap,0)} below it</span>`:''}</span>`:''}</div>
+   ${rows?`<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Quarter</th><th class="num">Receipts</th><th class="num">Staff</th><th class="num">R&D</th><th class="num">Admin</th><th class="num">Other</th><th class="num">Staff %</th><th class="num">One-offs</th><th class="num">Op cash flow</th><th class="num">Underlying burn</th><th class="num">Cash</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small muted">No quarterly figures yet. Enter the latest report below.</p>'}
+   <h3 style="margin-top:12px">Enter a quarterly report</h3><p class="tiny muted">From the Appendix 4C (ASX) or quarterly accounts (PSX). Costs as positive numbers. One-offs are the R&D refunds, grants or milestone payments inside operating cash flow. Same quarter again replaces it.</p>
+   <div class="form">${inp('period','Quarter end','', 'YYYY-MM-DD')}${inp('receipts','Receipts from customers')}${inp('staff','Staff costs')}${inp('rnd','R&D')}${inp('admin','Admin and corporate')}${inp('other','Other operating costs')}${inp('oneoff','One-offs (refunds, grants)')}${inp('opcf','Net operating cash flow','','negative if cash out')}${inp('cash','Cash at quarter end')}<div class="wide">${inp('note','Note','','e.g. 4C Dec-26')}</div></div>
+   <div class="row" style="margin-top:6px"><button onclick="qSave('${esc(m)}','${esc(t)}')">Save quarter</button></div>
+   <h3 style="margin-top:12px">Settings for ${esc(t)}</h3><div class="form">${inp('facility','Undrawn facility (m)',q.facility)}${inp('loanDue','Loan due','' ,'YYYY-MM-DD')}${inp('loanAmt','Loan amount (m)',q.loanAmt)}${inp('raiseSize','Typical raise (m)',q.raiseSize,x.raiseSize?fm(x.raiseSize,0):'')}${inp('burnOverride','Your burn figure (m a quarter)',q.burnOverride)}
+   ${inp('lrDate','Add a raise: date','','YYYY-MM-DD')}${inp('lrAmt','Raise amount (m)')}${inp('lrPx','Raise price')}
+   <div><label>&nbsp;</label><div class="check"><input type="checkbox" id="q-profitable" ${q.profitable?'checked':''}><span>Already cash-flow positive</span></div></div>
+   <div><label>&nbsp;</label><div class="check"><input type="checkbox" id="q-tracked" ${q.tracked===false?'':'checked'}><span>Show in the tracker</span></div></div></div>
+   <div class="row" style="margin-top:6px"><button class="sec" onclick="qSet('${esc(m)}','${esc(t)}')">Save settings</button></div></div>
+  ${promRows||x.cats.length?`<div class="card"><h3>Promises and catalysts</h3>${x.kept!=null?`<p class="small">Promises kept: <b>${Math.round(x.kept*100)}%</b> of those settled.</p>`:''}${promRows?`<ul class="small">${promRows}</ul>`:''}
+   ${x.cats.length?`<h3>Coming up</h3><ul class="small">${x.cats.slice(0,12).map(c=>`<li><b>${esc(c.when)}</b> ${c.big?'<span class="flag f-amber">big</span> ':''}${esc(c.title)}${c.desc?`<div class="tiny muted">${esc(c.desc)}</div>`:''}</li>`).join('')}</ul>`:''}</div>`:''}`;
+}
+function qSave(m,t){const k=keyOf(m,t),g=id=>$('#q-'+id).value.trim();const per=g('period');if(!/^\d{4}-\d{2}-\d{2}$/.test(per))return alert('Quarter end as YYYY-MM-DD, e.g. 2026-12-31.');
+  const r={period:per,note:g('note')};for(const id of ['receipts','staff','rnd','admin','other','oneoff','opcf','cash']){const v=g(id);if(v!==''&&!isNaN(+v))r[id]=['staff','rnd','admin','other'].includes(id)?Math.abs(+v):+v}
+  if(r.opcf==null||r.cash==null)return alert('Net operating cash flow and cash at quarter end are needed.');
+  const q=S.qtr[k]=Object.assign({rows:[]},S.qtr[k]||{});q.rows=(q.rows||[]).filter(x=>x.period!==per).concat([r]);save();route()}
+function qSet(m,t){const k=keyOf(m,t),g=id=>{const e=$('#q-'+id);return e.type==='checkbox'?e.checked:e.value.trim()};const q=S.qtr[k]=Object.assign({rows:[]},S.qtr[k]||{});
+  for(const id of ['facility','loanAmt','raiseSize','burnOverride']){const v=g(id);if(v==='')delete q[id];else if(!isNaN(+v))q[id]=+v}
+  if(g('loanDue'))q.loanDue=g('loanDue');q.profitable=g('profitable');q.tracked=g('tracked');
+  if(g('lrDate')){q.raises=(q.raises||[]).concat([{date:g('lrDate'),amount:+g('lrAmt')||null,price:+g('lrPx')||null}])}
+  save();route()}
+/* catalyst calendar: ASX research + PSX radar + your own, next 6 months */
+function pgCalendar(arg){
+  const held=new Set(positions().map(p=>p.market+':'+p.t)),only=arg!=='all';const L=[];
+  for(const c of D.companies||[])for(const x of c.catalysts||[])if(!x.done&&x.date)L.push({m:'ASX',t:c.ticker,date:x.date,when:x.when||x.date,title:x.title,big:!!x.big});
+  for(const x of (D.psx&&D.psx.catalysts)||[])if(!x.done&&x.date)L.push({m:'PSX',t:x.t,date:x.date,when:x.when||x.date,title:x.title,big:x.big});
+  const to=iso(addMonths(TODAY,6)),from=iso(new Date(TODAY.getTime()-14*864e5));
+  const F=L.filter(x=>x.date>=from&&x.date<=to&&(!only||held.has(x.m+':'+x.t))).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<div class="card"><div class="row"><h2 style="margin:0">Catalyst calendar</h2><span class="sp"></span><a href="#calendar/${only?'all':'held'}" class="small">${only?'Show all tracked companies':'Show only what I hold'}</a></div>
+   <p class="small muted">Next 6 months, from the ASX research on your site and the PSX radar. ${only?'Holdings only.':'All tracked companies.'}</p>
+   ${F.length?`<table><thead><tr><th>When</th><th>Share</th><th>Event</th></tr></thead><tbody>${F.map(x=>`<tr><td class="small">${esc(x.when)}<div class="tiny muted">${esc(x.date)}</div></td><td><a href="#co/${esc(x.m+':'+x.t)}"><b>${esc(x.t)}</b></a> <span class="tiny muted">${x.m}</span></td><td class="small">${x.big?'<span class="flag f-amber">big</span> ':''}${esc(x.title)}${x.date<TODAY_ISO?' <span class="tiny muted">(date passed: check what happened)</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nothing in the next 6 months.</p>'}</div>`;
+}
 
 /* ---------------- start */
 renderSaveBar();route();
