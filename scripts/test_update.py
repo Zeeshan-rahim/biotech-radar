@@ -138,7 +138,9 @@ def test_psx():
                 return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 450.0, 120000, 440], [ts((2026, 12, 17)), 420.0, 90000, 418]]})
             if t == 'MARI':
                 return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 9999.0, 10, 1]]})
-            raise RuntimeError('HTTP Error 403')
+            if t == 'OGDC':
+                raise RuntimeError('HTTP Error 403')
+            return json.dumps({'status': 1, 'data': [[ts((2026, 12, 17)), 100.0, 5, 100], [ts((2026, 12, 18)), 100.5, 5, 100]]})
         if '/company/' in url:
             if t in ('LUCK', 'OGDC'):
                 return page
@@ -168,9 +170,71 @@ def test_psx():
         txt = open(os.path.join(tmp, fn)).read().lower()
         for bad in ('qty', 'quantity', 'shares', 'holding', 'cost', 'rda', 'akd'):
             assert bad not in txt, (fn, bad)
+    # when the daily-close feed refuses the first 3 companies, the run switches to company pages for all
+    def refuse(url, xhr=False, **kw):
+        if '/timeseries/eod/' in url:
+            refuse.n += 1
+            raise RuntimeError('HTTP Error 403')
+        return page
+    refuse.n = 0
+    al, er, got, n = PX.run(today, fetch=refuse, pause=0)
+    assert refuse.n == 3 and any('Daily-close feed refused' in e for e in er), (refuse.n, got, er[:2])
     assert PX._pdate('19 Dec 2026') == '2026-12-19' and PX._pdate('Dec 9, 2026') == '2026-12-09'
     print(body)
     print('psx tests ok')
+
+
+def test_insects():
+    """Insect finder: Phase 3 and late Phase 2 trials run by the company, a pending device submission, the lead-sponsor check."""
+    import insects as INS
+    today = date(2026, 12, 20)
+    def st(nct, ph, status, pcd, lead):
+        return {'protocolSection': {'identificationModule': {'nctId': nct, 'briefTitle': 'Trial ' + nct},
+                'statusModule': {'overallStatus': status, 'primaryCompletionDateStruct': {'date': pcd}},
+                'designModule': {'phases': ph}, 'sponsorCollaboratorsModule': {'leadSponsor': {'name': lead}},
+                'conditionsModule': {'conditions': ['X']}}}
+    def fake(url, **kw):
+        if 'clinicaltrials.gov' in url:
+            if 'Opthea' in url:
+                return json.dumps({'studies': [st('NCT1', ['PHASE3'], 'ACTIVE_NOT_RECRUITING', '2027-02', 'Opthea Limited'),
+                                               st('NCT9', ['PHASE3'], 'RECRUITING', '2027-05', 'Big Pharma Inc')]})
+            if 'Dimerix' in url:
+                return json.dumps({'studies': [st('NCT2', ['PHASE2'], 'RECRUITING', '2027-04-30', 'Dimerix Bioscience Pty Ltd'),
+                                               st('NCT3', ['PHASE2'], 'COMPLETED', '2024-01', 'Dimerix Bioscience Pty Ltd')]})
+            if 'Imugene' in url:
+                return json.dumps({'studies': [st('NCT4', ['PHASE3'], 'RECRUITING', '2028-01', 'Some University')]})
+            return json.dumps({'studies': []})
+        raise RuntimeError('no')
+    class U:
+        http = staticmethod(fake)
+        saved = {}
+        @staticmethod
+        def load(n, d):
+            return {'companies.json': {'companies': [{'ticker': 'DXB', 'finance': [{'staff': -1.2, 'rnd': -6.5, 'admin': -0.8}],
+                                                      'promises': [{'status': 'kept'}, {'status': 'kept'}, {'status': 'missed'}]}]}}.get(n, d)
+        @staticmethod
+        def save(n, o):
+            U.saved[n] = o
+        @staticmethod
+        def log(*a):
+            print(*a)
+        @staticmethod
+        def fetch_announcements(t):
+            if t == 'EMV':
+                return [{'date': '2026-09-01', 'headline': 'FDA 510(k) submission for emu lodged'}]
+            if t == 'IMR':
+                return [{'date': '2026-06-01', 'headline': 'FDA 510(k) submission'}, {'date': '2026-11-01', 'headline': 'FDA 510(k) clearance received'}]
+            return []
+    out = INS.run(U, today, pause=0)
+    by = {r['t']: r for r in out['companies']}
+    assert by['OPT']['candidate'] and [x['nct'] for x in by['OPT']['trials']] == ['NCT1'], by['OPT']
+    assert by['DXB']['candidate'] and by['DXB']['trials'][0]['nct'] == 'NCT2', by['DXB']
+    assert by['DXB']['checks']['staffShare'] == 0.14 and by['DXB']['checks']['promisesKept'] == 0.67, by['DXB']['checks']
+    assert not by['IMU']['candidate'], 'a trial run by someone else must not count'
+    assert by['EMV']['candidate'] and 'submission 2026-09-01' in by['EMV']['checks']['stageWhy'], by['EMV']
+    assert not by['IMR']['candidate'], 'cleared since the submission'
+    assert out['companies'][0]['candidate'] and U.saved['insects.json']['candidates'] == 3, U.saved['insects.json']['candidates']
+    print('insect tests ok')
 
 
 if __name__ == '__main__':
@@ -574,7 +638,9 @@ def test_psx():
                 return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 450.0, 120000, 440], [ts((2026, 12, 17)), 420.0, 90000, 418]]})
             if t == 'MARI':
                 return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 9999.0, 10, 1]]})
-            raise RuntimeError('HTTP Error 403')
+            if t == 'OGDC':
+                raise RuntimeError('HTTP Error 403')
+            return json.dumps({'status': 1, 'data': [[ts((2026, 12, 17)), 100.0, 5, 100], [ts((2026, 12, 18)), 100.5, 5, 100]]})
         if '/company/' in url:
             if t in ('LUCK', 'OGDC'):
                 return page
@@ -604,9 +670,71 @@ def test_psx():
         txt = open(os.path.join(tmp, fn)).read().lower()
         for bad in ('qty', 'quantity', 'shares', 'holding', 'cost', 'rda', 'akd'):
             assert bad not in txt, (fn, bad)
+    # when the daily-close feed refuses the first 3 companies, the run switches to company pages for all
+    def refuse(url, xhr=False, **kw):
+        if '/timeseries/eod/' in url:
+            refuse.n += 1
+            raise RuntimeError('HTTP Error 403')
+        return page
+    refuse.n = 0
+    al, er, got, n = PX.run(today, fetch=refuse, pause=0)
+    assert refuse.n == 3 and any('Daily-close feed refused' in e for e in er), (refuse.n, got, er[:2])
     assert PX._pdate('19 Dec 2026') == '2026-12-19' and PX._pdate('Dec 9, 2026') == '2026-12-09'
     print(body)
     print('psx tests ok')
+
+
+def test_insects():
+    """Insect finder: Phase 3 and late Phase 2 trials run by the company, a pending device submission, the lead-sponsor check."""
+    import insects as INS
+    today = date(2026, 12, 20)
+    def st(nct, ph, status, pcd, lead):
+        return {'protocolSection': {'identificationModule': {'nctId': nct, 'briefTitle': 'Trial ' + nct},
+                'statusModule': {'overallStatus': status, 'primaryCompletionDateStruct': {'date': pcd}},
+                'designModule': {'phases': ph}, 'sponsorCollaboratorsModule': {'leadSponsor': {'name': lead}},
+                'conditionsModule': {'conditions': ['X']}}}
+    def fake(url, **kw):
+        if 'clinicaltrials.gov' in url:
+            if 'Opthea' in url:
+                return json.dumps({'studies': [st('NCT1', ['PHASE3'], 'ACTIVE_NOT_RECRUITING', '2027-02', 'Opthea Limited'),
+                                               st('NCT9', ['PHASE3'], 'RECRUITING', '2027-05', 'Big Pharma Inc')]})
+            if 'Dimerix' in url:
+                return json.dumps({'studies': [st('NCT2', ['PHASE2'], 'RECRUITING', '2027-04-30', 'Dimerix Bioscience Pty Ltd'),
+                                               st('NCT3', ['PHASE2'], 'COMPLETED', '2024-01', 'Dimerix Bioscience Pty Ltd')]})
+            if 'Imugene' in url:
+                return json.dumps({'studies': [st('NCT4', ['PHASE3'], 'RECRUITING', '2028-01', 'Some University')]})
+            return json.dumps({'studies': []})
+        raise RuntimeError('no')
+    class U:
+        http = staticmethod(fake)
+        saved = {}
+        @staticmethod
+        def load(n, d):
+            return {'companies.json': {'companies': [{'ticker': 'DXB', 'finance': [{'staff': -1.2, 'rnd': -6.5, 'admin': -0.8}],
+                                                      'promises': [{'status': 'kept'}, {'status': 'kept'}, {'status': 'missed'}]}]}}.get(n, d)
+        @staticmethod
+        def save(n, o):
+            U.saved[n] = o
+        @staticmethod
+        def log(*a):
+            print(*a)
+        @staticmethod
+        def fetch_announcements(t):
+            if t == 'EMV':
+                return [{'date': '2026-09-01', 'headline': 'FDA 510(k) submission for emu lodged'}]
+            if t == 'IMR':
+                return [{'date': '2026-06-01', 'headline': 'FDA 510(k) submission'}, {'date': '2026-11-01', 'headline': 'FDA 510(k) clearance received'}]
+            return []
+    out = INS.run(U, today, pause=0)
+    by = {r['t']: r for r in out['companies']}
+    assert by['OPT']['candidate'] and [x['nct'] for x in by['OPT']['trials']] == ['NCT1'], by['OPT']
+    assert by['DXB']['candidate'] and by['DXB']['trials'][0]['nct'] == 'NCT2', by['DXB']
+    assert by['DXB']['checks']['staffShare'] == 0.14 and by['DXB']['checks']['promisesKept'] == 0.67, by['DXB']['checks']
+    assert not by['IMU']['candidate'], 'a trial run by someone else must not count'
+    assert by['EMV']['candidate'] and 'submission 2026-09-01' in by['EMV']['checks']['stageWhy'], by['EMV']
+    assert not by['IMR']['candidate'], 'cleared since the submission'
+    assert out['companies'][0]['candidate'] and U.saved['insects.json']['candidates'] == 3, U.saved['insects.json']['candidates']
+    print('insect tests ok')
 
 
 if __name__ == '__main__':
@@ -619,3 +747,4 @@ if __name__ == '__main__':
     test_entry_checks()
     test_preopen_empty()
     test_psx()
+    test_insects()

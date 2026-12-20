@@ -19,6 +19,7 @@ from model import evaluate, trial_pos, parse_date, suggest_limit, sleeve_rules, 
 import swing as SW  # noqa: E402
 import preopen as PO  # noqa: E402
 import psx as PX  # noqa: E402
+import insects as INS  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -1434,6 +1435,8 @@ def main():
 if __name__ == '__main__':
     if '--psx' in sys.argv:
         psx_main()
+    elif '--insects' in sys.argv:
+        INS.run(sys.modules[__name__], datetime.now(SYD).date())
     elif '--preopen' in sys.argv:
         preopen_main()
     else:

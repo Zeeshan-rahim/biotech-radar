@@ -161,17 +161,22 @@ def run(today=None, fetch=None, pause=0.4):
     fil = load('psx_filings.json', {}).get('filings', {})
     first = not fil
     errors, alerts, held_back = [], [], []
-    got, dead = 0, 0
+    got, dead, eod_off, eod_fails = 0, 0, False, 0
     for t in tickers:
         if dead >= 5 and not got:
             errors.append(f'PSX not reachable from the robot today: stopped after 5 companies ({", ".join(tickers[:5])}).')
             break
         hist, src, page = None, '', None
-        try:
-            hist = parse_eod(fetch(f'{BASE}/timeseries/eod/{t}', xhr=True))
-            src = 'PSX data portal (daily closes)'
-        except Exception as e:
-            errors.append(f'{t}: daily closes not available ({str(e)[:60]})')
+        if not eod_off:
+            try:
+                hist = parse_eod(fetch(f'{BASE}/timeseries/eod/{t}', xhr=True))
+                src = 'PSX data portal (daily closes)'
+                eod_fails = 0
+            except Exception as e:
+                eod_fails += 1
+                if eod_fails >= 3 and not got:
+                    eod_off = True
+                    errors.append(f'Daily-close feed refused ({str(e)[:60]}); used each company page\'s last price instead (history builds up each run).')
         try:
             page = parse_company(fetch(f'{BASE}/company/{t}'))
         except Exception as e:
