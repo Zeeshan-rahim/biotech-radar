@@ -1,135 +1,110 @@
 {
- "date": "2026-12-18",
- "at": "2026-12-18T07:57+11:00",
- "scanDay": "2026-12-17",
+ "date": "2026-12-21",
+ "at": "2026-12-21T08:14+11:00",
+ "scanDay": "2026-12-18",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": -0.0,
+   "chg": 0.01455,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": -7e-05,
+   "chg": 0.00186,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": -0.0,
+   "chg": -0.01518,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": -9e-05,
+   "chg": 0.00711,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": 0.0,
+   "chg": -0.01006,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": 0.0,
+   "chg": -0.00572,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": 0.0,
+   "chg": 0.00665,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": -0.0,
+   "chg": 0.00489,
    "src": "Yahoo"
   }
  },
  "items": [
   {
-   "t": "STO",
-   "name": "Santos",
-   "close": 9.2,
-   "est": 9.21,
-   "lo": 9.07,
-   "hi": 9.34,
-   "move": 9.095019137816961e-09,
-   "driver": "oil",
-   "basis": "Oil (WTI) +0.0% × 0.6",
-   "news": [],
-   "mine": false,
-   "kind": "buy",
-   "type": "dip",
-   "why": "Dip: fell 9.9% in 5 trading days, turned up today, in an uptrend; stop 9.2% (2.75x its daily move)",
-   "plan": {
-    "limit": 9.2,
-    "chase": 9.38,
-    "stop": 8.35,
-    "tp": 10.05,
-    "tp2": 10.9,
-    "shares": 542,
-    "note": ""
-   }
-  },
-  {
-   "t": "TNE",
-   "name": "Technology One",
-   "close": 30.57,
-   "est": 30.57,
-   "lo": 30.16,
-   "hi": 30.99,
-   "move": -1.358077761359766e-09,
+   "t": "BOQ",
+   "name": "Bank of Queensland",
+   "close": 6.98,
+   "est": 7.04,
+   "lo": 6.98,
+   "hi": 7.09,
+   "move": 0.0072763458384923485,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +1.5% × 0.5",
    "news": [],
    "mine": false,
    "kind": "buy",
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 30.57,
-    "chase": 30.81,
-    "stop": 28.7,
-    "tp": 34.31,
+    "limit": 7.01,
+    "chase": 7.01,
+    "stop": 6.74,
+    "tp": 7.46,
     "tp2": null,
-    "shares": 132,
+    "shares": 1036,
     "note": ""
    }
   },
   {
    "t": "AMP",
    "name": "AMP",
-   "close": 2.04,
-   "est": 2.04,
-   "lo": 2.02,
-   "hi": 2.07,
-   "move": -1.358077761359766e-09,
+   "close": 2.06,
+   "est": 2.08,
+   "lo": 2.05,
+   "hi": 2.11,
+   "move": 0.0072763458384923485,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +1.5% × 0.5",
    "news": [],
    "mine": false,
    "kind": "buy",
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 2.04,
-    "chase": 2.06,
-    "stop": 1.915,
-    "tp": 2.29,
+    "limit": 2.08,
+    "chase": 2.08,
+    "stop": 1.935,
+    "tp": 2.31,
     "tp2": null,
-    "shares": 1999,
+    "shares": 1980,
     "note": ""
    }
   },
   {
    "t": "WTC",
    "name": "WiseTech Global",
-   "close": 56.5,
-   "est": 56.5,
-   "lo": 55.48,
-   "hi": 57.53,
-   "move": -1.358077761359766e-09,
+   "close": 57.99,
+   "est": 58.42,
+   "lo": 57.41,
+   "hi": 59.42,
+   "move": 0.0072763458384923485,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +1.5% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -146,18 +121,18 @@
   {
    "t": "SGP",
    "name": "Stockland",
-   "close": 4.42,
-   "est": 4.42,
-   "lo": 4.38,
-   "hi": 4.47,
-   "move": -1.358077761359766e-09,
+   "close": 4.55,
+   "est": 4.59,
+   "lo": 4.54,
+   "hi": 4.64,
+   "move": 0.0072763458384923485,
    "driver": "spx",
-   "basis": "S&P 500 −0.0% × 0.5",
+   "basis": "S&P 500 +1.5% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
     "t": "SGP",
-    "stop": 4.08,
+    "stop": 4.31,
     "target": 4.77,
     "who": "robot",
     "kind": "pullback",
@@ -169,13 +144,13 @@
   {
    "t": "JHX",
    "name": "James Hardie",
-   "close": 37.3,
-   "est": 37.31,
-   "lo": 36.82,
-   "hi": 37.8,
-   "move": 6.905947277879854e-05,
+   "close": 36.97,
+   "est": 37.2,
+   "lo": 36.72,
+   "hi": 37.68,
+   "move": 0.006027173154041776,
    "driver": "us:JHX",
-   "basis": "JHX in New York +0.0%, AUD −0.0%",
+   "basis": "JHX in New York +0.8%, AUD +0.2%",
    "news": [],
    "mine": false,
    "hold": {
@@ -190,11 +165,41 @@
    "kind": "hold"
   }
  ],
- "orders": [],
- "ideas": [
-  "STO",
-  "TNE",
-  "AMP"
+ "orders": [
+  {
+   "t": "BOQ",
+   "act": "buy",
+   "rule": true,
+   "type": "pullback",
+   "limit": 7.01,
+   "chase": 7.01,
+   "qty": 1036,
+   "stop": 6.74,
+   "target": 7.46,
+   "target2": null,
+   "risk": 280,
+   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
+   "note": "",
+   "riskKnown": true,
+   "timeDays": 15
+  },
+  {
+   "t": "TTX",
+   "act": "hold",
+   "stop": 4.5,
+   "target": null,
+   "note": "Not in the evening scan — keep your Stake stop order at A$4.5 in place."
+  }
  ],
+ "skipped": [
+  {
+   "t": "AMP",
+   "type": "pullback",
+   "why": "already 2 swing trades open (max 2)"
+  }
+ ],
+ "weak": true,
+ "riskLeft": 900,
+ "pause": false,
  "sent": true
 }
