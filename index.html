@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zeeshan Investing (v7)</title>
+<title>Zoo Investing (v8)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zeeshan Investing</h1><span class="badge">Version 6</span>
+  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 8</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -66,13 +66,13 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 <script>
 'use strict';
 /* =====================================================================
-   Zeeshan Investing, version 1 (step 2 of the plan)
+   Zoo Investing (formerly Zeeshan Investing), single-file app
    One app for 4 accounts: ZHWA SF, ZRPL, RDA, AKD.
    - Holdings, trades, dividends: localStorage key 'zi.v1' only. Never sent anywhere.
    - Prices: the GitHub robot's public data files (ASX). PSX prices from the robot (psx_prices.json, after the Karachi close), typed prices as fallback.
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='7';
+const VERSION='8';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -89,7 +89,7 @@ const DEFAULTS={
   capital:{ZHWA:200000,ZRPL:150000,RDA:10000,AKD:1000},  // 2027 planned capital, in A$ for every account (set 20 Dec 2026)
   cash:{ZHWA:0,ZRPL:0,RDA:0,AKD:0},
   pkrPerAud:185,
-  maxWeight:18, healthCap:30, neuCap:0, starterPct:2,
+  maxWeight:18, healthCap:85, leanStaffPct:35, neuCap:0, starterPct:2,
   churnPerQ:4, riskCapPct:4, lossReview:15,
   playBudget:1000, gapPct:50, cashRate:4.5, zrplSleeve:50000,
   dipDays:60, swingDays:120, longMinDays:120, dipBuyDays:120,
@@ -121,6 +121,8 @@ const S=LS.get(KEY,{});
 S.v=1; S.trades=S.trades||[]; S.divs=S.divs||[]; S.prices=S.prices||{}; S.facts=S.facts||{}; S.meta=S.meta||{};
 S.set=Object.assign({},DEFAULTS,S.set||{}); S.set.capital=Object.assign({},DEFAULTS.capital,(S.set||{}).capital); S.set.cash=Object.assign({},DEFAULTS.cash,(S.set||{}).cash);
 S.routine=S.routine||{};S.qtr=S.qtr||{};S.proposals=S.proposals||[];
+if(!S.proposals.some(p=>p.id==='hc70')){S.proposals.push({id:'hc70',date:'2026-12-20',changes:'ZHWA SF health care cap 30% to 70%',why:'Dr Zee\'s decision, knowing it is extreme concentration: the real edge is finding companies before an FDA approval. New health care growth picks must be Insects: a drug in Phase 3 (or about to finish Phase 2) or a device with a possible approval within 6 months, management that keeps its promises, and staff costs at or below the industry average.'});if(+S.set.healthCap===30)S.set.healthCap=70}
+if(!S.proposals.some(p=>p.id==='hc85')){S.proposals.push({id:'hc85',date:'2026-12-20',changes:'ZHWA SF health care cap 70% to 85%',why:'Dr Zee\'s decision the same day: FDA-hurdle Insects are the edge; accepts the concentration risk.'});if([30,70].includes(+S.set.healthCap))S.set.healthCap=85}
 if(!S.proposals.some(p=>p.id==='optb')){S.proposals.push({id:'optb',date:'2026-12-20',changes:'Real trades (v5): breakouts off; ZRPL = A$100k VAS core + A$50k dips and pullbacks. The robot keeps paper-trading full v4 (breakouts on) for a side-by-side test through 2027; review in Dec 2027',why:'10-year backtest (issue #50): +5.1% a year vs VAS +8.7%, no proven edge overall (+0.12R, range -0.01 to +0.24); breakouts -0.01R; morning-email way +0.14R (+0.02 to +0.25).'})}
 /* capital is entered in A$; PKR accounts use it at your rupee rate */
 /* rupees per A$: fetched once a day in the browser (free, no key), your typed rate is the fallback */
@@ -150,7 +152,7 @@ async function getJSON(name){
   throw new Error(name+': '+last);
 }
 async function loadData(){
-  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json']],optional=new Set(['psxp','psxf']);
+  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json'],['insects','insects.json']],optional=new Set(['psxp','psxf','insects']);
   await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){if(!optional.has(k))D.err.push(e.message)}}));
   D.loaded=true;
 }
@@ -368,7 +370,7 @@ const order={red:0,amber:1,grey:2,ok:3};
 /* =====================================================================
    PAGES
    ===================================================================== */
-const PAGES=[['home','Home'],['ZHWA','ZHWA SF'],['ZRPL','ZRPL'],['RDA','RDA'],['AKD','AKD'],['trade','Buy & sell'],['tracker','Growth tracker'],['calendar','Catalysts'],['divs','Dividends'],['prices','Prices'],['edge','My edge'],['rules','Rules & settings'],['backup','Backup & USB']];
+const PAGES=[['home','Home'],['ZHWA','ZHWA SF'],['ZRPL','ZRPL'],['RDA','RDA'],['AKD','AKD'],['trade','Buy & sell'],['tracker','Growth tracker'],['calendar','Catalysts'],['insects','Insect finder'],['divs','Dividends'],['prices','Prices'],['edge','My edge'],['rules','Rules & settings'],['backup','Backup & USB']];
 function renderNav(cur){$('#nav').innerHTML=PAGES.map(([k,l])=>`<a href="#${k}" class="${k===cur?'on':''}">${l}</a>`).join('')+`<a href="old.html" title="The previous ZRPL app: swing scan, catalyst calendar, robot pages">Old ZRPL tools</a>`}
 function route(){
   const h=decodeURIComponent((location.hash||'#home').slice(1)),[p,arg]=h.split('/');
@@ -386,6 +388,7 @@ function route(){
     else if(p==='records')app.innerHTML=pgRecords(arg);
     else if(p==='tracker')app.innerHTML=pgTracker();
     else if(p==='calendar')app.innerHTML=pgCalendar(arg);
+    else if(p==='insects')app.innerHTML=pgInsects(arg);
     else app.innerHTML=pgHome();
   }catch(e){app.innerHTML=`<div class="card bad">Something went wrong on this page: ${esc(e.message)}</div>`;console.error(e)}
   window.scrollTo(0,0);
@@ -699,7 +702,7 @@ function pgRules(){
    <table><thead><tr><th>Account</th><th>Trades in</th><th>2027 capital (A$)</th><th>Cash today (optional, its own currency)</th></tr></thead><tbody>${Object.keys(ACCTS).map(a=>`<tr><td>${ACCTS[a].full}</td><td>${ACCTS[a].ccy}</td><td><input id="cap-${a}" type="number" step="any" value="${esc(st.capital[a])}"></td><td><input id="cash-${a}" type="number" step="any" value="${esc(st.cash[a])}"></td></tr>`).join('')}</tbody></table>
    <div class="form" style="margin-top:6px">${n('pkrPerAud','Rupees per A$ (fallback)','Used only when the live rate can\'t be fetched')}<div><label>Live rate</label><div class="check"><input type="checkbox" id="s-fxAuto" ${S.set.fxAuto!==false?'checked':''}><span>Fetch the rate every day</span></div><div class="tiny muted">Now using ${esc(fxLabel())}</div></div></div></div>
   <div class="card"><h2>Rules</h2><p class="note small">Rules v4 are frozen from ${FROZEN_FROM} to ${FROZEN_TO}. Changing a number below asks you to write the proposal and why; it is kept in the list underneath. The play budget and gap size are new options from the critique and are not decided.</p><div class="form">
-   ${n('maxWeight','Max per holding (% of account)')}${n('healthCap','Health care cap in the SF (%)')}${n('neuCap','NEU trim level in the SF (%)','0 = off. You decide the level.')}
+   ${n('maxWeight','Max per holding (% of account)')}${n('healthCap','Health care cap in the SF (%)')}${n('leanStaffPct','Lean: highest staff share of spending for an Insect (%)')}${n('neuCap','NEU trim level in the SF (%)','0 = off. You decide the level.')}
    ${n('starterPct','Starter size before a raise (% of account)')}${n('runwayMinQ','Raise warning when cash lasts under (quarters)')}${n('lossReview','Thesis check when down (%)')}
    ${n('dipDays','Trading dip time stop (days)')}${n('swingDays','Swing time stop (days)')}${n('dipBuyDays','SF dip-buy review (days)')}${n('longMinDays','Long-run sale warning under (days)')}
    ${n('riskCapPct','Trading risk cap (% of capital)')}${n('churnPerQ','Churn warning: buys in 90 days')}
@@ -708,7 +711,7 @@ function pgRules(){
    ${S.proposals.length?`<h3 style="margin-top:10px">Written rule proposals</h3><ul class="small">${S.proposals.slice().reverse().map(p=>`<li>${esc(p.date)}: ${esc(p.changes)}. <i>${esc(p.why)}</i></li>`).join('')}</ul>`:''}
    <div class="row" style="margin-top:10px"><button onclick="setSave()">Save settings</button><button class="sec" onclick="if(confirm('Put every rule back to the agreed defaults?')){S.set=Object.assign({},DEFAULTS,{capital:S.set.capital,cash:S.set.cash,pkrPerAud:pkrRate()});save();route()}">Reset rules to defaults</button></div></div>
   <div class="card"><h2>The rulebook in short</h2><ul class="small">
-   <li><b>ZHWA SF</b>: growth picks pass Castle, Moat and Lords (rare disease also Four Walls), bought after a raise where possible; dividend payers pass the screen; dip buys in quality large caps. Health care capped.</li>
+   <li><b>ZHWA SF</b>: growth picks pass Castle, Moat and Lords (rare disease also Four Walls), bought after a raise where possible; dividend payers pass the screen; dip buys in quality large caps. Health care capped at ${S.set.healthCap}% (raised from 30% to 85% on 20 Dec 2026, your decision). New health care growth picks are Insects with a near FDA hurdle: Phase 3 or late Phase 2 drugs, or devices with a possible approval within 6 months; management that keeps its promises; lean staff costs.</li>
    <li><b>ZRPL, option b (20 Dec 2026, after the backtest):</b> about A$100k in VAS as a held core; A$50k for dips and pullbacks only, the morning-email way. Breakouts off for real trades; the robot keeps paper-trading full v4 for comparison, reviewed in December 2027. Risk cap, pots and pauses run on the A$50k sleeve. Re-judge after about 100 real trades against the robot.</li><li><b>ZRPL</b>: v4 rules (13 Dec 2026), frozen until ${FROZEN_TO}. No off-rule trades; play ideas only in the small ring-fenced Catalyst / play bucket. Setups A (pullback), B (breakout), C (dip). ASX 100 plus VAS, A200, IOZ, STW. 40% swing pot (max 2 open), 60% dip pot (max 3 open, 2 when weak, one per sector). Stop on every trade. 4% total risk cap. Pauses: a week after 3 losses in a row, a month if the last 10 trades average under 0R, 20 trading days after a 10% fall from the peak. The 6:25am email gives the BUY orders itself (one new trade a morning); Save changes tells it what you hold and the risk left.</li>
    <li><b>RDA</b>: same as the SF's growth and dividend rules, on the PSX, in rupees. No trading.</li>
    <li><b>AKD</b>: same as ZRPL, KSE-100 shares only, KSE-100 index as the market filter.</li>
@@ -729,7 +732,7 @@ function pgBackup(){
    <div class="row"><button onclick="backupDl()">Download backup</button><label class="btn sec" style="margin:0;color:#1f3b6e">Restore from a backup<input type="file" accept=".json,application/json" style="display:none" onchange="backupRestore(this.files[0])"></label>
    <span class="tiny muted">${S.meta.lastBackup?'Last backup '+esc(S.meta.lastBackup):'No backup yet'} · ${S.trades.length} trades · ${S.divs.length} dividends</span></div></div>
   <div class="card"><h2>Keep the app on your USB</h2><ol class="small">
-   <li>Click <b>Download the app file</b> and save <code>index.html</code> into your USB folder, for example <code>Zeeshan Investing</code>.</li>
+   <li>Click <b>Download the app file</b> and save <code>index.html</code> into your USB folder, for example <code>Zoo Investing</code>.</li>
    <li>Save your backup file in the same folder.</li>
    <li>Open <code>index.html</code> from the USB in any browser. It reads prices from your website, so it needs the internet for prices, but your records stay on the computer you use.</li>
    <li>The first time on each computer, use <b>Restore from a backup</b>.</li></ol>
@@ -750,9 +753,9 @@ function pgBackup(){
   <div class="card"><h2>Start again</h2><p class="small">Clears this browser's copy of your records. Download a backup first.</p><button class="danger" onclick="wipe()">Clear all records in this browser</button></div>`;
 }
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function backupDl(){S.meta.lastBackup=TODAY_ISO;save();dl(`Zeeshan-Investing-backup-${TODAY_ISO}.json`,JSON.stringify({kind:'zeeshan-investing',version:VERSION,saved:new Date().toISOString(),data:S},null,1));route()}
+function backupDl(){S.meta.lastBackup=TODAY_ISO;save();dl(`Zoo-Investing-backup-${TODAY_ISO}.json`,JSON.stringify({kind:'zeeshan-investing',version:VERSION,saved:new Date().toISOString(),data:S},null,1));route()}
 function backupRestore(f){if(!f)return;f.text().then(x=>{let j;try{j=JSON.parse(x)}catch(e){return alert('That file is not a backup.')}
-  if(j.kind==='zrpl-records')return importOld(j);if(j.kind!=='zeeshan-investing'||!j.data)return alert('That file is not a Zeeshan Investing backup.');
+  if(j.kind==='zrpl-records')return importOld(j);if(j.kind!=='zeeshan-investing'||!j.data)return alert('That file is not a Zoo Investing backup.');
   if(!confirm(`Replace this browser's records with the backup from ${String(j.saved).slice(0,10)} (${(j.data.trades||[]).length} trades)?`))return;
   LS.set(KEY,j.data);location.reload()})}
 async function appDl(){try{let html;if(location.protocol==='file:'){const r=await fetch(SITE+'index.html?t='+Date.now(),{cache:'no-store'});html=await r.text()}else{const r=await fetch(location.pathname.endsWith('/')?location.pathname+'index.html':location.pathname,{cache:'no-store'});html=await r.text()}dl('index.html',html,'text/html')}catch(e){alert('Could not download: '+e.message)}}
@@ -830,7 +833,7 @@ async function saveToGitHub(){
   const body=JSON.stringify(watchExport(),null,1);
   if(!GH.token){dl('swing_watch.json',body);alert('No GitHub token in this browser, so the file was downloaded instead. Upload it to the data folder on GitHub, or add your token under Backup & USB.');return}
   try{const path='contents/data/swing_watch.json',cur=await gh(path+'?ref='+GH.branch);
-    await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Zeeshan Investing: update swing_watch for the morning email',content:b64(body),branch:GH.branch,sha:cur&&cur.sha})});
+    await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Zoo Investing: update swing_watch for the morning email',content:b64(body),branch:GH.branch,sha:cur&&cur.sha})});
     S.meta.watchDirty=false;S.meta.watchSaved=new Date().toISOString();save();D.watch=JSON.parse(body);alert('Saved. The next morning email knows your ZRPL holdings and risk left.')}
   catch(e){alert('Save failed: '+e.message+'\nThe token needs Contents: read and write on this repository.')}}
 async function ghTest(){try{const r=await gh('');alert(r?`Connected to ${r.full_name}${r.permissions&&r.permissions.push?' with write access':''}`:'Repository not found')}catch(e){alert('Failed: '+e.message)}}
@@ -1046,8 +1049,38 @@ function pgCalendar(arg){
    ${F.length?`<table><thead><tr><th>When</th><th>Share</th><th>Event</th></tr></thead><tbody>${F.map(x=>`<tr><td class="small">${esc(x.when)}<div class="tiny muted">${esc(x.date)}</div></td><td><a href="#co/${esc(x.m+':'+x.t)}"><b>${esc(x.t)}</b></a> <span class="tiny muted">${x.m}</span></td><td class="small">${x.big?'<span class="flag f-amber">big</span> ':''}${esc(x.title)}${x.date<TODAY_ISO?' <span class="tiny muted">(date passed: check what happened)</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nothing in the next 6 months.</p>'}</div>`;
 }
 
+/* ---------------- Insect finder: the robot's weekly screen against your FDA-hurdle rules, plus your own three estimates */
+function insEst(k){return (S.facts[k]||{}).est||{}}
+function pgInsects(arg){
+  const X=D.insects,held=new Set(positions().map(p=>p.market+':'+p.t)),lean=+S.set.leanStaffPct||35;
+  if(!X)return `<div class="card"><h2>Insect finder</h2><p class="small">The robot hasn't run the screen yet. It runs every Sunday at 7:30 am. To run it now: on GitHub open <b>Actions</b>, then <b>Update radar</b>, then <b>Run workflow</b>, choose <b>insects</b>, and press the green button. Then refresh this page.</p></div>`;
+  const all=(X.companies||[]).map(r=>{const k='ASX:'+r.t,e=insEst(k);let tc=null;try{tc=trackCalc('ASX',r.t)}catch(_){}
+    const share=tc&&tc.staffShare!=null?tc.staffShare:r.checks.staffShare,kept=tc&&tc.kept!=null?tc.kept:r.checks.promisesKept;
+    const p=['fda','need','mgmt'].every(x=>e[x]!=null&&e[x]!=='')?(e.fda/100)*(e.need/100)*(e.mgmt/100):null;
+    return Object.assign({},r,{k,e,share,kept,p,held:held.has(k),runway:tc&&tc.runwayQ})});
+  const C=all.filter(r=>r.candidate).sort((a,b)=>(b.p??-1)-(a.p??-1)||a.t.localeCompare(b.t)),N=all.filter(r=>!r.candidate);
+  const yn=(v,good)=>v==null?'<span class="muted">not known</span>':`<span class="${good?'ok':'bad'}">${Math.round(v*100)}%</span>`;
+  const rows=C.map(r=>`<tr><td><a href="#co/${esc(r.k)}"><b>${esc(r.t)}</b></a>${r.held?' <span class="flag f-ok">held</span>':''}<div class="tiny muted">${esc(r.name)} · ${esc(r.kind)}</div></td>
+    <td class="small">${r.trials.slice(0,3).map(t=>`<div><a href="https://clinicaltrials.gov/study/${esc(t.nct)}" target="_blank" rel="noopener">${esc(t.nct)}</a> ${esc(t.why)}<div class="tiny muted">${esc(t.title)}${t.cond?' · '+esc(t.cond):''}</div></div>`).join('')}
+      ${r.reg&&r.reg.pending?`<div>Pending: ${esc(r.reg.pending.date)} ${esc(r.reg.pending.headline)}${r.reg.pending.url?` <a href="${esc(r.reg.pending.url)}" target="_blank" rel="noopener">PDF</a>`:''}</div>`:''}</td>
+    <td class="small">Staff ${yn(r.share,r.share!=null&&r.share*100<=lean)}${r.runway!=null?`<div class="tiny muted">runway ${r.runway.toFixed(1)} q</div>`:''}</td>
+    <td class="small">${yn(r.kept,r.kept!=null&&r.kept>=0.7)}</td>
+    <td class="small"><div class="row" style="gap:4px">${['fda','need','mgmt'].map(x=>`<input type="number" min="0" max="100" step="5" style="width:58px" value="${r.e[x]??''}" placeholder="${{fda:'FDA',need:'need',mgmt:'mgmt'}[x]}" onchange="insSet('${esc(r.k)}','${x}',this.value)">`).join('')}</div></td>
+    <td class="num"><b>${r.p!=null?Math.round(r.p*100)+'%':'–'}</b></td>
+    <td><button class="sec" onclick="insTrack('${esc(r.t)}')">${(S.qtr[r.k]||{}).tracked?'Tracked':'Track it'}</button></td></tr>`).join('');
+  return `<div class="card"><h2>Insect finder</h2>
+   <p class="small">Your rules for possible 100-baggers in the SF: a <b>drug</b> in Phase 3, or a Phase 2 that is about to finish; a <b>device</b> with an approval possible within about 6 months; <b>management</b> that keeps its promises; <b>lean</b> staff costs (here: staff at or under ${lean}% of operating spending, which you can change in Rules). The robot checks the stage every Sunday from ClinicalTrials.gov (only trials the company runs itself) and the company's ASX announcements. Staff share and promises come from the growth tracker where figures exist.</p>
+   <p class="small">Your part: put your own estimate (0 to 100) of the chance it <b>passes the FDA</b>, that there is <b>real commercial need</b>, and that <b>management can make money</b> from it. The last column multiplies them. These are names to research, not buys. Your estimates stay in this browser.</p>
+   <p class="tiny muted">Screen of ${X.screened} ASX health care companies on ${esc(X.asOf||'')}: ${X.candidates} meet the stage rule.${(X.errors||[]).length?` <span class="warn">${X.errors.length} lookups failed.</span>`:''}</p>
+   <div class="scroll"><table><thead><tr><th>Company</th><th>Why it meets the stage rule</th><th>Lean?</th><th>Promises kept</th><th>Your estimates (FDA, need, management)</th><th class="num">Combined</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">None this week.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3>Screened, not at the stage yet (${N.length})</h3><p class="small">${N.map(r=>`<a href="#co/${esc(r.k)}">${esc(r.t)}</a>`).join(', ')||'–'}</p>
+   <p class="tiny muted">The robot only knows the companies on its list (about 50 ASX biotech and medtech names plus ASX 300 health care). To add one, put it in data/insects_extra.json like [{"t":"XYZ","name":"Company name","kind":"drug"}].</p></div>`;
+}
+function insSet(k,x,v){const f=S.facts[k]=S.facts[k]||{};f.est=f.est||{};if(v===''||isNaN(+v))delete f.est[x];else f.est[x]=Math.max(0,Math.min(100,+v));save();route()}
+function insTrack(t){const k=keyOf('ASX',t);S.qtr[k]=Object.assign({rows:[]},S.qtr[k]||{},{tracked:true});const f=S.facts[k]=S.facts[k]||{};if(!f.animal)f.animal='insect';save();route()}
+
 /* ---------------- start */
-renderSaveBar();route();
+$('#vbadge').textContent='Version '+VERSION;renderSaveBar();route();
 Promise.all([loadData().then(()=>loadBacktest()),loadFx()]).then(route);
 </script>
 </body>
