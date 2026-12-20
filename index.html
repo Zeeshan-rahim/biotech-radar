@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zeeshan Investing (v4)</title>
+<title>Zeeshan Investing (v5)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zeeshan Investing</h1><span class="badge">Version 4</span>
+  <h1>Zeeshan Investing</h1><span class="badge">Version 5</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -72,18 +72,18 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    - Prices: the GitHub robot's public data files (ASX). PSX prices typed in for now (robot comes in step 4).
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='4';
+const VERSION='5';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
   ZHWA:{name:'ZHWA SF',full:'ZHWA SF (super fund)',market:'ASX',ccy:'AUD',kind:'long',buckets:['growth','dividend','dip'],color:'#1f5fbf',purpose:'Long run: 10 and 100 baggers, franked dividend payers, occasional dip buys'},
-  ZRPL:{name:'ZRPL',full:'ZRPL (Stake)',market:'ASX',ccy:'AUD',kind:'trade',buckets:['dip','swing','play'],color:'#6a1b9a',purpose:'Trading: dip buys under 60 days, swing trades under 120 days'},
+  ZRPL:{name:'ZRPL',full:'ZRPL (Stake)',market:'ASX',ccy:'AUD',kind:'trade',buckets:['dip','swing','play','core'],color:'#6a1b9a',purpose:'VAS core plus a small dips and pullbacks sleeve (option b, 20 Dec 2026)'},
   RDA:{name:'RDA',full:'RDA (Pakistan)',market:'PSX',ccy:'PKR',kind:'long',buckets:['growth','dividend'],color:'#00796b',purpose:'Long run: growing companies and stable dividend payers'},
   AKD:{name:'AKD',full:'AKD (Pakistan)',market:'PSX',ccy:'PKR',kind:'trade',buckets:['dip','swing'],color:'#e65100',purpose:'Trading: dip buys under 60 days, swing trades under 120 days'}
 };
-const BUCKET={growth:'Growth / 10-bagger',dividend:'Dividend payer',dip:'Dip buy',swing:'Swing trade',play:'Catalyst / play (ring-fenced)'};
+const BUCKET={growth:'Growth / 10-bagger',dividend:'Dividend payer',dip:'Dip buy',swing:'Swing trade',play:'Catalyst / play (ring-fenced)',core:'VAS core (hold)'};
 const ASX_ETFS=['VAS','A200','IOZ','STW'];
-const ZRPL_START='2026-12-13', FROZEN_FROM='2026-12-20', FROZEN_TO='2027-06-20';
+const REVIEW_FROM='2027-12-01',ZRPL_START='2026-12-13', FROZEN_FROM='2026-12-20', FROZEN_TO='2027-06-20';
 const ANIMALS={bear:'🐻 Bear',elephant:'🐘 Elephant',snake:'🐍 Snake',turtle:'🐢 Turtle',monkey:'🐒 Monkey',insect:'🐝 Insect'};
 const DEFAULTS={
   capital:{ZHWA:200000,ZRPL:150000,RDA:10000,AKD:1000},  // 2027 planned capital, in A$ for every account (set 20 Dec 2026)
@@ -91,7 +91,7 @@ const DEFAULTS={
   pkrPerAud:185,
   maxWeight:18, healthCap:30, neuCap:0, starterPct:2,
   churnPerQ:4, riskCapPct:4, lossReview:15,
-  playBudget:1000, gapPct:50, cashRate:4.5,
+  playBudget:1000, gapPct:50, cashRate:4.5, zrplSleeve:50000,
   dipDays:60, swingDays:120, longMinDays:120, dipBuyDays:120,
   npmMin:18, debtMax:75, peDiscount:30, runwayMinQ:4
 };
@@ -121,6 +121,7 @@ const S=LS.get(KEY,{});
 S.v=1; S.trades=S.trades||[]; S.divs=S.divs||[]; S.prices=S.prices||{}; S.facts=S.facts||{}; S.meta=S.meta||{};
 S.set=Object.assign({},DEFAULTS,S.set||{}); S.set.capital=Object.assign({},DEFAULTS.capital,(S.set||{}).capital); S.set.cash=Object.assign({},DEFAULTS.cash,(S.set||{}).cash);
 S.routine=S.routine||{};S.proposals=S.proposals||[];
+if(!S.proposals.some(p=>p.id==='optb')){S.proposals.push({id:'optb',date:'2026-12-20',changes:'Real trades (v5): breakouts off; ZRPL = A$100k VAS core + A$50k dips and pullbacks. The robot keeps paper-trading full v4 (breakouts on) for a side-by-side test through 2027; review in Dec 2027',why:'10-year backtest (issue #50): +5.1% a year vs VAS +8.7%, no proven edge overall (+0.12R, range -0.01 to +0.24); breakouts -0.01R; morning-email way +0.14R (+0.02 to +0.25).'})}
 /* capital is entered in A$; PKR accounts use it at your rupee rate */
 /* rupees per A$: fetched once a day in the browser (free, no key), your typed rate is the fallback */
 function pkrRate(){const f=S.meta.fx;return (S.set.fxAuto!==false&&f&&f.rate>0)?f.rate:(+S.set.pkrPerAud||185)}
@@ -129,6 +130,8 @@ async function loadFx(){if(S.set.fxAuto===false)return;const f=S.meta.fx;if(f&&f
   const srcs=[['open.er-api.com','https://open.er-api.com/v6/latest/AUD',j=>j&&j.result==='success'&&j.rates&&+j.rates.PKR],
     ['currency-api','https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/aud.json',j=>j&&j.aud&&+j.aud.pkr]];
   for(const[name,u,pick]of srcs){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const v=pick(await r.json());if(v>50&&v<1000){S.meta.fx={rate:v,d:TODAY_ISO,src:name};LS.set(KEY,S);return}}catch(e){}}}
+/* ZRPL (option b): the risk cap, pots and pauses run on the trading sleeve only; the rest is the VAS core */
+function capRisk(a){return a==='ZRPL'?Math.min(+S.set.zrplSleeve||50000,capL(a)):capL(a)}
 function capL(a){const c=+S.set.capital[a]||0;return ccyOf(a)==='PKR'?c*pkrRate():c}
 if(!S.meta.cap2027){const c=S.set.capital;if(!c.ZHWA&&!c.RDA&&!c.AKD&&(c.ZRPL===50000||!c.ZRPL))S.set.capital=Object.assign({},DEFAULTS.capital);S.meta.cap2027=true;LS.set(KEY,S)}
 function save(){S.meta.saved=new Date().toISOString();LS.set(KEY,S);renderSaveBar()}
@@ -137,7 +140,7 @@ if(!S.meta.seeded20dec){const seed={GQG:['Skip (Snake).','snake'],JHX:['Buy only
   TTX:['Hand-tracked catalyst trade (Insect): FDA 510(k) for Tegenix, decision expected H1 2027. Outside the ASX 100; the robot does not trade it. A binary FDA result could jump past the stop.','insect']};
   for(const[t,[n,a]]of Object.entries(seed)){const k='ASX:'+t;S.facts[k]=Object.assign({},S.facts[k]||{});if(!S.facts[k].research)S.facts[k].research=n;if(a&&!S.facts[k].animal)S.facts[k].animal=a}
   S.meta.seeded20dec=true;LS.set(KEY,S)}
-const D={preopen:null,watch:null,prices:null,swing:null,closes:null,companies:[],universe:null,status:null,loaded:false,src:'',err:[]};
+const D={robot:null,preopen:null,watch:null,prices:null,swing:null,closes:null,companies:[],universe:null,status:null,loaded:false,src:'',err:[]};
 
 /* ---------------- data from the robot (public files only) */
 async function getJSON(name){
@@ -147,7 +150,7 @@ async function getJSON(name){
   throw new Error(name+': '+last);
 }
 async function loadData(){
-  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json']];
+  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json']];
   await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){D.err.push(e.message)}}));
   D.loaded=true;
 }
@@ -227,18 +230,18 @@ function checksForPosition(p,all){
   if(p.timeStop&&pd(p.timeStop)){const left=days(TODAY,pd(p.timeStop));
     if(left<0)out.push({lvl:'red',rule:'Time stop',text:`Past your review date ${p.timeStop}. Close it or re-plan.`});
     else if(left<=10)out.push({lvl:'amber',rule:'Time stop',text:`Review date ${p.timeStop} is ${left} days away.`});
-  } else if((A.kind==='trade'&&p.bucket!=='play')||p.bucket==='dip'){
+  } else if((A.kind==='trade'&&p.bucket!=='play'&&p.bucket!=='core')||p.bucket==='dip'){
     const lim=p.bucket==='swing'?st.swingDays:(A.kind==='trade'?st.dipDays:st.dipBuyDays);
     if(p.held>lim)out.push({lvl:'red',rule:'Time stop',text:`Held ${p.held} days, over the ${lim}-day limit for a ${BUCKET[p.bucket]||'trade'}. Close it, or write a long-run thesis and move it.`});
     else if(p.held>lim-10)out.push({lvl:'amber',rule:'Time stop',text:`Day ${p.held} of ${lim}. Plan the exit now.`});
   }
   // stops and loss review
   if(p.price&&!p.price.stale){
-    if(A.kind==='trade'&&+p.stop>0&&p.price.c<=+p.stop)out.push({lvl:'red',rule:'Stop',text:`Price ${px(p.price.c)} is at or below your stop ${px(+p.stop)}. Check the stop order filled.`});
-    if(p.ret!=null&&p.ret<=-st.lossReview/100)out.push({lvl:'red',rule:'Loss review',text:`Down ${pct(p.ret,0)} from cost. Do a thesis check before anything else. Do not average down.`});
+    if(A.kind==='trade'&&p.bucket!=='core'&&+p.stop>0&&p.price.c<=+p.stop)out.push({lvl:'red',rule:'Stop',text:`Price ${px(p.price.c)} is at or below your stop ${px(+p.stop)}. Check the stop order filled.`});
+    if(p.bucket!=='core'&&p.ret!=null&&p.ret<=-st.lossReview/100)out.push({lvl:'red',rule:'Loss review',text:`Down ${pct(p.ret,0)} from cost. Do a thesis check before anything else. Do not average down.`});
     if(A.kind==='trade'&&+p.target>0&&p.price.c>=+p.target)out.push({lvl:'ok',rule:'Target',text:`At or above your target ${px(+p.target)}. Take profit as planned.`});
   }
-  if(A.kind==='trade'&&!(+p.stop>0))out.push({lvl:'red',rule:'Stop',text:'No stop recorded. Every trade needs a stop.'});
+  if(A.kind==='trade'&&p.bucket!=='core'&&!(+p.stop>0))out.push({lvl:'red',rule:'Stop',text:'No stop recorded. Every trade needs a stop.'});
   // pre-raise
   if(I.runwayQ!=null&&!I.profitable&&I.runwayQ<st.runwayMinQ&&A.kind==='long')out.push({lvl:'amber',rule:'Capital raise',text:`About ${I.runwayQ.toFixed(1)} quarters of cash (${I.finAsOf||'date?'}). A raise is likely soon. Hold, don't add before it.`});
   return out;
@@ -246,20 +249,20 @@ function checksForPosition(p,all){
 function acctChecks(a,pos){
   const A=ACCTS[a],st=S.set,out=[],v=acctValue(a,pos),tot=Math.max(v.total,capL(a))||1;
   // concentration
-  for(const p of pos){const w=p.value/tot;
+  for(const p of pos){if(p.bucket==='core'||p.info.etf)continue;const w=p.value/tot;
     if(p.t==='NEU'&&a==='ZHWA'&&st.neuCap>0&&w*100>st.neuCap)out.push({lvl:'red',rule:'Concentration',t:p.t,text:`NEU is ${(w*100).toFixed(0)}% of ${A.name}, over your ${st.neuCap}% trim level.`});
     else if(w*100>st.maxWeight&&pos.length>1)out.push({lvl:'amber',rule:'Concentration',t:p.t,text:`${p.t} is ${(w*100).toFixed(0)}% of ${A.name}, over the ${st.maxWeight}% cap per holding.`});}
   if(a==='ZHWA'){const h=pos.filter(p=>p.info.health).reduce((s,p)=>s+p.value,0)/tot;if(h*100>st.healthCap)out.push({lvl:'red',rule:'Concentration',text:`Health care is ${(h*100).toFixed(0)}% of the fund, over the ${st.healthCap}% cap. No new health care buys.`});}
   // trading risk cap
   if(A.kind==='trade'){
-    const cap=capL(a)*st.riskCapPct/100;let risk=0;
+    const cap=capRisk(a)*st.riskCapPct/100;let risk=0;
     for(const p of pos){if(p.bucket!=='play'&&+p.stop>0){const ref=p.price?Math.min(p.price.c,p.avg):p.avg;risk+=Math.max(0,(ref-+p.stop)*p.qty)}}
     if(cap>0)out.push({lvl:risk>cap?'red':risk>cap*.8?'amber':'ok',rule:'Risk cap',text:`Open stops risk ${money(risk,A.ccy)} of the ${money(cap,A.ccy)} cap (${st.riskCapPct}% of capital).`,risk,cap});
     if(a==='ZRPL'){
       const play=pos.filter(p=>p.bucket==='play'),gap=play.reduce((s,p)=>s+p.value*st.gapPct/100,0);
       if(play.length)out.push({lvl:gap>st.playBudget?'red':'ok',rule:'Play budget',text:`Ring-fenced catalyst trades could lose ${money(gap,A.ccy)} on a ${st.gapPct}% gap, against a ${money(st.playBudget,A.ccy)} play budget.`});
       for(const p of pos.filter(p=>p.bucket!=='play'&&(p.setup==='catalyst'||/FDA|binary/i.test(p.info.research||'')))){const g=p.value*st.gapPct/100;
-        out.push({lvl:'amber',rule:'Binary catalyst',t:p.t,text:`${p.t} is a binary catalyst trade. If the result fails and it gaps ${st.gapPct}%, you lose about ${money(g,A.ccy)}, more than the whole ${money(capL(a)*st.riskCapPct/100,A.ccy)} risk cap; a stop won't protect you. Options (not decided): shrink it, or move it to the ring-fenced Catalyst / play bucket (Records, Edit, type play).`})}
+        out.push({lvl:'amber',rule:'Binary catalyst',t:p.t,text:`${p.t} is a binary catalyst trade. If the result fails and it gaps ${st.gapPct}%, you lose about ${money(g,A.ccy)}, more than the whole ${money(capRisk(a)*st.riskCapPct/100,A.ccy)} risk cap; a stop won't protect you. Options (not decided): shrink it, or move it to the ring-fenced Catalyst / play bucket (Records, Edit, type play).`})}
     }
     const ps=pauseState(a,pos);if(ps)out.push({lvl:'red',rule:'Pause',text:ps.text,until:ps.until});
     const weak=a==='ZRPL'&&D.swing&&D.swing.market&&D.swing.market.up===false,dips=pos.filter(p=>p.bucket==='dip').length,sw=pos.filter(p=>p.bucket==='swing').length,maxD=weak?2:3;
@@ -275,9 +278,9 @@ function pauseState(a,pos){
   const l3=cl.slice(-3);if(l3.length===3&&l3.every(c=>c.gain<0)){const u=new Date(pd(l3[2].sellDate).getTime()+7*864e5);if(u>TODAY)res.push({text:`3 losses in a row. No new trades until ${iso(u)}.`,until:iso(u),why:'3 losses in a row'})}
   const l10=cl.slice(-10);if(l10.length===10){const rs=l10.map(c=>{const r1=(c.buyPrice&&c.stop&&c.buyPrice>c.stop)?(c.buyPrice-c.stop)*c.qty:null;return r1?c.gain/r1:null}).filter(x=>x!=null);
     if(rs.length>=8){const avg=rs.reduce((s,x)=>s+x,0)/rs.length;const u=new Date(pd(l10[9].sellDate).getTime()+30*864e5);if(avg<0&&u>TODAY)res.push({text:`Last 10 trades average ${avg.toFixed(2)}R. Pause for a month, until ${iso(u)}.`,until:iso(u),why:'last 10 trades below 0R'})}}
-  const cap=capL(a);if(cap>0){let eq=cap,peak=cap,peakDay=null,ddDay=null;
+  const cap=capRisk(a);if(cap>0){let eq=cap,peak=cap,peakDay=null,ddDay=null;
     for(const c of cl){eq+=c.gain;if(eq>peak){peak=eq;ddDay=null}else if(eq<=peak*.9&&!ddDay)ddDay=c.sellDate}
-    const open=(pos||positions(a)).reduce((s,p)=>s+(p.price?(p.price.c-p.avg)*p.qty:0),0);if(cap+cl.reduce((s,c)=>s+c.gain,0)+open<=peak*.9&&!ddDay)ddDay=TODAY_ISO;
+    const open=(pos||positions(a)).filter(p=>p.bucket!=='core').reduce((s,p)=>s+(p.price?(p.price.c-p.avg)*p.qty:0),0);if(cap+cl.reduce((s,c)=>s+c.gain,0)+open<=peak*.9&&!ddDay)ddDay=TODAY_ISO;
     if(ddDay){const u=addBizDays(pd(ddDay),20);if(u>TODAY)res.push({text:`Down 10% from the peak (${money(peak,ccyOf(a))}). No new trades for 20 trading days, until ${iso(u)}.`,until:iso(u),why:'10% fall from the peak'})}}
   if(!res.length)return null;res.sort((x,y)=>y.until.localeCompare(x.until));return res[0];
 }
@@ -290,7 +293,9 @@ function checksForTrade(d){
     const other=all.filter(p=>p.t===d.t&&p.market===m&&p.acct!==d.acct);
     if(other.length)out.push({lvl:'red',rule:'Account purpose',text:`${d.t} is already held in ${other.map(p=>ACCTS[p.acct].name).join(', ')}. Buying it here blurs the accounts.`});
     // universe
-    if(d.acct==='ZRPL'&&d.bucket!=='play'&&D.universe&&!I.idx)out.push({lvl:'red',rule:'Universe',text:`${d.t} is outside the ASX 100 and the dip ETFs. No off-rule trades in ZRPL until ${FROZEN_TO}. If it's a play idea, use the ring-fenced Catalyst / play bucket.`});
+    if(d.acct==='ZRPL'&&d.bucket==='core'&&!ASX_ETFS.includes(d.t))out.push({lvl:'red',rule:'VAS core',text:`The core holds VAS (or A200, IOZ, STW) only.`});
+    if(A.kind==='trade'&&d.bucket==='swing'&&d.setup==='breakout')out.push({lvl:'red',rule:'Breakouts off',text:'Breakouts are off for real trades: the 10-year backtest found no edge (-0.01R). The robot still paper-trades them for the December 2027 comparison.'});
+    if(d.acct==='ZRPL'&&d.bucket!=='play'&&d.bucket!=='core'&&D.universe&&!I.idx)out.push({lvl:'red',rule:'Universe',text:`${d.t} is outside the ASX 100 and the dip ETFs. No off-rule trades in ZRPL until ${FROZEN_TO}. If it's a play idea, use the ring-fenced Catalyst / play bucket.`});
     if(d.acct==='ZRPL'&&d.bucket==='play'){const used=pos.filter(p=>p.bucket==='play').reduce((s,p)=>s+p.value*st.gapPct/100,0),g=value*st.gapPct/100;
       out.push({lvl:used+g>st.playBudget?'red':'ok',rule:'Play budget',text:`A ${st.gapPct}% gap would lose ${money(g,A.ccy)}; with open plays that is ${money(used+g,A.ccy)} of the ${money(st.playBudget,A.ccy)} play budget${used+g>st.playBudget?`. Max size now: ${money(Math.max(0,(st.playBudget-used))*100/st.gapPct,A.ccy)}`:''}.`})}
     if(d.acct==='AKD'&&!(S.facts[I.key]||{}).kse100)out.push({lvl:'amber',rule:'Universe',text:`Tick "In the KSE-100" on ${d.t}'s company facts if it is. AKD trades KSE-100 shares only.`});
@@ -314,7 +319,7 @@ function checksForTrade(d){
     const since=iso(new Date(TODAY.getTime()-90*864e5)),n=S.trades.filter(t=>t.acct===d.acct&&t.t===d.t&&t.side==='buy'&&t.date>=since).length;
     if(n>=st.churnPerQ)out.push({lvl:'amber',rule:'Churn',text:`${n} buys of ${d.t} in ${A.name} in 90 days. Is this the plan, or restlessness?`});
     // concentration after trade
-    if(tot>0){const w=(value+(cur?cur.value:0))/(tot+ (S.set.cash[d.acct]?0:value))*100;if(w>st.maxWeight)out.push({lvl:'amber',rule:'Concentration',text:`After this buy ${d.t} would be about ${w.toFixed(0)}% of ${A.name} (cap ${st.maxWeight}%).`});}
+    if(tot>0&&d.bucket!=='core'&&!I.etf){const w=(value+(cur?cur.value:0))/(tot+ (S.set.cash[d.acct]?0:value))*100;if(w>st.maxWeight)out.push({lvl:'amber',rule:'Concentration',text:`After this buy ${d.t} would be about ${w.toFixed(0)}% of ${A.name} (cap ${st.maxWeight}%).`});}
     if(d.acct==='ZHWA'&&I.health){const h=pos.filter(p=>p.info.health).reduce((s,p)=>s+p.value,0);if(tot>0&&(h+value)/tot*100>st.healthCap)out.push({lvl:'red',rule:'Concentration',text:`Health care would be ${((h+value)/tot*100).toFixed(0)}% of the fund (cap ${st.healthCap}%).`})}
     // dividend screen
     if(d.bucket==='dividend'){
@@ -327,7 +332,7 @@ function checksForTrade(d){
       }
     }
     // trading rules
-    if(A.kind==='trade'){
+    if(A.kind==='trade'&&d.bucket!=='core'){
       if(!(+d.stop>0))out.push({lvl:'red',rule:'Stop',text:'Set a stop before you buy.'});
       else if(+d.stop>=+d.price)out.push({lvl:'red',rule:'Stop',text:'The stop must be below the buy price.'});
       else{
@@ -336,7 +341,7 @@ function checksForTrade(d){
         else out.push({lvl:'ok',rule:'Risk',text:`Risk if stopped: ${money(risk,A.ccy)} (${(((+d.price-+d.stop)/+d.price)*100).toFixed(1)}% below the buy).`});
         const weak=d.acct==='ZRPL'&&D.swing&&D.swing.market&&D.swing.market.up===false;
         if(d.bucket==='swing'&&!cur){const n=pos.filter(p=>p.bucket==='swing').length;if(n>=2)out.push({lvl:'red',rule:'Swing pot',text:`Already ${n} swing trades open. The limit is 2.`})}
-        {const potPct=d.bucket==='dip'?60:40,pot=capL(d.acct)*potPct/100,used=pos.filter(p=>p.bucket===d.bucket).reduce((s,p)=>s+p.cost,0);if(pot>0&&used+value>pot)out.push({lvl:'amber',rule:d.bucket==='dip'?'Dip pot':'Swing pot',text:`This takes the ${d.bucket} pot to ${money(used+value,A.ccy)}, over its ${potPct}% share (${money(pot,A.ccy)}).`})}
+        {const potPct=d.bucket==='dip'?60:40,pot=capRisk(d.acct)*potPct/100,used=pos.filter(p=>p.bucket===d.bucket).reduce((s,p)=>s+p.cost,0);if(pot>0&&used+value>pot)out.push({lvl:'amber',rule:d.bucket==='dip'?'Dip pot':'Swing pot',text:`This takes the ${d.bucket} pot to ${money(used+value,A.ccy)}, over its ${potPct}% share (${money(pot,A.ccy)}).`})}
         if(d.bucket==='dip'&&!cur){const dips=pos.filter(p=>p.bucket==='dip');if(dips.length>=(weak?2:3))out.push({lvl:'red',rule:'Dip rule',text:`Already ${dips.length} dip trades open. The limit is ${weak?'2 while the market is weak':'3'}.`});
           const same=I.sector&&dips.find(p=>p.info.sector===I.sector);if(same)out.push({lvl:'amber',rule:'Dip rule',text:`${same.t} is already a dip trade in the same sector. One per sector.`})}
         if(d.bucket==='dip'){const sp=(+d.price-+d.stop)/+d.price;if(sp<.05||sp>.12)out.push({lvl:'amber',rule:'Dip rule',text:`Dip stop is ${(sp*100).toFixed(1)}% below the buy. The rule keeps it between 5% and 12%.`})}
@@ -400,6 +405,7 @@ function pgHome(){
       <div style="margin-top:6px">${red?`<span class="flag f-red">${red} to act on</span>`:''}${amb?`<span class="flag f-amber">${amb} to watch</span>`:''}${gry?`<span class="flag f-grey">${gry} without a fresh price</span>`:''}${!red&&!amb&&!gry&&pos.length?'<span class="flag f-ok">All rules OK</span>':''}</div>
     </div></a>`;
   }
+  if(TODAY_ISO>=REVIEW_FROM)todo.unshift({lvl:'red',acct:'ZRPL',rule:'Annual review',text:'December 2027: compare your real v5 trades with the robot\'s v4 paper trades (ZRPL page) and decide the 2028 rules.'});
   todo.sort((x,y)=>order[x.lvl]-order[y.lvl]);
   const empty=!S.trades.length;
   const robot=!D.loaded?'Loading prices from the robot…':D.status&&D.status.lastRun?`Robot last ran ${esc(D.status.lastRun.replace('T',' ').slice(0,16))}`:'Robot data not loaded';
@@ -460,7 +466,7 @@ function pgTrade(arg){
     <div><label>Price</label><input id="f-px" type="number" step="any" value="${esc(pre.price||'')}"></div>
     <div><label>Brokerage and fees</label><input id="f-fee" type="number" step="any" value="${esc(pre.fee??'')}" placeholder="auto for Stake"></div>
     <div id="w-bucket"><label>Type</label><select id="f-bucket" data-pre="${esc(pre.bucket||'')}"></select></div>
-    <div class="w-trade w-setup"><label>Setup</label><select id="f-setup"><option value="pullback" ${pre.setup==='pullback'?'selected':''}>A, pullback</option><option value="breakout" ${pre.setup==='breakout'?'selected':''}>B, breakout</option><option value="catalyst" ${pre.setup==='catalyst'?'selected':''}>Catalyst (hand-tracked)</option></select></div>
+    <div class="w-trade w-setup"><label>Setup</label><select id="f-setup"><option value="pullback" ${pre.setup==='pullback'?'selected':''}>A, pullback</option><option value="breakout" ${pre.setup==='breakout'?'selected':''}>B, breakout (off)</option><option value="catalyst" ${pre.setup==='catalyst'?'selected':''}>Catalyst (hand-tracked)</option></select></div>
     <div class="w-trade"><label>Stop</label><input id="f-stop" type="number" step="any" value="${esc(pre.stop||'')}"></div>
     <div class="w-trade"><label>Take-profit (half)</label><input id="f-target" type="number" step="any" value="${esc(pre.target||'')}"></div>
     <div class="w-trade"><label>Final take-profit (rest)</label><input id="f-stretch" type="number" step="any" value="${esc(pre.stretch||'')}"></div>
@@ -487,7 +493,7 @@ function readDraft(){const g=id=>{const e=$('#f-'+id);return e?(e.type==='checkb
 function tradeLive(){
   if(!$('#f-acct'))return;if(!$('#f-bucket').options.length){tradeAcct();return}
   const d=readDraft(),A=ACCTS[d.acct],buy=d.side==='buy';
-  document.querySelectorAll('.w-trade').forEach(e=>e.style.display=buy&&A.kind==='trade'?'':'none');
+  document.querySelectorAll('.w-trade').forEach(e=>e.style.display=buy&&A.kind==='trade'&&d.bucket!=='core'?'':'none');
   $('.w-setup').style.display=buy&&A.kind==='trade'&&d.bucket==='swing'?'':'none';
   $('#w-bucket').style.display=buy?'':'none';
   $('.w-div').style.display=buy&&d.bucket==='dividend'?'':'none';
@@ -667,13 +673,13 @@ function pgRules(){
    ${n('starterPct','Starter size before a raise (% of account)')}${n('runwayMinQ','Raise warning when cash lasts under (quarters)')}${n('lossReview','Thesis check when down (%)')}
    ${n('dipDays','Trading dip time stop (days)')}${n('swingDays','Swing time stop (days)')}${n('dipBuyDays','SF dip-buy review (days)')}${n('longMinDays','Long-run sale warning under (days)')}
    ${n('riskCapPct','Trading risk cap (% of capital)')}${n('churnPerQ','Churn warning: buys in 90 days')}
-   ${n('playBudget','ZRPL play budget (A$ lost on a gap)')}${n('gapPct','Gap size assumed for a failed catalyst (%)')}${n('cashRate','Your cash interest rate (% a year)')}
+   ${n('zrplSleeve','ZRPL trading sleeve (A$, the rest is VAS core)')}${n('playBudget','ZRPL play budget (A$ lost on a gap)')}${n('gapPct','Gap size assumed for a failed catalyst (%)')}${n('cashRate','Your cash interest rate (% a year)')}
    ${n('npmMin','Dividend: min net profit margin (%)')}${n('debtMax','Dividend: max debt to assets (%)')}${n('peDiscount','Dividend: PE below its average by (%)')}</div>
    ${S.proposals.length?`<h3 style="margin-top:10px">Written rule proposals</h3><ul class="small">${S.proposals.slice().reverse().map(p=>`<li>${esc(p.date)}: ${esc(p.changes)}. <i>${esc(p.why)}</i></li>`).join('')}</ul>`:''}
    <div class="row" style="margin-top:10px"><button onclick="setSave()">Save settings</button><button class="sec" onclick="if(confirm('Put every rule back to the agreed defaults?')){S.set=Object.assign({},DEFAULTS,{capital:S.set.capital,cash:S.set.cash,pkrPerAud:pkrRate()});save();route()}">Reset rules to defaults</button></div></div>
   <div class="card"><h2>The rulebook in short</h2><ul class="small">
    <li><b>ZHWA SF</b>: growth picks pass Castle, Moat and Lords (rare disease also Four Walls), bought after a raise where possible; dividend payers pass the screen; dip buys in quality large caps. Health care capped.</li>
-   <li><b>ZRPL</b>: v4 rules (13 Dec 2026), frozen until ${FROZEN_TO}. No off-rule trades; play ideas only in the small ring-fenced Catalyst / play bucket. Setups A (pullback), B (breakout), C (dip). ASX 100 plus VAS, A200, IOZ, STW. 40% swing pot (max 2 open), 60% dip pot (max 3 open, 2 when weak, one per sector). Stop on every trade. 4% total risk cap. Pauses: a week after 3 losses in a row, a month if the last 10 trades average under 0R, 20 trading days after a 10% fall from the peak. The 6:25am email gives the BUY orders itself (one new trade a morning); Save changes tells it what you hold and the risk left.</li>
+   <li><b>ZRPL, option b (20 Dec 2026, after the backtest):</b> about A$100k in VAS as a held core; A$50k for dips and pullbacks only, the morning-email way. Breakouts off for real trades; the robot keeps paper-trading full v4 for comparison, reviewed in December 2027. Risk cap, pots and pauses run on the A$50k sleeve. Re-judge after about 100 real trades against the robot.</li><li><b>ZRPL</b>: v4 rules (13 Dec 2026), frozen until ${FROZEN_TO}. No off-rule trades; play ideas only in the small ring-fenced Catalyst / play bucket. Setups A (pullback), B (breakout), C (dip). ASX 100 plus VAS, A200, IOZ, STW. 40% swing pot (max 2 open), 60% dip pot (max 3 open, 2 when weak, one per sector). Stop on every trade. 4% total risk cap. Pauses: a week after 3 losses in a row, a month if the last 10 trades average under 0R, 20 trading days after a 10% fall from the peak. The 6:25am email gives the BUY orders itself (one new trade a morning); Save changes tells it what you hold and the risk left.</li>
    <li><b>RDA</b>: same as the SF's growth and dividend rules, on the PSX, in rupees. No trading.</li>
    <li><b>AKD</b>: same as ZRPL, KSE-100 shares only, KSE-100 index as the market filter.</li>
    <li><b>All</b>: one account per share, time stops, thesis check at -15%, no averaging down without the quality checks, churn counter, stale prices give no instruction.</li></ul>
@@ -788,7 +794,7 @@ function watchExport(){
   const ac=acctChecks('ZRPL',positions('ZRPL')),rc=ac.find(c=>c.rule==='Risk cap'),ps=pauseState('ZRPL');
   const out={updated:TODAY_ISO,note:'Swing/dip holdings for the morning email: prices and dates only - no shares or costs.',trades:trades.concat(plans)};
   if(rc)out.riskLeft=Math.max(0,Math.floor((rc.cap-rc.risk)/50)*50);
-  out.pause=ps?{active:true,reason:ps.why,until:ps.until}:false;
+  out.pause=ps?`${ps.why} - no new trades until ${ps.until}`:false;
   return out}
 async function saveToGitHub(){
   const body=JSON.stringify(watchExport(),null,1);
@@ -833,10 +839,17 @@ function disciplineCard(pos){
   const m=D.swing&&D.swing.market,gapTo200=m&&m.c&&m.sma200?m.c/m.sma200-1:null;
   return `<div class="card"><h3>Discipline and edge</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div class="small"><b>Off-rule trades since ${FROZEN_FROM}:</b> <span class="${off.length?'bad':'ok'}">${off.length}</span><br>Clean since ${esc(cleanFrom)} (${Math.max(0,days(pd(cleanFrom)))} days). Goal: none until ${FROZEN_TO}. Play ideas go in the ring-fenced bucket.</div>
-   <div class="small"><b>Whole ${money(cap,'AUD',0)} since ${ZRPL_START}:</b> <span class="${ret>=0?'ok':'bad'}">${pct(ret)}</span> (${money(realised+unreal,'AUD')})<br>VAS ${pct(vasRet)} · cash interest at ${st.cashRate}% would be ${pct(cash)} · now invested ${invested==null?'–':(invested*100).toFixed(0)+'%'}</div>
+   <div class="small"><b>Whole ${money(cap,'AUD',0)} (core + sleeve) since ${ZRPL_START}:</b> <span class="${ret>=0?'ok':'bad'}">${pct(ret)}</span> (${money(realised+unreal,'AUD')})<br>VAS ${pct(vasRet)} · cash interest at ${st.cashRate}% would be ${pct(cash)} · now invested ${invested==null?'–':(invested*100).toFixed(0)+'%'}</div>
    <div class="small"><b>Closed trades:</b> ${n}<br>30 to judge you against the robot (${Math.min(n,30)}/30). About 100, or the backtest, to judge the edge (${Math.min(n,100)}/100).</div>
+   ${robotVsYou(cl,pos)}
    ${gapTo200!=null?`<div class="small"><b>Market filter:</b> VAS is ${pct(gapTo200)} ${gapTo200>=0?'above':'below'} its 200-day average.${Math.abs(gapTo200)<0.01?' <span class="warn">Within 1%, so weak/strong sizing can flip day to day.</span>':''}</div>`:''}
   </div></div>`}
+function robotVsYou(cl,pos){const R0=D.robot;const sl=+S.set.zrplSleeve||50000,from='2027-01-01';
+  const mine=cl.filter(c=>c.sellDate>=from&&c.bucket!=='core'),mg=mine.reduce((s,c)=>s+c.gain,0),mu=pos.filter(p=>p.bucket!=='core'&&p.first>=from).reduce((s,p)=>s+(p.price?(p.price.c-p.avg)*p.qty:0),0);
+  let rtxt='robot file not loaded';if(R0&&R0.capital){const rs=(R0.trades||[]).filter(t=>t.side==='sell'&&t.date>=from),rw=rs.filter(t=>+t.gain>0).length;
+    rtxt=`${pct((+R0.equity||R0.capital)/R0.capital-1)} since ${esc(R0.start)} · ${rs.length} closed in 2027${rs.length?`, ${Math.round(rw/rs.length*100)}% wins`:''}`}
+  const due=TODAY_ISO>=REVIEW_FROM;
+  return `<div class="small"><b>You (v5) vs the robot (v4 paper), 2027:</b><br>You: ${money(mg+mu,'AUD')} on the ${money(sl,'AUD',0)} sleeve (${pct((mg+mu)/sl)}), ${mine.length} closed<br>Robot: ${rtxt}<br>${due?'<b class="bad">Annual review due now:</b> compare the two and decide on 2028.':'Review in December 2027.'}</div>`}
 let BT=null;
 async function loadBacktest(){try{const u=location.protocol==='file:'?SITE+'data/backtest/results.md':'data/backtest/results.md';const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});BT=r.ok?await r.text():''}catch(e){BT=''}}
 function backtestCard(){const link='https://github.com/Zeeshan-rahim/biotech-radar/blob/main/data/backtest/results.md';
