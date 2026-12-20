@@ -277,6 +277,8 @@ def rule_buys(setups, items, watch, wfile, sw, uni, s):
         why = None
         if pause:
             why = f'pause in force ({pause})'
+        elif kind == 'breakout' and not s.get('emailBreakouts', False):
+            why = 'breakouts are off for your real trades (v5, 20 Dec 2026: no edge in the backtest); the robot still paper-trades them'
         elif any(n['sensitive'] for n in i.get('news') or []):
             why = 'price-sensitive announcement since the close'
         elif not pl.get('limit') or not pl.get('stop') or pl['limit'] <= pl['stop']:

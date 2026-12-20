@@ -477,6 +477,14 @@ def test_rule_buys():
     U.save('swing_watch.json', {'riskLeft': 1500, 'pause': '3 losses in a row — one-week pause', 'trades': []})
     _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
     assert not [o for o in out['orders'] if o.get('rule')] and all('pause' in x['why'] for x in out['skipped'])
+    # E) v5 (20 Dec 2026): a breakout that passes every rule is NOT ordered for you (the robot still paper-trades it)
+    scan2 = dict(scan, setups=[{'t': 'AMP', 'type': 'breakout', 'why': 'Breakout', 'entry': 2.04, 'limit': 2.08, 'stop': 1.915, 'target': 2.29, 'shares': 1999}])
+    U.save('swing.json', scan2)
+    U.save('swing_watch.json', {'riskLeft': 1500, 'pause': False, 'trades': []})
+    _, out = PO.run(U, D(2026, 12, 21), DT(2026, 12, 21, 6, 25))
+    assert not [o for o in out['orders'] if o.get('rule')], out['orders']
+    assert 'breakouts are off' in {x['t']: x['why'] for x in out['skipped']}['AMP'], out['skipped']
+    U.save('swing.json', scan)
     print(body)
     print('rule buy tests ok')
 
