@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zoo Investing (v8)</title>
+<title>Zoo Investing (v9)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 8</span>
+  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 9</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    - Prices: the GitHub robot's public data files (ASX). PSX prices from the robot (psx_prices.json, after the Karachi close), typed prices as fallback.
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='8';
+const VERSION='9';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -152,7 +152,7 @@ async function getJSON(name){
   throw new Error(name+': '+last);
 }
 async function loadData(){
-  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json'],['insects','insects.json']],optional=new Set(['psxp','psxf','insects']);
+  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json'],['insects','insects.json'],['quarterly','quarterly.json'],['cfg','config.json']],optional=new Set(['psxp','psxf','insects','quarterly','cfg']);
   await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){if(!optional.has(k))D.err.push(e.message)}}));
   D.loaded=true;
 }
@@ -908,6 +908,9 @@ function qtrRows(m,t){
   const c=m==='ASX'?coRobot(t):null;
   for(const f of (c&&c.finance)||[]){if(!f.period)continue;by[f.period]={period:f.period,receipts:f.earned!=null?+f.earned:null,staff:f.staff!=null?Math.abs(f.staff):null,rnd:f.rnd!=null?Math.abs(f.rnd):null,
     admin:f.admin!=null?Math.abs(f.admin):null,other:null,oneoff:null,opcf:f.opcf!=null?+f.opcf:null,cash:f.cash!=null?+f.cash:null,note:f.source||'',src:'robot'}}
+  for(const f of ((D.quarterly&&D.quarterly.companies)||{})[m==='ASX'?String(t).toUpperCase():'']||[]){if(!f.period)continue;
+    by[f.period]=Object.assign({},by[f.period]||{},Object.fromEntries(Object.entries({receipts:f.receipts,staff:f.staff,rnd:f.rnd,admin:f.admin,other:f.other,oneoff:f.oneoff,opcf:f.opcf,cash:f.cash}).filter(([k,v])=>v!=null)),
+      {period:f.period,note:(f.ccy==='USD'?'US$ figures. ':'')+(f.source||'4C read by the robot'),url:f.url||'',src:'robot4c'})}
   for(const r of own){by[r.period]=Object.assign({},by[r.period]||{},Object.fromEntries(Object.entries(r).filter(([k,v])=>v!==''&&v!=null)),{src:'you'})}
   return Object.values(by).sort((a,b)=>a.period.localeCompare(b.period));
 }
@@ -921,7 +924,7 @@ function trackCalc(m,t){
     r.burn=r.opcf!=null?-(r.opcf-(+r.oneoff||0)):null}
   const last=[...rows].reverse().find(r=>r.cash!=null);out.last=last||null;
   const burns=rows.filter(r=>r.burn!=null).slice(-2).map(r=>r.burn);
-  const robLast=((c&&c.finance)||[]).map(f=>f.period||'').sort().pop()||'',useSite=c&&c.burnQ!=null&&!(last&&last.src==='you'&&last.period>robLast);
+  const robLast=((c&&c.finance)||[]).map(f=>f.period||'').sort().pop()||'',useSite=c&&c.burnQ!=null&&!(last&&last.src!=='robot'&&last.period>robLast);
   out.burn=q.burnOverride!=null&&q.burnOverride!==''?+q.burnOverride:(useSite?+c.burnQ:(burns.length?burns.reduce((s,v)=>s+v,0)/burns.length:null));
   out.burnSrc=q.burnOverride!=null&&q.burnOverride!==''?'your figure':(useSite?'site research':(burns.length?`average of last ${burns.length} quarter${burns.length>1?'s':''}, one-offs removed`:''));
   const sh=rows.filter(r=>r.staffShare!=null);out.staffShare=sh.length?sh[sh.length-1].staffShare:null;out.staffTrend=sh.length>=2?sh[sh.length-1].staffShare-sh[Math.max(0,sh.length-4)].staffShare:null;
@@ -958,8 +961,11 @@ function trackCalc(m,t){
   // after-raise flag
   if(lr&&lr.price&&pr&&!pr.stale&&pr.c<+lr.price)out.belowRaise={price:+lr.price,date:lr.date,gap:pr.c/lr.price-1};
   // promises and catalysts
-  const prom=((c&&c.promises)||[]).concat((pc&&pc.promises)||[]),done=prom.filter(p=>['kept','late','missed','changed'].includes(p.status));
-  out.promises=prom;out.kept=done.length?prom.filter(p=>p.status==='kept').length/done.length:null;
+  const mine=(S.facts[k]||{}).prom||{};
+  const rob=(((D.quarterly&&D.quarterly.promises)||{})[m==='ASX'?String(t).toUpperCase():'']||[]).map(p=>mine[p.id]?Object.assign({},p,{status:mine[p.id],by:'you'}):p).filter(p=>p.status!=='ignore');
+  const prom=((c&&c.promises)||[]).concat((pc&&pc.promises)||[]).concat(rob),settled=['kept','late','missed','changed','kept?','missed?'],done=prom.filter(p=>settled.includes(p.status));
+  out.promises=prom;out.kept=done.length?prom.filter(p=>p.status==='kept'||p.status==='kept?').length/done.length:null;
+  out.keptN=done.length;out.keptGuess=done.filter(p=>/\?$/.test(p.status)).length;
   out.cats=catalystsFor(m,t);
   return out;
 }
@@ -1006,9 +1012,10 @@ function trAdd(){const v=$('#tr-add').value.trim().toUpperCase();const m=v.match
 function trackerSection(m,t){
   const x=trackCalc(m,t),q=S.qtr[x.key]||{},u=x.ccy==='PKR'?'Rs m':'A$m';
   const rows=x.rows.map(r=>`<tr><td>${esc(r.period)}${r.src==='you'?' <span class="tiny ok">you</span>':''}</td><td class="num">${fm(r.receipts,2)}</td><td class="num">${fm(r.staff,2)}</td><td class="num">${fm(r.rnd,2)}</td><td class="num">${fm(r.admin,2)}</td><td class="num">${fm(r.other,2)}</td>
-    <td class="num">${r.staffShare!=null?Math.round(r.staffShare*100)+'%':'–'}</td><td class="num">${fm(r.oneoff,2)}</td><td class="num ${r.opcf<0?'bad':'ok'}">${fm(r.opcf,2)}</td><td class="num"><b>${fm(r.burn,2)}</b></td><td class="num">${fm(r.cash,2)}</td><td class="tiny muted">${esc(r.note||'')}</td></tr>`).join('');
+    <td class="num">${r.staffShare!=null?Math.round(r.staffShare*100)+'%':'–'}</td><td class="num">${fm(r.oneoff,2)}</td><td class="num ${r.opcf<0?'bad':'ok'}">${fm(r.opcf,2)}</td><td class="num"><b>${fm(r.burn,2)}</b></td><td class="num">${fm(r.cash,2)}</td><td class="tiny muted">${esc(r.note||'')}${r.url?` <a href="${esc(r.url)}" target="_blank" rel="noopener">PDF</a>`:''}${r.src==='you'?' (yours)':''}</td></tr>`).join('');
   const inp=(id,l,v,ph)=>`<div><label>${l}</label><input id="q-${id}" value="${esc(v??'')}" placeholder="${esc(ph||'')}"></div>`;
-  const promRows=x.promises.map(p=>`<li><span class="flag ${p.status==='kept'?'f-ok':['late','missed','changed'].includes(p.status)?'f-red':'f-grey'}">${esc(p.status||'open')}</span> ${esc(p.text)}${p.due?` <span class="tiny muted">due ${esc(p.due)}</span>`:''}${p.comment?`<div class="tiny muted">${esc(p.comment)}</div>`:''}</li>`).join('');
+  const k0=keyOf(m,t),promRows=x.promises.slice().sort((a,b)=>String(b.due||'').localeCompare(String(a.due||''))).map(p=>`<li><span class="flag ${/^kept/.test(p.status)?'f-ok':/^(late|missed|changed)/.test(p.status)?'f-red':p.status==='due'?'f-amber':'f-grey'}">${esc(p.status==='kept?'?'kept (robot guess)':p.status==='missed?'?'missed (robot guess)':p.status||'open')}</span> ${esc(p.text)}${p.due?` <span class="tiny muted">due ${esc(p.due)}${p.made?', said '+esc(p.made):''}</span>`:''}${p.url?` <a class="tiny" href="${esc(p.url)}" target="_blank" rel="noopener">report</a>`:''}${p.comment?`<div class="tiny muted">${esc(p.comment)}</div>`:''}${p.evidence?`<div class="tiny muted">${esc(p.evidence)}${p.evidenceUrl?` <a href="${esc(p.evidenceUrl)}" target="_blank" rel="noopener">PDF</a>`:''}</div>`:''}
+    ${p.by==='robot'||(p.by==='you'&&p.made)?`<span class="tiny"> <a href="javascript:promSet('${esc(k0)}','${esc(p.id)}','kept')">kept</a> · <a href="javascript:promSet('${esc(k0)}','${esc(p.id)}','missed')">missed</a> · <a href="javascript:promSet('${esc(k0)}','${esc(p.id)}','ignore')">not a promise</a>${p.by==='you'?` · <a href="javascript:promSet('${esc(k0)}','${esc(p.id)}','')">undo</a>`:''}</span>`:''}</li>`).join('');
   return `<div class="card"><h3>Quarterly tracker (${u})</h3>
    <div class="row small"><span>Burn <b>${x.profitable?'cash positive':fm(x.burn,2)}</b>${x.burnSrc?` <span class="tiny muted">(${esc(x.burnSrc)})</span>`:''}</span>
    <span>Staff <b>${fm(x.staff,2)}</b>${x.staffShare!=null?` = ${Math.round(x.staffShare*100)}% of spend`:''}${x.staffGrowth!=null?` (${pct(x.staffGrowth)} a quarter)`:''}</span>
@@ -1017,6 +1024,7 @@ function trackerSection(m,t){
    <span>Another raise <b>${esc(x.second||'–')}</b>${x.raiseSize?` <span class="tiny muted">(assumes a ${fm(x.raiseSize,0)}m raise)</span>`:''}</span>
    ${x.lastRaise?`<span>Last raise ${esc(x.lastRaise.date)}${x.lastRaise.amount?' · '+fm(x.lastRaise.amount,0)+'m':''}${x.lastRaise.price?' at '+px(+x.lastRaise.price):''}${x.belowRaise?` <span class="flag f-ok">now ${pct(x.belowRaise.gap,0)} below it</span>`:''}</span>`:''}</div>
    ${rows?`<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Quarter</th><th class="num">Receipts</th><th class="num">Staff</th><th class="num">R&D</th><th class="num">Admin</th><th class="num">Other</th><th class="num">Staff %</th><th class="num">One-offs</th><th class="num">Op cash flow</th><th class="num">Underlying burn</th><th class="num">Cash</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small muted">No quarterly figures yet. Enter the latest report below.</p>'}
+   <p class="tiny muted" style="margin-top:8px">${m==='ASX'?'The robot reads each new Appendix 4C itself (weekdays, 6:30 pm) and fills this table. Companies that no longer file 4Cs (profitable ones such as NEU report half-yearly) only get rows from their results. Type a quarter below only to fix or add one: yours wins.':'PSX companies are profitable, so there is no burn to track. Their filings come in automatically on the Today card.'}</p>
    <h3 style="margin-top:12px">Enter a quarterly report</h3><p class="tiny muted">From the Appendix 4C (ASX) or quarterly accounts (PSX). Costs as positive numbers. One-offs are the R&D refunds, grants or milestone payments inside operating cash flow. Same quarter again replaces it.</p>
    <div class="form">${inp('period','Quarter end','', 'YYYY-MM-DD')}${inp('receipts','Receipts from customers')}${inp('staff','Staff costs')}${inp('rnd','R&D')}${inp('admin','Admin and corporate')}${inp('other','Other operating costs')}${inp('oneoff','One-offs (refunds, grants)')}${inp('opcf','Net operating cash flow','','negative if cash out')}${inp('cash','Cash at quarter end')}<div class="wide">${inp('note','Note','','e.g. 4C Dec-26')}</div></div>
    <div class="row" style="margin-top:6px"><button onclick="qSave('${esc(m)}','${esc(t)}')">Save quarter</button></div>
@@ -1025,7 +1033,8 @@ function trackerSection(m,t){
    <div><label>&nbsp;</label><div class="check"><input type="checkbox" id="q-profitable" ${q.profitable?'checked':''}><span>Already cash-flow positive</span></div></div>
    <div><label>&nbsp;</label><div class="check"><input type="checkbox" id="q-tracked" ${q.tracked===false?'':'checked'}><span>Show in the tracker</span></div></div></div>
    <div class="row" style="margin-top:6px"><button class="sec" onclick="qSet('${esc(m)}','${esc(t)}')">Save settings</button></div></div>
-  ${promRows||x.cats.length?`<div class="card"><h3>Promises and catalysts</h3>${x.kept!=null?`<p class="small">Promises kept: <b>${Math.round(x.kept*100)}%</b> of those settled.</p>`:''}${promRows?`<ul class="small">${promRows}</ul>`:''}
+  ${m==='ASX'?oddsCard(m,t)+valueCard(m,t):''}
+  ${promRows||x.cats.length?`<div class="card"><h3>Promises and catalysts</h3>${x.kept!=null?`<p class="small">Promises kept: <b>${Math.round(x.kept*100)}%</b> of ${x.keptN} settled${x.keptGuess?` (${x.keptGuess} of them are the robot's guess: confirm with the links)`:''}.</p>`:''}<p class="tiny muted">${m==='ASX'?'The robot copies each dated promise ("expects … in Q2 CY2027") from every quarterly report, then checks later ASX announcements after the date. Mark a guess kept or missed to settle it.':''}</p>${promRows?`<ul class="small">${promRows}</ul>`:''}
    ${x.cats.length?`<h3>Coming up</h3><ul class="small">${x.cats.slice(0,12).map(c=>`<li><b>${esc(c.when)}</b> ${c.big?'<span class="flag f-amber">big</span> ':''}${esc(c.title)}${c.desc?`<div class="tiny muted">${esc(c.desc)}</div>`:''}</li>`).join('')}</ul>`:''}</div>`:''}`;
 }
 function qSave(m,t){const k=keyOf(m,t),g=id=>$('#q-'+id).value.trim();const per=g('period');if(!/^\d{4}-\d{2}-\d{2}$/.test(per))return alert('Quarter end as YYYY-MM-DD, e.g. 2026-12-31.');
@@ -1049,6 +1058,112 @@ function pgCalendar(arg){
    ${F.length?`<table><thead><tr><th>When</th><th>Share</th><th>Event</th></tr></thead><tbody>${F.map(x=>`<tr><td class="small">${esc(x.when)}<div class="tiny muted">${esc(x.date)}</div></td><td><a href="#co/${esc(x.m+':'+x.t)}"><b>${esc(x.t)}</b></a> <span class="tiny muted">${x.m}</span></td><td class="small">${x.big?'<span class="flag f-amber">big</span> ':''}${esc(x.title)}${x.date<TODAY_ISO?' <span class="tiny muted">(date passed: check what happened)</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nothing in the next 6 months.</p>'}</div>`;
 }
 
+/* ---------------- Four Walls (David Craig) and probability of success */
+const WALLS=[['1. Patient finding','Can the company find and enrol the patients?'],['2. Natural history and endpoints','Will the regulator accept the endpoint, and does the trial show it?'],['3. Capital and manufacturing (CMC)','Can it fund the trial and make the product without crippling dilution?'],['4. Patient ecosystem and access','Will doctors, payers and patient groups get it used?']];
+function promSet(k,id,v){const f=S.facts[k]=S.facts[k]||{};f.prom=f.prom||{};if(v)f.prom[id]=v;else delete f.prom[id];save();route()}
+function areaGuess(txt){txt=String(txt||'').toLowerCase();if(/cancer|tumou?r|carcinoma|lymphoma|leuk|glioma|melanoma|sarcoma|myeloma|oncol|metasta/.test(txt))return 'onc';if(/pet |imaging|diagnos|psma/.test(txt))return 'dximg';
+  if(/kidney|renal|fsgs|nephr/.test(txt))return 'renal';if(/syndrome|neuro|alzheimer|parkinson|autism|epilep|als\b|rett|fragile|dementia|stroke|brain|schizo|depress/.test(txt))return 'neuro';if(/diabet|obes|metabol|lipid|nash|mash/.test(txt))return 'metab';return 'other'}
+function oddsFor(m,t){
+  const k=keyOf(m,t),c=m==='ASX'?coRobot(t):null,memo=c&&c.memo,f=S.facts[k]||{},pc=D.cfg&&D.cfg.pos,ins=((D.insects&&D.insects.companies)||[]).find(r=>r.t===String(t).toUpperCase());
+  let walls=null,wsrc='';
+  if(f.walls&&Object.keys(f.walls).length){walls=WALLS.map(([w],i)=>({wall:w,score:f.walls[i]!=null?+f.walls[i]:null,solution:((memo&&memo.fourWalls)||[])[i]?.solution||''}));wsrc='your scores'}
+  else if(memo&&memo.fourWalls&&memo.fourWalls.length){walls=memo.fourWalls.map(w=>({wall:w.wall,score:w.score,solution:w.solution||'',failure:w.failure||''}));wsrc='research memo'}
+  const sc=walls?walls.filter(w=>w.score!=null):[],wallScore=sc.length?sc.reduce((s,w)=>s+(+w.score),0):null,wallMax=sc.length*2;
+  let pos=null,psrc='',steps=[];
+  if(f.posOverride!=null&&f.posOverride!==''){pos=+f.posOverride/100;psrc='your figure'}
+  else if(memo&&memo.pos){pos=+memo.pos;psrc='research memo'+(memo.posNote?': '+memo.posNote:'')}
+  else if(pc){const dt=c&&(c.trials||[]).find(x=>x.driver)||(c&&(c.trials||[])[0]);let tr=null;
+    if(dt)tr={area:dt.area,phase:dt.phase||'P3',mods:dt.mods||[],name:dt.name};
+    else if(ins&&ins.trials&&ins.trials.length){const x=ins.trials.find(y=>y.phase==='3')||ins.trials[0];tr={area:ins.kind==='device'?'device':areaGuess(x.cond+' '+x.title),phase:x.phase==='3'?'P3':'P2',mods:['smallSponsor'],name:x.nct}}
+    else if(ins&&ins.kind==='device'&&ins.reg&&ins.reg.pending)tr={area:'device',phase:'DEV',mods:['smallSponsor'],name:'pending submission'};
+    if(tr){const a=pc.areas[tr.area]||pc.areas.other;let p=a.p*((pc.phaseAdj||{})[tr.phase]??1);p=Math.min(Math.max(p,.01),.99);let o=p/(1-p);steps.push(`${a.label} ${Math.round(a.p*100)}% base`);if(((pc.phaseAdj||{})[tr.phase]??1)!==1)steps.push(`${tr.phase} ×${pc.phaseAdj[tr.phase]}`);
+      for(const md of tr.mods)if(pc.mods[md]){o*=pc.mods[md].odds;steps.push(`${pc.mods[md].label} (odds ×${pc.mods[md].odds})`)}
+      pos=Math.min(o/(1+o),pc.cap??.97);psrc=`base-rate model for ${tr.name||'the lead trial'}`}}
+  return {walls,wsrc,wallScore,wallMax,pos,psrc,steps};
+}
+function oddsCard(m,t){
+  const k=keyOf(m,t),o=oddsFor(m,t),f=S.facts[k]||{},I=info(m,t),inList=((D.insects&&D.insects.companies)||[]).some(r=>r.t===String(t).toUpperCase());if(!I.health&&!inList&&!o.walls&&o.pos==null)return '';
+  const rows=WALLS.map(([w,help],i)=>{const cur=o.walls&&o.walls[i];const v=(f.walls||{})[i];return `<tr><td><b>${esc(cur&&cur.wall||w)}</b><div class="tiny muted">${esc(help)}</div></td><td class="small">${esc(cur&&cur.solution||'')}</td>
+    <td>${cur&&cur.score!=null?`<span class="flag ${cur.score>=2?'f-ok':cur.score==1?'f-amber':'f-red'}">${['Not climbed','Partly','Climbed'][cur.score]}</span>`:''}</td>
+    <td><select onchange="wallSet('${esc(k)}',${i},this.value)">${['','0','1','2'].map(x=>`<option value="${x}" ${String(v??'')===x?'selected':''}>${x===''?(o.wsrc==='research memo'||((D.companies||[]).find(c=>c.ticker===String(t).toUpperCase())||{}).memo?'(use memo)':'–'):['0 not climbed','1 partly','2 climbed'][+x]}</option>`).join('')}</select></td></tr>`}).join('');
+  return `<div class="card"><h3>Four Walls and probability of success</h3>
+   <p class="small">Four Walls: <b>${o.wallScore!=null?`${o.wallScore} of ${o.wallMax}`:'not scored'}</b>${o.wsrc?` <span class="tiny muted">(${esc(o.wsrc)})</span>`:''} · Probability of success: <b>${o.pos!=null?Math.round(o.pos*100)+'%':'–'}</b>${o.psrc?` <span class="tiny muted">(${esc(o.psrc)})</span>`:''}</p>
+   ${o.steps.length?`<p class="tiny muted">${esc(o.steps.join(' → '))}</p>`:''}
+   <table><thead><tr><th>Wall (David Craig)</th><th>This company</th><th>Memo score</th><th>Your score</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="row" style="margin-top:6px"><label style="margin:0">Your probability of success (%)</label><input type="number" min="0" max="100" style="width:90px" value="${f.posOverride??''}" onchange="posSet('${esc(k)}',this.value)"><span class="tiny muted">Leave empty to use the memo or the base-rate model.</span></div></div>`;
+}
+function wallSet(k,i,v){const f=S.facts[k]=S.facts[k]||{};f.walls=f.walls||{};if(v==='')delete f.walls[i];else f.walls[i]=+v;save();route()}
+function posSet(k,v){const f=S.facts[k]=S.facts[k]||{};if(v===''||isNaN(+v))delete f.posOverride;else f.posOverride=Math.max(0,Math.min(100,+v));save();route()}
+
+/* ---------------- Insect value, expected moves, buy and sell plan, score (rules: /context/insect-valuation-rules.md) */
+const REQ_R=0.09;
+function insValue(t){
+  t=String(t).toUpperCase();const k='ASX:'+t,c=coRobot(t),f=S.facts[k]||{},ins=((D.insects&&D.insects.companies)||[]).find(r=>r.t===t)||{},q=ins.quote||{};
+  let tc=null;try{tc=trackCalc('ASX',t)}catch(_){}
+  const pr=priceOf('ASX',t),price=pr&&!pr.stale?pr.c:(q.price||(pr&&pr.c)||null);
+  const fund=(c&&c.fundamentals)||{},shares=f.sharesM?+f.sharesM:(fund.shares?+fund.shares:(q.shares||null));
+  const od=oddsFor('ASX',t),pos=od.pos;
+  // catalyst
+  let cat=null;const big=tc&&(tc.cats||[]).find(x=>x.big&&x.date>=TODAY_ISO);
+  const drv=c&&(c.trials||[]).find(x=>x.driver&&x.readout&&x.readout>=TODAY_ISO);
+  if(f.catDate)cat={date:f.catDate,title:f.catTitle||'your catalyst date'};
+  else if(drv)cat={date:drv.readout,title:`${drv.name} readout${drv.readoutWhen?' ('+drv.readoutWhen+')':''}`};
+  else if(big)cat={date:big.date,title:big.title};
+  else if(ins.trials&&ins.trials.length){const x=ins.trials.find(y=>y.phase==='3')||ins.trials[0];const d=pd((x.pcd||'').length===7?x.pcd+'-28':x.pcd);const dd=d?addMonths(d,3):null;cat={date:iso(dd&&dd>TODAY?dd:addMonths(TODAY,3)),title:`${x.nct} topline (about 3 months after primary completion ${x.pcd})`}}
+  else if(ins.reg&&ins.reg.pending){const d=addMonths(pd(ins.reg.pending.date),6);cat={date:iso(d>TODAY?d:addMonths(TODAY,2)),title:'regulatory decision (about 6 months after the submission)'}}
+  const yrs=cat?Math.max(0.08,(pd(cat.date)-TODAY)/(365.25*864e5)):1;
+  const stage=(ins.trials||[]).some(x=>x.phase==='3')?'P3':(ins.trials||[]).length?'P2':ins.kind==='device'?'device':'P3';
+  const mult=f.succMult?+f.succMult:{P3:2.5,P2:1.8,device:1.8}[stage];
+  let succ=null,fail=null,vsrc='',build=[];
+  const sc=(c&&c.scenarios)||[],ss=sc.filter(x=>x.success===true&&+x.prob>0),fs=sc.filter(x=>x.success===false&&+x.prob>0);
+  if(ss.length&&fs.length){const w=a=>a.reduce((s,x)=>s+(+x.prob),0);succ=ss.reduce((s,x)=>s+x.prob*x.value,0)/w(ss);fail=fs.reduce((s,x)=>s+x.prob*x.value,0)/w(fs);vsrc='research memo scenarios';
+    build.push(`If it works: A$${px(succ)} a share (memo: ${ss.map(x=>`${x.name} ${px(+x.value)}`).join(', ')})`,`If it fails: A$${px(fail)} a share (memo: ${fs.map(x=>`${x.name} ${px(+x.value)}`).join(', ')})`)}
+  else if(price){const cash=tc&&tc.last?tc.last.cash+(tc.facility||0):null,burn=tc&&tc.burn>0&&!tc.profitable?tc.burn:0;
+    succ=price*mult;build.push(`If it works: today's value × ${mult} (${stage==='P3'?'Phase 3 win':stage==='P2'?'Phase 2 win':'device clearance'}; change it below) = A$${px(succ)} a share`);
+    if(cash!=null&&shares){const left=Math.max(0,cash-burn*yrs*4);fail=0.8*left/shares;build.push(`If it fails: cash left at the catalyst A$${fm(left)}m (A$${fm(cash)}m now less A$${fm(burn,2)}m a quarter) × 0.8 ÷ ${fm(shares)}m shares = A$${px(fail)} a share`)}
+    else build.push(`If it fails: needs ${cash==null?'the latest cash figure (quarterly tracker)':''}${cash==null&&!shares?' and ':''}${!shares?'the number of shares (set it below)':''}`);
+    vsrc='simple model'}
+  let iv=null;if(pos!=null&&succ!=null&&fail!=null){const raw=pos*succ+(1-pos)*fail;iv=raw/Math.pow(1+REQ_R,yrs);
+    build.push(`Odds ${Math.round(pos*100)}% (${od.psrc.split(':')[0]}): ${Math.round(pos*100)}% × ${px(succ)} + ${100-Math.round(pos*100)}% × ${px(fail)} = A$${px(raw)}`,`Discounted at ${REQ_R*100}% a year for ${yrs.toFixed(1)} years to the catalyst = <b>A$${px(iv)}</b>`)}
+  const up=succ!=null&&price?succ/price-1:null,down=fail!=null&&price?fail/price-1:null;
+  // plan
+  let plan=null,psrc='';
+  if(c&&c.memo&&c.memo.plan&&c.memo.plan.length){plan=c.memo.plan.map(x=>({step:x.tranche,size:x.size||'',price:x.price||'',when:x.timing||'',why:x.why||''}));psrc='research memo'}
+  else if(iv!=null){const rw=tc&&tc.raiseWin,raiseFirst=rw&&cat&&rw<pd(cat.date);
+    plan=[{step:'E1 buy',size:'40%',price:raiseFirst?'at the raise (placement price)':`≤ A$${px(iv*0.7)}`,when:raiseFirst?`raise window ${qLabel(rw)}`:'now, if the price is there',why:raiseFirst?'Your rule: the raise is the entry':'30% below the model value'},
+      {step:'E2 buy',size:'40%',price:`≤ A$${px(iv*0.85)}`,when:'after a de-risking step (enrolment complete, interim passed, filing accepted)',why:'Pay a little more once a risk is gone'},
+      {step:'E3 reserve',size:'20%',price:'keep as cash',when:'for a second raise or a dip',why:'Small biotechs often raise twice before data'},
+      {step:'S1 sell',size:'1/3',price:`≥ A$${px(iv*1.3)}`,when:cat?`1 to 3 months before ${esc(cat.title)} (${cat.date})`:'into the run-up before the readout',why:'Prices often run up into data; bank some first'},
+      {step:'S2 sell',size:'1/3',price:`≈ A$${px(succ*0.9)}`,when:'1 to 4 weeks after positive data',why:'Most of the re-rating is done'},
+      {step:'S3 hold',size:'1/3',price:`≥ A$${px(succ*1.3)}`,when:'approval, launch or a takeover; stop at the post-data low',why:'The free-carried 100-bagger part'},
+      {step:'If it fails',size:'all',price:fail!=null?`unless below cash, A$${px(fail)}`:'',when:'on the day',why:'The thesis is broken'}];psrc='model plan'}
+  // score
+  const e=f.est||{},combined=['fda','need','mgmt'].every(x=>e[x]!=null&&e[x]!=='')?(e.fda/100)*(e.need/100)*(e.mgmt/100):null;
+  const lean=+S.set.leanStaffPct||35,share=tc&&tc.staffShare,kept=tc&&tc.kept,qToCat=yrs*4;
+  const part=[combined!=null?combined:pos!=null?pos:0.5,od.wallScore!=null&&od.wallMax?od.wallScore/od.wallMax:0.5,kept!=null?kept:0.5,share!=null?(share*100<=lean?1:Math.max(0,1-(share*100-lean)/30)):0.5,tc&&tc.runwayQ!=null?(tc.runwayQ>=qToCat?1:tc.runwayQ/qToCat):tc&&tc.profitable?1:0.5];
+  const score=Math.round(100*(0.4*part[0]+0.25*part[1]+0.15*part[2]+0.1*part[3]+0.1*part[4]));
+  return {t,k,price,shares,pos,od,cat,yrs,stage,mult,succ,fail,iv,up,down,build,vsrc,plan,psrc,score,parts:part,combined};
+}
+function valueBlock(v,full){
+  if(!v)return '';
+  const plan=v.plan?`<table class="small"><thead><tr><th>Step</th><th>Size</th><th>Price</th><th>When</th><th>Why</th></tr></thead><tbody>${v.plan.map(x=>`<tr><td><b>${esc(x.step)}</b></td><td>${esc(x.size)}</td><td>${esc(x.price)}</td><td>${x.when}</td><td class="tiny muted">${esc(x.why)}</td></tr>`).join('')}</tbody></table><p class="tiny muted">${v.psrc==='research memo'?'Plan from the research memo.':'Model plan from your rules (the raise is the entry; sell in thirds around the catalyst).'}</p>`:'<p class="small muted">No plan until the value can be worked out.</p>';
+  return `<div class="row small" style="gap:18px;margin:4px 0"><span>Price <b>${v.price?'A$'+px(v.price):'–'}</b></span><span>Intrinsic value <b>${v.iv!=null?'A$'+px(v.iv):'–'}</b>${v.iv!=null&&v.price?` <span class="${v.iv>=v.price?'ok':'bad'}">(${pct(v.iv/v.price-1,0)} vs price)</span>`:''}</span><span>If the catalyst works <b class="ok">${pct(v.up,0)}</b></span><span>If it fails <b class="bad">${pct(v.down,0)}</b></span><span>Score <b>${v.score}</b>/100</span></div>
+   <p class="tiny muted">Catalyst: ${v.cat?`${esc(v.cat.title)}, ${esc(v.cat.date)}`:'not known'} · values from the ${esc(v.vsrc||'–')}</p>
+   <ul class="small" style="margin:4px 0 8px 18px;padding:0">${v.build.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${full!==false?plan:''}
+   <p class="tiny muted">The model's estimate, built from your rulebook (9% a year required return, base rates, memo where there is one). Not advice: check it against the company's own documents.</p>`;
+}
+function valueCard(m,t){
+  if(m!=='ASX')return '';const k=keyOf(m,t),inList=((D.insects&&D.insects.companies)||[]).some(r=>r.t===String(t).toUpperCase()),c=coRobot(t);
+  if(!inList&&!(c&&c.scenarios&&c.scenarios.length&&info(m,t).health))return '';
+  const v=insValue(t),f=S.facts[k]||{};
+  return `<div class="card"><h3>Value, expected moves and buy and sell plan</h3>${valueBlock(v)}
+   <div class="form" style="margin-top:6px"><div><label>Shares on issue (millions)</label><input type="number" step="any" value="${f.sharesM??''}" placeholder="${v.shares?fm(v.shares):''}" onchange="vSet('${esc(k)}','sharesM',this.value)"></div>
+   <div><label>Success multiple (× today's price)</label><input type="number" step="0.1" value="${f.succMult??''}" placeholder="${v.mult}" onchange="vSet('${esc(k)}','succMult',this.value)"></div>
+   <div><label>Catalyst date</label><input type="date" value="${f.catDate??''}" onchange="vSet('${esc(k)}','catDate',this.value)"></div></div></div>`;
+}
+function vSet(k,id,v){const f=S.facts[k]=S.facts[k]||{};if(v===''||v==null)delete f[id];else f[id]=id==='catDate'?v:+v;save();route()}
+
 /* ---------------- Insect finder: the robot's weekly screen against your FDA-hurdle rules, plus your own three estimates */
 function insEst(k){return (S.facts[k]||{}).est||{}}
 function pgInsects(arg){
@@ -1057,22 +1172,28 @@ function pgInsects(arg){
   const all=(X.companies||[]).map(r=>{const k='ASX:'+r.t,e=insEst(k);let tc=null;try{tc=trackCalc('ASX',r.t)}catch(_){}
     const share=tc&&tc.staffShare!=null?tc.staffShare:r.checks.staffShare,kept=tc&&tc.kept!=null?tc.kept:r.checks.promisesKept;
     const p=['fda','need','mgmt'].every(x=>e[x]!=null&&e[x]!=='')?(e.fda/100)*(e.need/100)*(e.mgmt/100):null;
-    return Object.assign({},r,{k,e,share,kept,p,held:held.has(k),runway:tc&&tc.runwayQ})});
-  const C=all.filter(r=>r.candidate).sort((a,b)=>(b.p??-1)-(a.p??-1)||a.t.localeCompare(b.t)),N=all.filter(r=>!r.candidate);
+    const od=oddsFor('ASX',r.t),v=insValue(r.t);
+    return Object.assign({},r,{k,e,share,kept,p,od,v,held:held.has(k),runway:tc&&tc.runwayQ})});
+  const C=all.filter(r=>r.candidate).sort((a,b)=>b.v.score-a.v.score||a.t.localeCompare(b.t)),N=all.filter(r=>!r.candidate);
   const yn=(v,good)=>v==null?'<span class="muted">not known</span>':`<span class="${good?'ok':'bad'}">${Math.round(v*100)}%</span>`;
-  const rows=C.map(r=>`<tr><td><a href="#co/${esc(r.k)}"><b>${esc(r.t)}</b></a>${r.held?' <span class="flag f-ok">held</span>':''}<div class="tiny muted">${esc(r.name)} · ${esc(r.kind)}</div></td>
+  const rows=C.map((r,i)=>`<tr><td class="num"><b>${i+1}</b><div class="tiny muted">${r.v.score}/100</div></td><td><a href="#co/${esc(r.k)}"><b>${esc(r.t)}</b></a>${r.held?' <span class="flag f-ok">held</span>':''}<div class="tiny muted">${esc(r.name)} · ${esc(r.kind)}</div></td>
     <td class="small">${r.trials.slice(0,3).map(t=>`<div><a href="https://clinicaltrials.gov/study/${esc(t.nct)}" target="_blank" rel="noopener">${esc(t.nct)}</a> ${esc(t.why)}<div class="tiny muted">${esc(t.title)}${t.cond?' · '+esc(t.cond):''}</div></div>`).join('')}
       ${r.reg&&r.reg.pending?`<div>Pending: ${esc(r.reg.pending.date)} ${esc(r.reg.pending.headline)}${r.reg.pending.url?` <a href="${esc(r.reg.pending.url)}" target="_blank" rel="noopener">PDF</a>`:''}</div>`:''}</td>
     <td class="small">Staff ${yn(r.share,r.share!=null&&r.share*100<=lean)}${r.runway!=null?`<div class="tiny muted">runway ${r.runway.toFixed(1)} q</div>`:''}</td>
     <td class="small">${yn(r.kept,r.kept!=null&&r.kept>=0.7)}</td>
-    <td class="small"><div class="row" style="gap:4px">${['fda','need','mgmt'].map(x=>`<input type="number" min="0" max="100" step="5" style="width:58px" value="${r.e[x]??''}" placeholder="${{fda:'FDA',need:'need',mgmt:'mgmt'}[x]}" onchange="insSet('${esc(r.k)}','${x}',this.value)">`).join('')}</div></td>
+    <td class="small">${r.od.wallScore!=null?`<b class="${r.od.wallScore>=r.od.wallMax*0.75?'ok':r.od.wallScore>=r.od.wallMax/2?'warn':'bad'}">${r.od.wallScore}/${r.od.wallMax}</b>`:`<a href="#co/${esc(r.k)}">score it</a>`}</td>
+    <td class="num">${r.od.pos!=null?`<b>${Math.round(r.od.pos*100)}%</b><div class="tiny muted">${esc(r.od.psrc.split(':')[0].replace('base-rate model for','model'))}</div>`:'–'}</td>
+    <td class="small"><div class="row" style="gap:4px">${['fda','need','mgmt'].map(x=>`<input type="number" min="0" max="100" step="5" style="width:58px" value="${r.e[x]??''}" placeholder="${x==='fda'&&r.od.pos!=null?Math.round(r.od.pos*100):{fda:'FDA',need:'need',mgmt:'mgmt'}[x]}" onchange="insSet('${esc(r.k)}','${x}',this.value)">`).join('')}</div></td>
     <td class="num"><b>${r.p!=null?Math.round(r.p*100)+'%':'–'}</b></td>
-    <td><button class="sec" onclick="insTrack('${esc(r.t)}')">${(S.qtr[r.k]||{}).tracked?'Tracked':'Track it'}</button></td></tr>`).join('');
+    <td class="num">${r.v.iv!=null?`<b>A$${px(r.v.iv)}</b><div class="tiny ${r.v.price&&r.v.iv>=r.v.price?'ok':'bad'}">${r.v.price?pct(r.v.iv/r.v.price-1,0)+' vs A$'+px(r.v.price):''}</div>`:'<span class="tiny muted">needs data</span>'}</td>
+    <td class="num small"><span class="ok">${pct(r.v.up,0)}</span> / <span class="bad">${pct(r.v.down,0)}</span></td>
+    <td><button class="sec" onclick="insTrack('${esc(r.t)}')">${(S.qtr[r.k]||{}).tracked?'Tracked':'Track it'}</button></td></tr>
+    <tr><td></td><td colspan="10"><details><summary class="small">Value build-up and buy and sell plan</summary>${valueBlock(r.v)}</details></td></tr>`).join('');
   return `<div class="card"><h2>Insect finder</h2>
-   <p class="small">Your rules for possible 100-baggers in the SF: a <b>drug</b> in Phase 3, or a Phase 2 that is about to finish; a <b>device</b> with an approval possible within about 6 months; <b>management</b> that keeps its promises; <b>lean</b> staff costs (here: staff at or under ${lean}% of operating spending, which you can change in Rules). The robot checks the stage every Sunday from ClinicalTrials.gov (only trials the company runs itself) and the company's ASX announcements. Staff share and promises come from the growth tracker where figures exist.</p>
-   <p class="small">Your part: put your own estimate (0 to 100) of the chance it <b>passes the FDA</b>, that there is <b>real commercial need</b>, and that <b>management can make money</b> from it. The last column multiplies them. These are names to research, not buys. Your estimates stay in this browser.</p>
+   <p class="small">Your rules for possible 100-baggers in the SF: a <b>drug</b> in Phase 3, or a Phase 2 that is about to finish; a <b>device</b> with an approval possible within about 6 months; <b>management</b> that keeps its promises; <b>lean</b> staff costs (here: staff at or under ${lean}% of operating spending, which you can change in Rules). The robot checks the stage every Sunday from ClinicalTrials.gov (only trials the company runs itself) and the company's ASX announcements. Staff share and promises come from the growth tracker where figures exist. <b>Four Walls</b> (David Craig: patients, endpoints, capital and manufacturing, access) comes from the research memo or your own scores on the company page. <b>Success odds</b> is the memo's figure, or a base-rate model (industry success rates by disease area and phase, adjusted for a small sponsor running it alone); the FDA box starts from it.</p>
+   <p class="small">Your part: put your own estimate (0 to 100) of the chance it <b>passes the FDA</b>, that there is <b>real commercial need</b>, and that <b>management can make money</b> from it. The last column multiplies them. These are names to research, not buys. Your estimates stay in this browser.</p><p class="small"><b>Ranked by Insect score</b> (0 to 100): success odds or your three estimates 40%, Four Walls 25%, promises kept 15%, lean 10%, cash lasting past the catalyst 10%; anything unknown counts as half. Open a row for the intrinsic value build-up and the buy and sell tranches.</p>
    <p class="tiny muted">Screen of ${X.screened} ASX health care companies on ${esc(X.asOf||'')}: ${X.candidates} meet the stage rule.${(X.errors||[]).length?` <span class="warn">${X.errors.length} lookups failed.</span>`:''}</p>
-   <div class="scroll"><table><thead><tr><th>Company</th><th>Why it meets the stage rule</th><th>Lean?</th><th>Promises kept</th><th>Your estimates (FDA, need, management)</th><th class="num">Combined</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">None this week.</td></tr>'}</tbody></table></div></div>
+   <div class="scroll"><table><thead><tr><th class="num">Rank</th><th>Company</th><th>Why it meets the stage rule</th><th>Lean?</th><th>Promises kept</th><th>Four Walls</th><th class="num">Success odds</th><th>Your estimates (FDA, need, management)</th><th class="num">Combined</th><th class="num">Intrinsic value</th><th class="num">Win / fail</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="12" class="muted">None this week.</td></tr>'}</tbody></table></div></div>
   <div class="card"><h3>Screened, not at the stage yet (${N.length})</h3><p class="small">${N.map(r=>`<a href="#co/${esc(r.k)}">${esc(r.t)}</a>`).join(', ')||'–'}</p>
    <p class="tiny muted">The robot only knows the companies on its list (about 50 ASX biotech and medtech names plus ASX 300 health care). To add one, put it in data/insects_extra.json like [{"t":"XYZ","name":"Company name","kind":"drug"}].</p></div>`;
 }
