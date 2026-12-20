@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-20T02:30",
+ "updated": "2026-12-20T05:57",
  "asOf": "2026-12-20",
  "rules": "Drug in Phase 3, or Phase 2 finishing within 6 months; device with a pending FDA/TGA/CE submission (approval possible within about 6 months). Promises and staff costs: check in the growth tracker.",
  "screened": 67,
- "candidates": 14,
+ "candidates": 13,
  "companies": [
   {
    "t": "ACW",
@@ -32,6 +32,11 @@
     "promisesKept": null
    },
    "allTrials": 6,
+   "quote": {
+    "price": 0.01,
+    "mcap": 38.7,
+    "shares": 3869.77
+   },
    "candidate": true
   },
   {
@@ -61,6 +66,11 @@
     "promisesKept": null
    },
    "allTrials": 2,
+   "quote": {
+    "price": 0.08600000000000001,
+    "mcap": 42.41,
+    "shares": 493.19
+   },
    "candidate": true
   },
   {
@@ -90,6 +100,11 @@
     "promisesKept": null
    },
    "allTrials": 2,
+   "quote": {
+    "price": 0.003,
+    "mcap": null,
+    "shares": null
+   },
    "candidate": true
   },
   {
@@ -155,6 +170,11 @@
     "promisesKept": null
    },
    "allTrials": 73,
+   "quote": {
+    "price": 196.94,
+    "mcap": 94036.1,
+    "shares": 477.49
+   },
    "candidate": true
   },
   {
@@ -202,6 +222,11 @@
     "promisesKept": 1.0
    },
    "allTrials": 11,
+   "quote": {
+    "price": 1.99,
+    "mcap": 705.12,
+    "shares": 354.33
+   },
    "candidate": true
   },
   {
@@ -231,6 +256,11 @@
     "promisesKept": null
    },
    "allTrials": 23,
+   "quote": {
+    "price": 5.28,
+    "mcap": 272.13,
+    "shares": 51.54
+   },
    "candidate": true
   },
   {
@@ -260,44 +290,11 @@
     "promisesKept": 0.67
    },
    "allTrials": 3,
-   "candidate": true
-  },
-  {
-   "t": "LTR",
-   "name": "Lumos",
-   "kind": "device",
-   "trials": [
-    {
-     "nct": "NCT06948214",
-     "title": "Phase 3 Study of LUM-201 in Children With Growth Hormone Deficiency",
-     "phase": "3",
-     "status": "RECRUITING",
-     "pcd": "2027-12",
-     "cond": "Growth Hormone Deficiency (GHD)",
-     "why": "Phase 3 running"
-    },
-    {
-     "nct": "NCT07129759",
-     "title": "Phase 3 Long Term Safety Extension Study of LUM-201 in Children With Growth Hormone Deficiency",
-     "phase": "3",
-     "status": "NOT_YET_RECRUITING",
-     "pcd": "2030-02",
-     "cond": "Growth Hormone Deficiency (GHD)",
-     "why": "Phase 3 running"
-    }
-   ],
-   "reg": {
-    "pending": null,
-    "lastClearance": null,
-    "phase3News": []
+   "quote": {
+    "price": 0.19,
+    "mcap": 111.07,
+    "shares": 584.6
    },
-   "checks": {
-    "stage": "yes",
-    "stageWhy": "Phase 3 running",
-    "staffShare": null,
-    "promisesKept": null
-   },
-   "allTrials": 24,
    "candidate": true
   },
   {
@@ -336,6 +333,11 @@
     "promisesKept": null
    },
    "allTrials": 39,
+   "quote": {
+    "price": 1.73,
+    "mcap": 2179.67,
+    "shares": 1259.93
+   },
    "candidate": true
   },
   {
@@ -380,6 +382,11 @@
     "promisesKept": 1.0
    },
    "allTrials": 15,
+   "quote": {
+    "price": 22.43,
+    "mcap": 2778.89,
+    "shares": 123.89
+   },
    "candidate": true
   },
   {
@@ -418,6 +425,11 @@
     "promisesKept": null
    },
    "allTrials": 3,
+   "quote": {
+    "price": 0.245,
+    "mcap": null,
+    "shares": null
+   },
    "candidate": true
   },
   {
@@ -447,6 +459,11 @@
     "promisesKept": null
    },
    "allTrials": 3,
+   "quote": {
+    "price": 0.87,
+    "mcap": 587.22,
+    "shares": 674.96
+   },
    "candidate": true
   },
   {
@@ -476,6 +493,11 @@
     "promisesKept": null
    },
    "allTrials": 31,
+   "quote": {
+    "price": 0.013,
+    "mcap": 25.54,
+    "shares": 1964.52
+   },
    "candidate": true
   },
   {
@@ -550,6 +572,11 @@
     "promisesKept": null
    },
    "allTrials": 25,
+   "quote": {
+    "price": 13.55,
+    "mcap": 4517.36,
+    "shares": 333.38
+   },
    "candidate": true
   },
   {
@@ -1086,6 +1113,25 @@
     "promisesKept": null
    },
    "allTrials": 1,
+   "candidate": false
+  },
+  {
+   "t": "LDX",
+   "name": "Lumos Diagnostics",
+   "kind": "device",
+   "trials": [],
+   "reg": {
+    "pending": null,
+    "lastClearance": null,
+    "phase3News": []
+   },
+   "checks": {
+    "stage": "no",
+    "stageWhy": "no Phase 3, no Phase 2 near its end, and no pending submission found",
+    "staffShare": null,
+    "promisesKept": null
+   },
+   "allTrials": 6,
    "candidate": false
   },
   {
