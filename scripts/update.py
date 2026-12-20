@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from model import evaluate, trial_pos, parse_date, suggest_limit, sleeve_rules, round_tick  # noqa: E402
 import swing as SW  # noqa: E402
 import preopen as PO  # noqa: E402
+import psx as PX  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -1271,6 +1272,43 @@ def preopen_main():
         log(title + '\n' + body)
 
 
+def psx_main():
+    PX.DATA = DATA
+    """After the Karachi close: PSX prices and filings, then one short note (GitHub issue -> email) if anything is new."""
+    alerts, errors, got, n = PX.run()
+    st = load('psx_note.json', {'sent': {}})
+    cutoff = (datetime.now(SYD).date() - timedelta(days=30)).isoformat()
+    st['sent'] = {k: v for k, v in st.get('sent', {}).items() if v >= cutoff}
+    fresh = [a for a in alerts if a['key'] not in st['sent']]
+    today = datetime.now(SYD).date().isoformat()
+    for a in fresh:
+        st['sent'][a['key']] = today
+    if got == 0 and n:
+        fresh.insert(0, {'level': 'action', 'key': 'psxfail', 'text': 'The robot could not get any PSX prices today, so the app keeps the last ones (greyed out after 2 trading days). '
+                         + (errors[0] if errors else '')})
+    save('psx_note.json', st)
+    if not fresh:
+        log('PSX note: nothing new')
+        return
+    owner = os.environ.get('GITHUB_REPOSITORY_OWNER', '')
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    page = f'https://{owner}.github.io/{repo.split("/")[-1]}/' if owner and repo else ''
+    na = sum(1 for a in fresh if a['level'] == 'action')
+    title = f"PSX daily {datetime.now(SYD).strftime('%a %d %b')}: " + (f"{na} to read" if na else 'for information')
+    body = PX.note_body(fresh, got, n, page) + (f'\n\n@{owner}' if owner else '')
+    tok = os.environ.get('GITHUB_TOKEN')
+    if tok and repo and os.environ.get('RADAR_ISSUES', '1') == '1':
+        try:
+            http(f'https://api.github.com/repos/{repo}/issues', method='POST',
+                 data=json.dumps({'title': title, 'body': body, 'labels': ['radar-alert']}).encode(),
+                 headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}, tries=1)
+            log('PSX note issue created')
+        except Exception as e:
+            log(f'Could not create PSX note ({e})')
+    else:
+        log(title + '\n' + body)
+
+
 def main():
     today = datetime.now(SYD).date()
     cfg = load('config.json', {})
@@ -1374,6 +1412,11 @@ def main():
         alerts['log'] = alerts['log'][:120]
         deliver(al, today)
 
+    try:  # keep PSX prices fresh too (the note itself is sent by the --psx run after the Karachi close)
+        PX.DATA = DATA
+        PX.run()
+    except Exception as e:
+        ERRORS.append(f'PSX prices: {e}')
     save('prices.json', prices)
     save('announcements.json', anns)
     save('proposals.json', props)
@@ -1389,4 +1432,9 @@ def main():
 
 
 if __name__ == '__main__':
-    preopen_main() if '--preopen' in sys.argv else main()
+    if '--psx' in sys.argv:
+        psx_main()
+    elif '--preopen' in sys.argv:
+        preopen_main()
+    else:
+        main()

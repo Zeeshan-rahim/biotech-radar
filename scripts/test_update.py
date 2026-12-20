@@ -7,6 +7,14 @@ from datetime import date, datetime, timedelta
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, HERE)
 import update  # noqa: E402
+import psx as _PX  # noqa: E402
+
+
+def _no_net(url, **kw):
+    raise RuntimeError('offline test')
+
+
+_PX.get = _no_net
 
 SAMPLE_4C = """Appendix 4C Quarterly cash flow report for entities subject to Listing Rule 4.7B
 Name of entity Dimerix Limited ABN Quarter ended ("current quarter") 30 September 2026
@@ -107,6 +115,62 @@ def main():
     assert st2['newProposals'] == 0, st2
     print('second run alerts:', st2['alerts'])
     print('ALL TESTS PASSED')
+
+
+def test_psx():
+    """PSX robot: daily closes, company-page fallback, filings, big-move filter, the note, and no holdings in the files."""
+    import psx as PX
+    tmp = tempfile.mkdtemp()
+    shutil.copy(os.path.join(PX.DATA, 'psx_companies.json'), tmp)
+    PX.DATA = tmp
+    today = date(2026, 12, 18)
+    def ts(d):
+        return int(datetime(*d, 10, 0).timestamp())
+    page = ('<div class="quote__close">Rs.432.10</div><div>As of Fri, Dec 18, 2026 3:30 PM</div><table>'
+            '<tr><td>Dec 17, 2026</td><td>Financial Results for the Half Year</td><td><a href="/download/document/271234.pdf">PDF</a></td></tr>'
+            '<tr><td>Nov 2, 2026</td><td>Board Meeting</td><td><a href="/download/document/270001.pdf">PDF</a></td></tr></table>')
+    calls = []
+    def fake(url, xhr=False, **kw):
+        calls.append(url)
+        t = url.rsplit('/', 1)[1]
+        if '/timeseries/eod/' in url:
+            if t == 'LUCK':
+                return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 450.0, 120000, 440], [ts((2026, 12, 17)), 420.0, 90000, 418]]})
+            if t == 'MARI':
+                return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 9999.0, 10, 1]]})
+            raise RuntimeError('HTTP Error 403')
+        if '/company/' in url:
+            if t in ('LUCK', 'OGDC'):
+                return page
+            return '<html>nothing</html>'
+        raise RuntimeError(url)
+    # first run: builds the filings list quietly
+    PX.save('psx_prices.json', {'prices': {'MARI': {'history': [['2026-12-17', 600.0, None]], 'last': 600.0, 'lastDate': '2026-12-17'}}})
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    pp = PX.load('psx_prices.json', {})['prices']
+    assert pp['LUCK']['last'] == 450.0 and pp['LUCK']['lastDate'] == '2026-12-18', pp['LUCK']
+    assert pp['OGDC']['last'] == 432.1 and pp['OGDC']['lastDate'] == '2026-12-18' and 'company page' in pp['OGDC']['source'], pp['OGDC']
+    assert pp['MARI']['last'] == 600.0, 'a 16x jump must be held back'
+    assert any('Held back' in e and 'MARI' in e for e in er), er
+    assert any('LUCK up 7.1%' in a['text'] for a in al), al
+    assert not any(a['key'].startswith('psxfil') for a in al), 'first run must not flood the note with old filings'
+    f = PX.load('psx_filings.json', {})['filings']
+    assert f['LUCK'][0]['id'] == '271234' and f['LUCK'][0]['url'].startswith('https://dps.psx.com.pk/download/document/'), f['LUCK']
+    # second run: a new filing is flagged
+    page2 = page.replace('<table>', '<table><tr><td>Dec 18, 2026</td><td>Material Information</td><td><a href="/download/document/271300.pdf">PDF</a></td></tr>')
+    page = page2
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    new = [a for a in al if a['key'].startswith('psxfil')]
+    assert len(new) == 2 and 'Material Information' in new[0]['text'], new
+    body = PX.note_body(al, got, n, 'https://x.github.io/y/')
+    assert 'Analysis, not financial advice.' in body and 'Material Information' in body
+    for fn in ('psx_prices.json', 'psx_filings.json'):
+        txt = open(os.path.join(tmp, fn)).read().lower()
+        for bad in ('qty', 'quantity', 'shares', 'holding', 'cost', 'rda', 'akd'):
+            assert bad not in txt, (fn, bad)
+    assert PX._pdate('19 Dec 2026') == '2026-12-19' and PX._pdate('Dec 9, 2026') == '2026-12-09'
+    print(body)
+    print('psx tests ok')
 
 
 if __name__ == '__main__':
@@ -489,6 +553,62 @@ def test_rule_buys():
     print('rule buy tests ok')
 
 
+def test_psx():
+    """PSX robot: daily closes, company-page fallback, filings, big-move filter, the note, and no holdings in the files."""
+    import psx as PX
+    tmp = tempfile.mkdtemp()
+    shutil.copy(os.path.join(PX.DATA, 'psx_companies.json'), tmp)
+    PX.DATA = tmp
+    today = date(2026, 12, 18)
+    def ts(d):
+        return int(datetime(*d, 10, 0).timestamp())
+    page = ('<div class="quote__close">Rs.432.10</div><div>As of Fri, Dec 18, 2026 3:30 PM</div><table>'
+            '<tr><td>Dec 17, 2026</td><td>Financial Results for the Half Year</td><td><a href="/download/document/271234.pdf">PDF</a></td></tr>'
+            '<tr><td>Nov 2, 2026</td><td>Board Meeting</td><td><a href="/download/document/270001.pdf">PDF</a></td></tr></table>')
+    calls = []
+    def fake(url, xhr=False, **kw):
+        calls.append(url)
+        t = url.rsplit('/', 1)[1]
+        if '/timeseries/eod/' in url:
+            if t == 'LUCK':
+                return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 450.0, 120000, 440], [ts((2026, 12, 17)), 420.0, 90000, 418]]})
+            if t == 'MARI':
+                return json.dumps({'status': 1, 'data': [[ts((2026, 12, 18)), 9999.0, 10, 1]]})
+            raise RuntimeError('HTTP Error 403')
+        if '/company/' in url:
+            if t in ('LUCK', 'OGDC'):
+                return page
+            return '<html>nothing</html>'
+        raise RuntimeError(url)
+    # first run: builds the filings list quietly
+    PX.save('psx_prices.json', {'prices': {'MARI': {'history': [['2026-12-17', 600.0, None]], 'last': 600.0, 'lastDate': '2026-12-17'}}})
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    pp = PX.load('psx_prices.json', {})['prices']
+    assert pp['LUCK']['last'] == 450.0 and pp['LUCK']['lastDate'] == '2026-12-18', pp['LUCK']
+    assert pp['OGDC']['last'] == 432.1 and pp['OGDC']['lastDate'] == '2026-12-18' and 'company page' in pp['OGDC']['source'], pp['OGDC']
+    assert pp['MARI']['last'] == 600.0, 'a 16x jump must be held back'
+    assert any('Held back' in e and 'MARI' in e for e in er), er
+    assert any('LUCK up 7.1%' in a['text'] for a in al), al
+    assert not any(a['key'].startswith('psxfil') for a in al), 'first run must not flood the note with old filings'
+    f = PX.load('psx_filings.json', {})['filings']
+    assert f['LUCK'][0]['id'] == '271234' and f['LUCK'][0]['url'].startswith('https://dps.psx.com.pk/download/document/'), f['LUCK']
+    # second run: a new filing is flagged
+    page2 = page.replace('<table>', '<table><tr><td>Dec 18, 2026</td><td>Material Information</td><td><a href="/download/document/271300.pdf">PDF</a></td></tr>')
+    page = page2
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    new = [a for a in al if a['key'].startswith('psxfil')]
+    assert len(new) == 2 and 'Material Information' in new[0]['text'], new
+    body = PX.note_body(al, got, n, 'https://x.github.io/y/')
+    assert 'Analysis, not financial advice.' in body and 'Material Information' in body
+    for fn in ('psx_prices.json', 'psx_filings.json'):
+        txt = open(os.path.join(tmp, fn)).read().lower()
+        for bad in ('qty', 'quantity', 'shares', 'holding', 'cost', 'rda', 'akd'):
+            assert bad not in txt, (fn, bad)
+    assert PX._pdate('19 Dec 2026') == '2026-12-19' and PX._pdate('Dec 9, 2026') == '2026-12-09'
+    print(body)
+    print('psx tests ok')
+
+
 if __name__ == '__main__':
     test_model()
     test_swing()
@@ -498,3 +618,4 @@ if __name__ == '__main__':
     test_rule_buys()
     test_entry_checks()
     test_preopen_empty()
+    test_psx()
