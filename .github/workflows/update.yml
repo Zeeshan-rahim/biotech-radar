@@ -6,6 +6,7 @@ on:
     - cron: '50 20 * * 0-4'   # 6:50 am Brisbane backup: only sends if the 6:25 run was delayed or failed
     - cron: '47 22 * * 0-4'   # 8:47 am Brisbane, Mon-Fri (after pre-open announcements)
     - cron: '17 7 * * 1-5'    # 5:17 pm Brisbane, Mon-Fri (after the close)
+    - cron: '30 8 * * 1-5'    # 6:30 pm Brisbane, Mon-Fri: read new Appendix 4C reports into the growth tracker
     - cron: '30 21 * * 6'     # 7:30 am Brisbane, Sunday: weekly Insect finder screen (ClinicalTrials.gov + ASX announcements)
     - cron: '45 11 * * 1-5'   # 9:45 pm Brisbane = 4:45 pm Karachi, Mon-Fri: PSX prices, filings and the PSX daily note
   workflow_dispatch:           # "Run workflow" button, and the page's "Update now"
@@ -13,7 +14,7 @@ on:
       mode:
         description: 'What to run'
         type: choice
-        options: [update, morning-email, psx, insects]
+        options: [update, morning-email, psx, insects, quarterly]
         default: update
  
 permissions:
@@ -40,7 +41,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           STOOQ_APIKEY: ${{ secrets.STOOQ_APIKEY }}   # optional: free key from stooq.com
-        run: python scripts/update.py ${{ (github.event.schedule == '25 20 * * 0-4' || github.event.schedule == '50 20 * * 0-4' || inputs.mode == 'morning-email') && '--preopen' || ((github.event.schedule == '45 11 * * 1-5' || inputs.mode == 'psx') && '--psx' || ((github.event.schedule == '30 21 * * 6' || inputs.mode == 'insects') && '--insects' || '')) }}
+        run: python scripts/update.py ${{ (github.event.schedule == '25 20 * * 0-4' || github.event.schedule == '50 20 * * 0-4' || inputs.mode == 'morning-email') && '--preopen' || ((github.event.schedule == '45 11 * * 1-5' || inputs.mode == 'psx') && '--psx' || ((github.event.schedule == '30 21 * * 6' || inputs.mode == 'insects') && '--insects' || ((github.event.schedule == '30 8 * * 1-5' || inputs.mode == 'quarterly') && '--quarterly' || ''))) }}
       - name: Save data back to the repository
         run: |
           git config user.name "radar-bot"
