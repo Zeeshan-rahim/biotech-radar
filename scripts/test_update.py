@@ -204,6 +204,8 @@ def test_insects():
             if 'Imugene' in url:
                 return json.dumps({'studies': [st('NCT4', ['PHASE3'], 'RECRUITING', '2028-01', 'Some University')]})
             return json.dumps({'studies': []})
+        if '/header' in url:
+            return json.dumps({'data': {'priceLast': 0.5, 'marketCap': 250000000}})
         raise RuntimeError('no')
     class U:
         http = staticmethod(fake)
@@ -233,8 +235,59 @@ def test_insects():
     assert not by['IMU']['candidate'], 'a trial run by someone else must not count'
     assert by['EMV']['candidate'] and 'submission 2026-09-01' in by['EMV']['checks']['stageWhy'], by['EMV']
     assert not by['IMR']['candidate'], 'cleared since the submission'
+    assert by['OPT']['quote'] == {'price': 0.5, 'mcap': 250.0, 'shares': 500.0}, by['OPT'].get('quote')
     assert out['companies'][0]['candidate'] and U.saved['insects.json']['candidates'] == 3, U.saved['insects.json']['candidates']
     print('insect tests ok')
+
+
+def test_quarterly():
+    """The robot finds 4C reports in announcements, reads them, skips activities-only reports, and keeps one row per quarter."""
+    import quarterly as QT
+    saved = {}
+    class U:
+        parse_4c = staticmethod(update.parse_4c)
+        _after = staticmethod(update._after)
+        _iso = staticmethod(update._iso)
+        MARKIT_TOKEN = 'x'
+        @staticmethod
+        def load(n, d):
+            return saved.get(n) or {'companies.json': {'companies': [{'ticker': 'DXB'}]}}.get(n, d)
+        @staticmethod
+        def save(n, o):
+            saved[n] = o
+        @staticmethod
+        def log(*a):
+            print(*a)
+        @staticmethod
+        def http(url, **kw):
+            if '/companies/DXB/' in url:
+                return json.dumps({'data': {'items': [
+                    {'documentKey': 'd1', 'date': '2026-10-28T22:00:00Z', 'headline': 'Quarterly Activities and Cash Flow Report'},
+                    {'documentKey': 'd2', 'date': '2026-10-28T22:05:00Z', 'headline': 'Investor Presentation - Quarterly Activities'},
+                    {'documentKey': 'd3', 'date': '2026-07-29T22:00:00Z', 'headline': 'Appendix 4C - Quarterly'},
+                    {'documentKey': 'd4', 'date': '2026-07-20T22:00:00Z', 'headline': 'Quarterly Activities Report'}]}})
+            return json.dumps({'data': {'items': []}})
+        @staticmethod
+        def fetch_announcements(t):
+            return []
+        @staticmethod
+        def read_pdf_text(url):
+            if '/d1' in url:
+                return 'Activities: research and development up 12. The Company expects to complete enrolment of the ACTION3 trial in Q2 CY2027. More text.\n' + SAMPLE_4C
+            if '/d3' in url:
+                return SAMPLE_4C.replace('30 September 2026', '30 June 2026').replace('41,236', '49,186').replace('(7,950)', '(6,100)')
+            return 'Narrative only, no tables.'
+    out = QT.run(U, date(2026, 12, 20), pause=0)
+    rows = out['companies']['DXB']
+    assert [r['period'] for r in rows] == ['2026-06-30', '2026-09-30'], rows
+    assert rows[1]['rnd'] == 6.512 and rows[1]['staff'] == 1.204 and rows[1]['cash'] == 41.236 and rows[1]['opcf'] == -7.95, rows[1]
+    assert rows[0]['cash'] == 49.186 and rows[0]['opcf'] == -6.1, rows[0]
+    assert 'd2' not in out['done'], 'presentations are not opened'
+    pr = out['promises']['DXB']
+    assert len(pr) == 1 and pr[0]['due'] == '2027-06-30' and pr[0]['status'] == 'open', pr
+    out2 = QT.run(U, date(2026, 12, 21), pause=0)
+    assert len(out2['companies']['DXB']) == 2
+    print('quarterly tests ok')
 
 
 if __name__ == '__main__':
@@ -704,6 +757,8 @@ def test_insects():
             if 'Imugene' in url:
                 return json.dumps({'studies': [st('NCT4', ['PHASE3'], 'RECRUITING', '2028-01', 'Some University')]})
             return json.dumps({'studies': []})
+        if '/header' in url:
+            return json.dumps({'data': {'priceLast': 0.5, 'marketCap': 250000000}})
         raise RuntimeError('no')
     class U:
         http = staticmethod(fake)
@@ -733,8 +788,59 @@ def test_insects():
     assert not by['IMU']['candidate'], 'a trial run by someone else must not count'
     assert by['EMV']['candidate'] and 'submission 2026-09-01' in by['EMV']['checks']['stageWhy'], by['EMV']
     assert not by['IMR']['candidate'], 'cleared since the submission'
+    assert by['OPT']['quote'] == {'price': 0.5, 'mcap': 250.0, 'shares': 500.0}, by['OPT'].get('quote')
     assert out['companies'][0]['candidate'] and U.saved['insects.json']['candidates'] == 3, U.saved['insects.json']['candidates']
     print('insect tests ok')
+
+
+def test_quarterly():
+    """The robot finds 4C reports in announcements, reads them, skips activities-only reports, and keeps one row per quarter."""
+    import quarterly as QT
+    saved = {}
+    class U:
+        parse_4c = staticmethod(update.parse_4c)
+        _after = staticmethod(update._after)
+        _iso = staticmethod(update._iso)
+        MARKIT_TOKEN = 'x'
+        @staticmethod
+        def load(n, d):
+            return saved.get(n) or {'companies.json': {'companies': [{'ticker': 'DXB'}]}}.get(n, d)
+        @staticmethod
+        def save(n, o):
+            saved[n] = o
+        @staticmethod
+        def log(*a):
+            print(*a)
+        @staticmethod
+        def http(url, **kw):
+            if '/companies/DXB/' in url:
+                return json.dumps({'data': {'items': [
+                    {'documentKey': 'd1', 'date': '2026-10-28T22:00:00Z', 'headline': 'Quarterly Activities and Cash Flow Report'},
+                    {'documentKey': 'd2', 'date': '2026-10-28T22:05:00Z', 'headline': 'Investor Presentation - Quarterly Activities'},
+                    {'documentKey': 'd3', 'date': '2026-07-29T22:00:00Z', 'headline': 'Appendix 4C - Quarterly'},
+                    {'documentKey': 'd4', 'date': '2026-07-20T22:00:00Z', 'headline': 'Quarterly Activities Report'}]}})
+            return json.dumps({'data': {'items': []}})
+        @staticmethod
+        def fetch_announcements(t):
+            return []
+        @staticmethod
+        def read_pdf_text(url):
+            if '/d1' in url:
+                return 'Activities: research and development up 12. The Company expects to complete enrolment of the ACTION3 trial in Q2 CY2027. More text.\n' + SAMPLE_4C
+            if '/d3' in url:
+                return SAMPLE_4C.replace('30 September 2026', '30 June 2026').replace('41,236', '49,186').replace('(7,950)', '(6,100)')
+            return 'Narrative only, no tables.'
+    out = QT.run(U, date(2026, 12, 20), pause=0)
+    rows = out['companies']['DXB']
+    assert [r['period'] for r in rows] == ['2026-06-30', '2026-09-30'], rows
+    assert rows[1]['rnd'] == 6.512 and rows[1]['staff'] == 1.204 and rows[1]['cash'] == 41.236 and rows[1]['opcf'] == -7.95, rows[1]
+    assert rows[0]['cash'] == 49.186 and rows[0]['opcf'] == -6.1, rows[0]
+    assert 'd2' not in out['done'], 'presentations are not opened'
+    pr = out['promises']['DXB']
+    assert len(pr) == 1 and pr[0]['due'] == '2027-06-30' and pr[0]['status'] == 'open', pr
+    out2 = QT.run(U, date(2026, 12, 21), pause=0)
+    assert len(out2['companies']['DXB']) == 2
+    print('quarterly tests ok')
 
 
 if __name__ == '__main__':
@@ -748,3 +854,4 @@ if __name__ == '__main__':
     test_preopen_empty()
     test_psx()
     test_insects()
+    test_quarterly()

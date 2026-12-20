@@ -33,7 +33,7 @@ SEED = [
     ('PTX', 'Prescient Therapeutics', 'drug'), ('SPL', 'Starpharma', 'drug'), ('TRP', 'Tissue Repair', 'drug'),
     ('NOX', 'Noxopharm', 'drug'), ('BIT', 'Biotron', 'drug'), ('IMC', 'Immuron', 'drug'), ('CHM', 'Chimeric Therapeutics', 'drug'),
     ('IXC', 'Invex Therapeutics', 'drug'), ('NTI', 'Neurotech International', 'drug'), ('PAB', 'Patrys', 'drug'),
-    ('CBR', 'Cynata', 'drug'), ('LTR', 'Lumos', 'device'),
+    ('CBR', 'Cynata', 'drug'), ('LDX', 'Lumos Diagnostics', 'device'),
     ('EMV', 'EMVision', 'device'), ('EBR', 'EBR Systems', 'device'), ('AVH', 'Avita', 'device'), ('IMR', 'Imricor', 'device'),
     ('MX1', 'Micro-X', 'device'), ('4DX', '4DMedical', 'device'), ('AVR', 'Anteris', 'device'), ('EYE', 'Nova Eye', 'device'),
     ('CYC', 'Cyclopharm', 'device'), ('OCC', 'Orthocell', 'device'), ('PNV', 'PolyNovo', 'device'), ('OSL', 'OncoSil', 'device'),
@@ -115,6 +115,22 @@ def regulatory(anns, today):
     return {'pending': pending, 'lastClearance': clear, 'phase3News': p3[-3:]}
 
 
+def quote(U, t):
+    """Price and market value from the ASX site's data feed. Market value in A$ millions."""
+    j = json.loads(U.http(f'https://asx.api.markitdigital.com/asx-research/1.0/companies/{t}/header', tries=1, timeout=15))
+    d = j.get('data', j) if isinstance(j, dict) else {}
+    px = mc = None
+    for k in ('priceLast', 'lastPrice', 'price', 'last'):
+        if d.get(k) not in (None, ''):
+            px = float(d[k]); break
+    for k in ('marketCap', 'marketCapitalisation', 'marketCapitalization', 'mktCap'):
+        if d.get(k) not in (None, ''):
+            mc = float(d[k]); break
+    if mc and mc > 1e5:   # given in dollars
+        mc = mc / 1e6
+    return {'price': px, 'mcap': round(mc, 2) if mc else None, 'shares': round(mc / px, 2) if mc and px else None}
+
+
 def lean_and_promises(co):
     """From the site's research (companies.json): staff share of spending and promises kept, where known."""
     if not co:
@@ -161,6 +177,11 @@ def run(U, today=None, pause=0.5):
             row['reg'] = regulatory(U.fetch_announcements(t), today)
         except Exception as e:
             errors.append(f'{t}: announcements ({str(e)[:60]})')
+        if row['trials'] or (row['reg'] and row['reg']['pending']):
+            try:
+                row['quote'] = quote(U, t)
+            except Exception as e:
+                errors.append(f'{t}: price ({str(e)[:50]})')
         co = companies.get(t)
         share, kept = lean_and_promises(co)
         drug_ok = any(x['phase'] in ('2', '3') for x in row['trials'])

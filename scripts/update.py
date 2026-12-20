@@ -20,6 +20,7 @@ import swing as SW  # noqa: E402
 import preopen as PO  # noqa: E402
 import psx as PX  # noqa: E402
 import insects as INS  # noqa: E402
+import quarterly as QT  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -1437,6 +1438,8 @@ if __name__ == '__main__':
         psx_main()
     elif '--insects' in sys.argv:
         INS.run(sys.modules[__name__], datetime.now(SYD).date())
+    elif '--quarterly' in sys.argv:
+        QT.run(sys.modules[__name__], datetime.now(SYD).date())
     elif '--preopen' in sys.argv:
         preopen_main()
     else:
