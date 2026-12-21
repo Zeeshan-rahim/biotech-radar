@@ -11,7 +11,7 @@ and returns plain-text alert lines for the daily PSX note (big moves, new filing
 
 Only the standard library.
 """
-import json, os, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -21,6 +21,9 @@ UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 PKT = timezone(timedelta(hours=5))
 MOVE_ALERT = 0.05          # a daily move of 5% or more goes in the note
 SANITY_UP, SANITY_DOWN = 1.5, -0.6   # same filter as the old PSX radar: bigger jumps are held back for a manual check
+BACKFILL_PER_RUN = 8      # companies per run whose past year is read from the PSX "Historical data" page
+BACKFILL_MONTHS = 13      # months read for each (enough for the 200-day average)
+MIN_HISTORY = 210         # a company with fewer daily closes than this gets backfilled
 MONTHS = {m: i + 1 for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
 
 
@@ -41,14 +44,18 @@ def save(name, obj):
         json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
 
 
-def get(url, tries=2, timeout=20, xhr=False):
+def get(url, tries=2, timeout=20, xhr=False, data=None):
     h = {'User-Agent': UA, 'Accept': 'application/json, text/html, */*', 'Referer': BASE + '/'}
     if xhr:
         h['X-Requested-With'] = 'XMLHttpRequest'
+    body = None
+    if data is not None:
+        body = urllib.parse.urlencode(data).encode()
+        h['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8'
     last = None
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h), timeout=timeout) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:
             last = e
@@ -133,7 +140,51 @@ def parse_company(html):
         seen.add(a.group(2))
         url = a.group(1) if a.group(1).startswith('http') else BASE + a.group(1)
         filings.append({'id': a.group(2), 'date': d, 'title': _text(tds[1]).strip()[:160], 'url': url})
-    return {'price': price if price and price > 0 else None, 'date': _pdate(dm.group(1)) if dm else None, 'filings': filings}
+    pe = re.search(r'P/?E Ratio\s*\(TTM\)\s*\**\s*([\d,]+\.?\d*)', body, re.I)
+    pe = float(pe.group(1).replace(',', '')) if pe else None
+    return {'price': price if price and price > 0 else None, 'date': _pdate(dm.group(1)) if dm else None, 'filings': filings,
+            'pe': pe if pe and 0 < pe < 500 else None}
+
+
+def _num(x):
+    x = _text(x).replace(',', '').strip()
+    try:
+        return float(x)
+    except ValueError:
+        return None
+
+
+def parse_hist(html):
+    """The PSX "Historical data" page (POST /historical with month, year, symbol): one table row per trading day,
+    DATE | OPEN | HIGH | LOW | CLOSE | VOLUME. Returns [[date, close, volume, open, high, low]] oldest first."""
+    out = {}
+    for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html or '', re.S | re.I):
+        tds = re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S | re.I)
+        if len(tds) < 5:
+            continue
+        d = _pdate(_text(tds[0]))
+        if not d:
+            continue
+        o, hi, lo, c = (_num(x) for x in tds[1:5])
+        v = _num(tds[5]) if len(tds) > 5 else None
+        if not c or c <= 0:
+            continue
+        out[d] = [round(c, 4), int(v) if v else None, o, hi, lo]
+    return [[d] + v for d, v in sorted(out.items())]
+
+
+def backfill(t, today, fetch, months=BACKFILL_MONTHS, pause=0.4):
+    """Read the past year of daily closes for one company, month by month. Stops at the first refusal."""
+    rows, y, m = [], today.year, today.month
+    for _ in range(months):
+        got = parse_hist(fetch(f'{BASE}/historical', data={'month': m, 'year': y, 'symbol': t}, xhr=True))
+        rows += got
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        if pause:
+            time.sleep(pause)
+    return sorted({r[0]: r for r in rows}.values())
 
 
 def merge(old, hist):
@@ -193,6 +244,11 @@ def run(today=None, fetch=None, pause=0.4):
             else:
                 h = merge(old, hist)
                 prices[t] = {'history': h, 'last': h[-1][1], 'lastDate': h[-1][0], 'source': src}
+                for k in ('bfTried', 'pe'):
+                    if old.get(k):
+                        prices[t][k] = old[k]
+                if page and page.get('pe'):
+                    prices[t]['pe'], prices[t]['peDate'] = page['pe'], page['date'] or today.isoformat()
                 got += 1
                 if len(h) >= 2 and h[-1][0] >= (today - timedelta(days=4)).isoformat():
                     ch = h[-1][1] / h[-2][1] - 1
@@ -218,15 +274,119 @@ def run(today=None, fetch=None, pause=0.4):
         if today.isoformat() <= d <= soon:
             alerts.append({'level': 'action' if c.get('big') else 'info', 'key': f'psxcat:{c.get("t")}:{d}:{c.get("title","")[:30]}',
                            'text': f'PSX {c.get("t")} due {c.get("when") or d}: {c.get("title")}'})
+    # past year of daily closes, a few companies per run, so the AKD dip and pullback rules have a 200-day average to work with
+    filled = 0
+    if got:
+        week = (today - timedelta(days=7)).isoformat()
+        need = [t for t in tickers if t in prices and len(prices[t].get('history', [])) < MIN_HISTORY and (prices[t].get('bfTried') or '') < week]
+        for t in need[:BACKFILL_PER_RUN]:
+            prices[t]['bfTried'] = today.isoformat()
+            try:
+                rows = backfill(t, today, fetch, pause=pause)
+            except Exception as e:
+                errors.append(f'Past prices: the PSX historical page refused ({str(e)[:60]}). History builds up one day per run instead.')
+                break
+            if rows:
+                h = merge(prices[t], [[r[0], r[1], r[2]] for r in rows])
+                prices[t].update({'history': h, 'last': h[-1][1], 'lastDate': h[-1][0]})
+                filled += 1
+        if need:
+            log(f'PSX: past year read for {filled} of {min(len(need), BACKFILL_PER_RUN)} companies ({len(need)} still short of {MIN_HISTORY} days)')
     if held_back:
         errors.append('Held back (price jump too big, check by hand; a bonus issue or split can cause this): ' + '; '.join(held_back))
     now = datetime.now(PKT).isoformat(timespec='minutes')
     save('psx_prices.json', {'updated': now, 'source': BASE, 'got': got, 'of': len(tickers), 'prices': prices, 'errors': errors[:60]})
     save('psx_filings.json', {'updated': now, 'filings': fil})
+    sig = signals(prices, psx, today)
+    save('psx_signals.json', sig)
+    for b in sig['akd']:
+        alerts.append({'level': 'action', 'key': f'psxsig:{b["t"]}:{b["d"]}:{b["type"]}',
+                       'text': f'AKD {b["type"]} buy idea {b["t"]}: limit Rs {b["limit"]:,.2f}, stop Rs {b["stop"]:,.2f}, take-profit Rs {b["target"]:,.2f}. Shares and checks are on the app\'s AKD page.'})
     log(f'PSX: prices for {got} of {len(tickers)}, {sum(len(v) for v in fil.values())} filings on file, {len(alerts)} note lines, {len(errors)} problems')
     for e in errors[:15]:
         log('  !', e)
     return alerts, errors, got, len(tickers)
+
+
+AKD = {   # the ZRPL dip and pullback rules, for the PSX (AKD trading account). Sizes are worked out in the app from your AKD capital.
+    'dipFallPct': 8, 'dipBounceMaxPct': 4, 'dipStopMin': 5, 'dipStopMax': 12, 'dipStopPct': 8, 'dipAtrMult': 2.75,
+    'dipTakePct': 5, 'dipStretchPct': 10, 'dipDays': 20, 'dipNewLowPct': 1, 'dipMarketFallPct': 5, 'dipNewsDayPct': 6,
+    'rsiLow': 40, 'atrMult': 2.0, 'rr': 2.0, 'timeStopDays': 15, 'minBars': 50,
+    'minTurnover': 20_000_000,   # Rs a day (20-day average), only when the robot has volumes
+}
+
+
+def _ind(hist):
+    import swing as SW
+    rows = [[h[0], h[1], h[1], h[1], h[1], h[2] if len(h) > 2 else None] for h in hist if h and h[1]]
+    return SW.indicators(rows)
+
+
+def signals(prices, psx, today):
+    """AKD buy ideas from the PSX daily closes, with the same rules as ZRPL: C, a dip (fell 8%+ in 5 days and turned up)
+    above the 200-day average; A, a pullback in an uptrend (RSI dipped under 40 and turned up). Highs and lows are not
+    available, so the daily move (ATR) is measured from close to close. Holdings are never in this file."""
+    import swing as SW
+    s = AKD
+    names = {c['ticker'].upper(): c.get('name', '') for c in psx.get('companies', [])}
+    inds, short = {}, []
+    for t, p in sorted(prices.items()):
+        h = p.get('history') or []
+        ind = _ind(h) if len(h) >= 7 else None
+        if not ind or ind['bars'] < s['minBars']:
+            short.append(t)
+            continue
+        if p.get('lastDate', '') < (today - timedelta(days=6)).isoformat():
+            continue
+        inds[t] = ind
+    with200 = [i for i in inds.values() if i.get('sma200')]
+    market_up = (sum(1 for i in with200 if i['c'] > i['sma200']) >= len(with200) / 2) if len(with200) >= 5 else None
+    falls = sorted(i['chg5'] for i in inds.values() if i.get('chg5') is not None)
+    mkt5 = falls[len(falls) // 2] if len(falls) >= 5 else None
+    market_fell = mkt5 is not None and mkt5 <= -s['dipMarketFallPct'] / 100
+    out, watch = [], []
+    for t, ind in inds.items():
+        c = ind['c']
+        has_vol = bool(ind.get('vol20'))
+        if has_vol and (ind.get('turn20') or 0) < s['minTurnover']:
+            continue
+        trend = 'up' if ind.get('sma200') and c > ind['sma200'] else ('down' if ind.get('sma200') else (
+            'up50' if ind.get('sma50') and c > ind['sma50'] else 'down50'))
+        base = {'t': t, 'name': names.get(t, ''), 'd': ind['d'], 'close': c, 'bars': ind['bars'], 'rsi': ind.get('rsi'),
+                'sma200': ind.get('sma200'), 'sma50': ind.get('sma50'), 'chg5': ind.get('chg5')}
+        # C: dip
+        fell = min(ind['chg5'], ind['chg5Min4'] if ind.get('chg5Min4') is not None else ind['chg5']) if ind.get('chg5') is not None else 0
+        if fell <= -s['dipFallPct'] / 100:
+            why = None
+            if (ind.get('chg') or 0) <= 0:
+                watch.append(dict(base, why=f'Fell {abs(fell)*100:.1f}% in 5 days and is still falling. A dip buy only after the first up close.'))
+            elif c > (ind.get('low4') or c) * (1 + s['dipBounceMaxPct'] / 100):
+                pass
+            elif trend in ('down', 'down50') and not market_fell:
+                watch.append(dict(base, why=f'Fell {abs(fell)*100:.1f}% but it is in a downtrend (under its {"200" if ind.get("sma200") else "50"}-day average). Not a dip buy.'))
+            elif ind['bars'] >= 120 and min(c, ind.get('low4') or c) <= ind['lo52'] * (1 + s['dipNewLowPct'] / 100) and not market_fell:
+                watch.append(dict(base, why='At a new 52-week low (falling knife). Not a dip buy.'))
+            else:
+                sp = SW.dip_stop_pct(ind, s)
+                tp1, tp2 = max(s['dipTakePct'] / 100, sp), max(s['dipStretchPct'] / 100, 2 * sp)
+                news = (ind.get('worstDay5') or 0) <= -s['dipNewsDayPct'] / 100
+                why = (f'Dip: fell {abs(fell)*100:.1f}% in 5 trading days and turned up today, '
+                       + ('the whole market fell' if market_fell else 'above its 200-day average' if trend == 'up' else 'above its 50-day average (under a year of prices, so the 200-day is not known yet)')
+                       + f'; stop {sp*100:.1f}% below.' + (f' One day fell {abs(ind["worstDay5"])*100:.1f}%: check PSX filings for news first.' if news else ''))
+                out.append(dict(base, type='dip', why=why, limit=round(c, 2), stop=round(c * (1 - sp), 2), target=round(c * (1 + tp1), 2),
+                                stretch=round(c * (1 + tp2), 2), stopPct=round(sp * 100, 2), days=s['dipDays'], newsCheck=news))
+                continue
+        # A: pullback in an uptrend (needs the 200-day average)
+        if (trend == 'up' and ind.get('sma50') and ind['sma50'] > ind['sma200'] and ind.get('rsiPrev') is not None and ind.get('rsi') is not None
+                and ind['rsiPrev'] < s['rsiLow'] and ind['rsi'] > ind['rsiPrev'] and (ind.get('chg') or 0) > 0 and ind.get('atr')):
+            stop = round(c - s['atrMult'] * ind['atr'], 2)
+            if stop < c:
+                out.append(dict(base, type='pullback', why=f'Pullback in an uptrend: above its 200-day average, RSI dipped under {s["rsiLow"]} and turned up today.',
+                                limit=round(c, 2), stop=stop, target=round(c + s['rr'] * (c - stop), 2), stretch=None,
+                                stopPct=round((c - stop) / c * 100, 2), days=s['timeStopDays'], newsCheck=False))
+    return {'updated': datetime.now(PKT).isoformat(timespec='minutes'), 'rules': 'AKD: ZRPL dip and pullback rules on PSX daily closes',
+            'marketUp': market_up, 'market5': mkt5, 'ready': len(inds), 'short': short, 'minBars': s['minBars'],
+            'akd': sorted(out, key=lambda x: x['type']), 'watch': watch}
 
 
 def note_body(alerts, got, n, page):

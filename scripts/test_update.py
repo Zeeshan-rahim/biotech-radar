@@ -843,7 +843,69 @@ def test_quarterly():
     print('quarterly tests ok')
 
 
+
+def test_psx_history_and_akd_signals():
+    """PSX: the past year comes from the Historical data page; AKD gets dip and pullback ideas from it."""
+    import psx as PX
+    from datetime import timedelta as TD
+    tmp = tempfile.mkdtemp()
+    shutil.copy(os.path.join(PX.DATA, 'psx_companies.json'), tmp)
+    PX.DATA = tmp
+    html = ('<table><tr><th>DATE</th><th>OPEN</th></tr><tr><td>Dec 17, 2026</td><td>100.00</td><td>102.00</td><td>99.00</td><td>101.50</td><td>1,234,567</td></tr>'
+            '<tr><td>Dec 18, 2026</td><td>101.5</td><td>103</td><td>100</td><td>102.25</td><td>2,000,000</td></tr></table>')
+    r = PX.parse_hist(html)
+    assert r == [['2026-12-17', 101.5, 1234567, 100.0, 102.0, 99.0], ['2026-12-18', 102.25, 2000000, 101.5, 103.0, 100.0]], r
+    assert PX.parse_company('<div>P/E Ratio (TTM) ** 7.85</div>')['pe'] == 7.85
+    # a company that rose for a year, then fell 9% in 5 days and turned up today: a dip buy
+    today = date(2026, 12, 18)
+    d0 = today - TD(days=400)
+    days, d = [], d0
+    while d <= today:
+        if d.weekday() < 5:
+            days.append(d.isoformat())
+        d += TD(days=1)
+    closes = [100 + i * 0.3 for i in range(len(days))]
+    top = closes[-7]
+    closes[-6:] = [top * 0.98, top * 0.96, top * 0.94, top * 0.92, top * 0.905, top * 0.915]
+    hist = [[dd, round(c, 2), 5_000_000] for dd, c in zip(days, closes)]
+    flat = [[dd, 50.0 + (i % 3) * 0.1, 5_000_000] for i, dd in enumerate(days)]
+    prices = {'LUCK': {'history': hist, 'last': hist[-1][1], 'lastDate': hist[-1][0]},
+              'OGDC': {'history': flat, 'last': 50, 'lastDate': days[-1]},
+              'NEW': {'history': hist[-10:], 'last': 1, 'lastDate': days[-1]}}
+    sig = PX.signals(prices, {'companies': [{'ticker': 'LUCK', 'name': 'Lucky Cement'}]}, today)
+    b = [x for x in sig['akd'] if x['t'] == 'LUCK']
+    assert len(b) == 1 and b[0]['type'] == 'dip' and b[0]['stop'] < b[0]['limit'] < b[0]['target'], sig
+    assert 5 <= b[0]['stopPct'] <= 12 and 'NEW' in sig['short'] and not any(x['t'] == 'OGDC' for x in sig['akd']), sig
+    # still falling: on the watch list, not a buy
+    prices['LUCK']['history'] = hist[:-1]
+    sig = PX.signals(prices, {'companies': []}, today)
+    assert not sig['akd'] and any(w['t'] == 'LUCK' for w in sig['watch']), sig
+    # the run backfills short histories through the historical page and writes psx_signals.json
+    calls = []
+    def fake(url, xhr=False, data=None, **kw):
+        calls.append((url, data))
+        if url.endswith('/historical'):
+            return html if data['month'] == 12 else '<table></table>'
+        if '/timeseries/eod/' in url:
+            raise RuntimeError('HTTP Error 403')
+        return '<div class="quote__close">Rs.102.25</div><div>As of Fri, Dec 18, 2026</div>'
+    PX.save('psx_prices.json', {'prices': {}})
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    pp = PX.load('psx_prices.json', {})['prices']
+    filled = [t for t, v in pp.items() if len(v['history']) == 2]
+    assert len(filled) == PX.BACKFILL_PER_RUN, (len(filled), er)
+    assert os.path.exists(os.path.join(tmp, 'psx_signals.json'))
+    n_hist = sum(1 for c in calls if c[0].endswith('/historical'))
+    al, er, got, n = PX.run(today, fetch=fake, pause=0)
+    n2 = sum(1 for c in calls if c[0].endswith('/historical')) - n_hist
+    assert n2 == PX.BACKFILL_PER_RUN * PX.BACKFILL_MONTHS, n2   # the next 8, not the same 8 again
+    txt = open(os.path.join(tmp, 'psx_signals.json')).read().lower()
+    for bad in ('qty', 'quantity', 'holding', 'cost', 'rda'):
+        assert bad not in txt, bad
+    print('psx history and AKD signal tests ok')
+
 if __name__ == '__main__':
+    test_psx_history_and_akd_signals()
     test_model()
     test_swing()
     test_robot()
