@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "note": "Swing/dip holdings for the morning email: prices and dates only - no shares or costs.",
  "trades": [
   {
@@ -11,6 +11,16 @@
    "timeStop": "2027-01-08",
    "half": false,
    "kind": "swing"
+  },
+  {
+   "t": "BOQ",
+   "status": "held",
+   "entry": 6.97,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "dip"
   }
  ],
  "riskLeft": 900,
