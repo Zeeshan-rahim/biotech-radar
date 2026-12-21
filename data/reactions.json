@@ -76,7 +76,7 @@
    "base": 0.185,
    "day": "2026-12-17",
    "d1": 0.0,
-   "d5": 2.7,
+   "d5": 0.0,
    "complete5": false,
    "headline": "Dimerix DMX-652 Phase 2 Trial Blinded Analysis Due H2 2027",
    "date": "2026-12-17",
@@ -175,6 +175,16 @@
    "headline": "Trading Halt",
    "date": "2026-11-11",
    "kind": "halt"
+  },
+  "2924-03177004-2A1718063": {
+   "base": 1.99,
+   "day": "2026-12-21",
+   "d1": 2.0,
+   "d5": null,
+   "complete5": false,
+   "headline": "Clarity in-licenses a chelator technology for alpha-emitters",
+   "date": "2026-12-21",
+   "kind": "deal"
   }
  },
  "LTP": {
@@ -269,7 +279,7 @@
    "base": 5.0,
    "day": "2026-12-17",
    "d1": 2.2,
-   "d5": 3.0,
+   "d5": 4.8,
    "complete5": false,
    "headline": "Ventia awarded extension of Defence Maintenance Contract",
    "date": "2026-12-17",
@@ -411,7 +421,7 @@
    "base": 8.32,
    "day": "2026-12-16",
    "d1": -32.3,
-   "d5": -37.1,
+   "d5": -33.7,
    "complete5": false,
    "headline": "CUV105 topline results presentation",
    "date": "2026-12-16",
@@ -421,7 +431,7 @@
    "base": 8.32,
    "day": "2026-12-16",
    "d1": -32.3,
-   "d5": -37.1,
+   "d5": -33.7,
    "complete5": false,
    "headline": "SCENESSE in vitiligo - CUV105 topline results",
    "date": "2026-12-16",

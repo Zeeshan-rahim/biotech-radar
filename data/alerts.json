@@ -69,9 +69,32 @@
   "swingscan:2026-12-17": 1,
   "swingscan:2026-12-18": 1,
   "overdue:dxb-c1": 1,
-  "ann:2924-03177004-2A1718063": 1
+  "ann:2924-03177004-2A1718063": 1,
+  "zone:REA": "Sell",
+  "robot:2026-12-21": 1,
+  "swingscan:2026-12-21": 1
  },
  "log": [
+  {
+   "at": "2026-12-21T19:29+11:00",
+   "items": [
+    {
+     "key": "zone:REA",
+     "text": "**REA** is above its sell price A$161.554 — not one to buy now (draft assumptions — review them).",
+     "level": "info"
+    },
+    {
+     "key": "robot:2026-12-21",
+     "text": "🤖 **Robot paper trader** (2026-12-21 close): SELL 60 WTC @ A$59.83 (+5% take profit (half), +A$382); SKIP BOQ (opened A$7.07, above don't-chase A$7.01). Robot equity A$50,719 vs start A$50,000. Did you do the same?",
+     "level": "info"
+    },
+    {
+     "key": "swingscan:2026-12-21",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). **WDS** DIP fell 8% and turned up - buy ≤ A$32.13, stop A$30.08 (−6.37%), take profit A$34.18–36.23, out after 20 trading days, ~390 sh (~A$12,531); **PME** breakout - entry ~A$281.67 (limit ≤ A$284.31), stop A$260.56, target A$323.89, ~23 sh (risk A$486); **JHX** pullback - entry ~A$37.17 (limit ≤ A$37.43), stop A$35.13, target A$41.25, ~215 sh (risk A$439); **CHC** pullback - entry ~A$20.79 (limit ≤ A$20.93), stop A$19.67, target A$23.03, ~384 sh (risk A$430). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake. Skipped by the automatic checks: PRU (price-sensitive announcement 2026-12-14: PRU Appendix 3A.1 - Notification of Dividend/ Distribution).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-21T10:22+11:00",
    "items": [
