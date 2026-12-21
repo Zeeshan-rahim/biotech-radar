@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zoo Investing (v9)</title>
+<title>Zoo Investing (v10)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 9</span>
+  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 10</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    - Prices: the GitHub robot's public data files (ASX). PSX prices from the robot (psx_prices.json, after the Karachi close), typed prices as fallback.
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='9';
+const VERSION='10';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -152,9 +152,9 @@ async function getJSON(name){
   throw new Error(name+': '+last);
 }
 async function loadData(){
-  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json'],['insects','insects.json'],['quarterly','quarterly.json'],['cfg','config.json']],optional=new Set(['psxp','psxf','insects','quarterly','cfg']);
+  const want=[['prices','prices.json'],['swing','swing.json'],['companies','companies.json'],['universe','universe.json'],['status','status.json'],['closes','closes.json'],['preopen','preopen.json'],['watch','swing_watch.json'],['robot','swing_robot.json'],['psx','psx_companies.json'],['psxp','psx_prices.json'],['psxf','psx_filings.json'],['insects','insects.json'],['quarterly','quarterly.json'],['cfg','config.json'],['psxs','psx_signals.json']],optional=new Set(['psxp','psxf','insects','quarterly','cfg','psxs']);
   await Promise.all(want.map(async([k,f])=>{try{const j=await getJSON(f);D[k]=k==='companies'?(j.companies||[]):j}catch(e){if(!optional.has(k))D.err.push(e.message)}}));
-  D.loaded=true;
+  D.loaded=true;rememberPlans();
 }
 
 /* ---------------- company info: robot data plus your own facts */
@@ -244,9 +244,11 @@ function checksForPosition(p,all){
   if(p.price&&!p.price.stale){
     if(A.kind==='trade'&&p.bucket!=='core'&&+p.stop>0&&p.price.c<=+p.stop)out.push({lvl:'red',rule:'Stop',text:`Price ${px(p.price.c)} is at or below your stop ${px(+p.stop)}. Check the stop order filled.`});
     if(p.bucket!=='core'&&p.ret!=null&&p.ret<=-st.lossReview/100)out.push({lvl:'red',rule:'Loss review',text:`Down ${pct(p.ret,0)} from cost. Do a thesis check before anything else. Do not average down.`});
-    if(A.kind==='trade'&&+p.target>0&&p.price.c>=+p.target)out.push({lvl:'ok',rule:'Target',text:`At or above your target ${px(+p.target)}. Take profit as planned.`});
+    if(A.kind==='trade'&&p.bucket!=='core'){const half=p.qty<p.qty0-1e-9,tg=half&&+p.stretch>0?+p.stretch:+p.target,brk=p.acct==='ZRPL'?'Stake':'AKD',what=half?'the rest':(+p.stretch>0?'half':'all');
+      if(tg>0&&p.price.c>=tg)out.push({lvl:'ok',rule:'Target',text:`At or above your ${half?'final ':''}take-profit ${px(tg)}. In ${brk}: 1) cancel the stop order; 2) Limit SELL ${what} at ${px(tg)} or the market price if higher, Good for day.${what==='half'?` Then place a new stop for the other half (move it up to your buy price ${px(p.avg)}).`:''} If it doesn't fill, put the stop back the same evening.`});
+      else if(tg>0&&p.price.c>=tg*(1-NEAR_TP/100))out.push({lvl:'ok',rule:'Near take-profit',text:`Price ${px(p.price.c)} is within ${((tg/p.price.c-1)*100).toFixed(1)}% of your ${half?'final ':''}take-profit ${px(tg)}. ${brk} can't hold a stop and a take-profit sell together, so get ready: when it touches ${px(tg)}, cancel the stop and Limit SELL ${what} at ${px(tg)}, Good for day. Until then keep the stop in place.`});}
   }
-  if(A.kind==='trade'&&p.bucket!=='core'&&!(+p.stop>0))out.push({lvl:'red',rule:'Stop',text:'No stop recorded. Every trade needs a stop.'});
+  if(A.kind==='trade'&&p.bucket!=='core'&&!(+p.stop>0)){const pl=planFor(p.t,p.first);out.push({lvl:'red',rule:'Stop',fix:pl?'plan':'edit',text:pl?`No stop recorded. The robot's ${pl.date} order for ${p.t} was a ${pl.type||'trade'} with stop ${px(pl.stop)} and take-profit ${px(pl.target)}. Press "Use the robot's plan" on the ${A.name} page, then place that stop in ${p.acct==='ZRPL'?'Stake':'your broker'}.`:'No stop recorded. Every trade needs a stop. Add it under Records, Edit.'})}
   // pre-raise
   if(I.runwayQ!=null&&!I.profitable&&I.runwayQ<st.runwayMinQ&&A.kind==='long')out.push({lvl:'amber',rule:'Capital raise',text:`About ${I.runwayQ.toFixed(1)} quarters of cash (${I.finAsOf||'date?'}). A raise is likely soon. Hold, don't add before it.`});
   return out;
@@ -338,7 +340,7 @@ function checksForTrade(d){
     }
     // trading rules
     if(A.kind==='trade'&&d.bucket!=='core'){
-      if(!(+d.stop>0))out.push({lvl:'red',rule:'Stop',text:'Set a stop before you buy.'});
+      if(!(+d.stop>0)){const pl=planFor(d.t,d.date);out.push({lvl:'red',rule:'Stop',text:pl?`Set a stop before you buy. The robot's ${pl.date} order for ${d.t} gives stop ${px(pl.stop)}: press "Use the robot's plan" above.`:'Set a stop before you buy.'})}
       else if(+d.stop>=+d.price)out.push({lvl:'red',rule:'Stop',text:'The stop must be below the buy price.'});
       else{
         const risk=(+d.price-+d.stop)*(+d.qty||0),ac=acctChecks(d.acct,pos).find(c=>c.rule==='Risk cap');
@@ -402,7 +404,7 @@ function pgHome(){
     const A=ACCTS[a],pos=all.filter(p=>p.acct===a),v=acctValue(a,pos),cost=pos.reduce((s,p)=>s+p.cost,0),hv=pos.reduce((s,p)=>s+p.value,0);
     let flags=[];for(const p of pos){for(const c of checksForPosition(p,all)){flags.push(Object.assign({acct:a,t:p.t},c));if(c.rule==='Price'&&c.lvl==='grey')staleN++}}
     flags=flags.concat(acctChecks(a,pos).map(c=>Object.assign({acct:a},c)));
-    todo=todo.concat(flags.filter(c=>c.lvl==='red'||c.lvl==='ok'&&c.rule==='Target'));
+    todo=todo.concat(flags.filter(c=>c.lvl==='red'||c.lvl==='ok'&&(c.rule==='Target'||c.rule==='Near take-profit')));
     const red=flags.filter(c=>c.lvl==='red').length,amb=flags.filter(c=>c.lvl==='amber').length,gry=flags.filter(c=>c.lvl==='grey').length;
     totAud+=toAud(v.total,A.ccy);
     cards+=`<a href="#${a}" style="text-decoration:none;color:inherit"><div class="card acct" style="border-top-color:${A.color}">
@@ -425,6 +427,7 @@ function pgHome(){
    ${psxRobotNote(all)}
    <p class="tiny muted">${robot} · ${!D.loaded?'':D.err.length?`<span class="warn">Some robot files did not load (${esc(D.err.join('; '))}).</span>`:'Prices from '+esc(D.src||'the robot')}${staleN?` · <span class="stale">${staleN} holding${staleN>1?'s have':' has'} no fresh price, so no instruction is given for ${staleN>1?'them':'it'}.</span>`:''}</p></div>
   ${ordersCard()}
+  ${psxCard('AKD',true)}${psxCard('RDA',true)}
   <div class="grid">${cards}</div>
   <div class="card"><h3>Your edge in one line</h3><p class="small">You make money on quick dip trades (31–60 days: 79% wins) and on asymmetric rare disease picks. You lose it when a losing trade drifts into a 4–12 month hold, when you average down in weak small caps, and when you buy biotech just before a raise. The checks on this site watch for exactly those. <a href="#edge">See your numbers</a>.</p></div>`;
 }
@@ -461,7 +464,7 @@ function pgAcct(a){
     <td class="num ${p.ret>=0?'ok':'bad'}">${pct(p.ret)}</td><td class="num">${p.held}</td>
     ${A.kind==='trade'?`<td class="num">${p.stop?px(+p.stop):'–'}<div class="tiny muted">${p.target?'tgt '+px(+p.target):''}</div></td>`:''}
     <td>${flagHTML(ch,true)||'<span class="flag f-ok">OK</span>'}</td>
-    <td><a class="small" href="#trade/${a}:${encodeURIComponent(p.t)}:sell">Sell</a></td></tr>`}).join('');
+    <td><a class="small" href="#trade/${a}:${encodeURIComponent(p.t)}:sell">Sell</a>${ch.some(c=>c.fix==='plan')?`<div><button class="small" onclick="applyPlan('${a}','${esc(p.t)}')">Use the robot's plan</button></div>`:''}</td></tr>`}).join('');
   const detail=pos.map(p=>{const ch=checksForPosition(p,all).concat(ac.filter(c=>c.t===p.t)).filter(c=>c.lvl!=='ok'||c.rule==='Target');return ch.length?`<li><b>${esc(p.t)}</b>: ${ch.map(c=>`<span class="${c.lvl==='red'?'bad':c.lvl==='amber'?'warn':c.lvl==='ok'?'ok':'stale'}">${esc(c.text)}</span>`).join(' ')}</li>`:''}).join('');
   const acctLevel=ac.filter(c=>!c.t);
   const L=ledger(a),fy=L.closed.filter(c=>c.fy===fyNow),fyGain=fy.reduce((s,c)=>s+c.gain,0);
@@ -472,6 +475,7 @@ function pgAcct(a){
    <span>${fyLabel(fyNow)} realised <b class="${fyGain>=0?'ok':'bad'}">${money(fyGain,A.ccy)}</b></span>${A.market==='ASX'||dvCash?`<span>${fyLabel(fyNow)} dividends <b>${money(dvCash,A.ccy)}</b>${A.market==='ASX'?` + franking <b>${money(dvFr,A.ccy)}</b>`:''}</span>`:''}</div>
    ${acctLevel.length?`<div style="margin-top:8px">${flagHTML(acctLevel)}</div>`:''}</div>
   <div class="card"><h3>Holdings</h3>${pos.length?`<div class="scroll"><table><thead><tr><th>Share</th><th>Type</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">Price</th><th class="num">Value</th><th class="num">On cost</th><th class="num">Days</th>${A.kind==='trade'?'<th class="num">Stop</th>':''}<th>Checks</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="small">No holdings recorded in ${A.name}. <a href="#trade/${a}">Record a buy</a>.</p>`}</div>
+  ${a==='RDA'||a==='AKD'?psxCard(a):''}
   ${a==='ZRPL'?ordersCard()+disciplineCard(pos)+`<div class="grid">${routineCard()}${stakeCard()}</div>`+backtestCard():''}
   ${detail?`<div class="card"><h3>What the rules say</h3><ul class="small">${detail}</ul></div>`:''}
   <div class="card"><div class="row"><h3 style="margin:0">Closed trades</h3><span class="sp"></span><a class="small" href="#records/${a}">All records for ${A.name} →</a></div>${closedTable(L.closed.slice(-15).reverse(),A.ccy)}</div>`;
@@ -504,6 +508,7 @@ function pgTrade(arg){
     <div class="w-trade"><label>Final take-profit (rest)</label><input id="f-stretch" type="number" step="any" value="${esc(pre.stretch||'')}"></div>
     <div class="w-trade"><label>Time limit</label><input id="f-timeStop" type="date" value="${esc(pre.timeStop||'')}"></div>
     <div class="w-trade"><label>&nbsp;</label><button type="button" class="sec" onclick="fillFromRules()">Fill from the rules</button></div>
+    <div class="wide w-plan" id="w-plan" style="display:none"></div>
     <div class="wide w-div" style="display:none"><label>Dividend screen (from the latest annual report)</label>
       <div class="form"><input id="f-npm" type="number" step="any" placeholder="Net profit margin %"><input id="f-debtPct" type="number" step="any" placeholder="Debt % of assets"><input id="f-pe" type="number" step="any" placeholder="PE now"><input id="f-avgPE" type="number" step="any" placeholder="Average PE"></div></div>
     <div class="wide w-gate" style="display:none"><label>Adding below your cost: all three must be true</label>
@@ -536,7 +541,12 @@ function tradeLive(){
   const ch=(d.t&&+d.qty&&+d.price)?checksForTrade(d).sort((x,y)=>order[x.lvl]-order[y.lvl]):[];
   $('#f-checks').innerHTML=(pr?`<p class="tiny muted">Last price ${px(pr.c)} on ${esc(pr.d)} (${esc(pr.src)})${pr.stale?' <span class="stale">– old</span>':''}</p>`:'')+(ch.length?`<ul style="padding-left:16px;margin:0">${ch.map(c=>`<li style="margin:4px 0"><span class="flag f-${c.lvl}">${esc(c.rule)}</span> ${esc(c.text)}</li>`).join('')}</ul>`:(d.t&&+d.qty&&+d.price?'<span class="ok">No rule problems found.</span>':d.t?'Add shares and price to run the checks.':'Fill in the trade to see the checks.'));
   $('#f-override').style.display=ch.some(c=>c.lvl==='red')?'':'none';
+  const pl=buy&&A.kind==='trade'&&d.t?planFor(d.t,d.date):null,wp=$('#w-plan');
+  if(wp){wp.style.display=pl?'':'none';if(pl)wp.innerHTML=`<div class="note small" style="padding:8px;border-radius:6px;background:var(--greenbg)">Robot's ${esc(pl.date)} order for <b>${esc(d.t)}</b>: ${esc(pl.type==='dip'?'Dip buy':'Swing trade, '+(pl.type||'pullback'))}, limit ${px(pl.limit)}, stop ${px(pl.stop)}, take-profit ${px(pl.target)}${pl.stretch?' then '+px(pl.stretch):''}. <button type="button" class="sec" onclick="usePlanInForm()">Use the robot's plan</button><div class="tiny" style="margin-top:4px">${esc(STAKE_TP(pl.stop,pl.target))}</div></div>`}
 }
+function usePlanInForm(){const d=readDraft(),pl=planFor(d.t,d.date);if(!pl)return;const f=planFields(pl,d.date);
+  const sel=$('#f-bucket');sel.dataset.pre=f.bucket;sel.value=f.bucket;$('#f-setup').value=f.setup;$('#f-stop').value=f.stop;$('#f-target').value=f.target;$('#f-stretch').value=f.stretch;$('#f-timeStop').value=f.timeStop;
+  if(!$('#f-why').value.trim())$('#f-why').value=`Robot ${pl.type||''} order ${pl.date}${pl.why?': '+pl.why:''}`;tradeLive()}
 function fillFromRules(){const d=readDraft(),p=+d.price,st=+d.stop;if(!(p>0))return alert('Enter the price first.');
   const s=+d.stop>0?st:null,dt=pd(d.date)||TODAY,rn=x=>Math.round(x*(x>=2?100:1000))/(x>=2?100:1000);
   if(d.bucket==='dip'){const stop=s||rn(p*(1-0.08));const R1=p-stop;$('#f-stop').value=stop;$('#f-target').value=rn(Math.max(p*1.05,p+R1));$('#f-stretch').value=rn(Math.max(p*1.10,p+2*R1));$('#f-timeStop').value=iso(addBizDays(dt,20));
@@ -570,7 +580,8 @@ async function pdfFiles(files){const f=files&&files[0];if(!f)return;$('#pdf-msg'
   try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let txt=[];
     for(let i=1;i<=Math.min(3,doc.numPages);i++){const tc=await(await doc.getPage(i)).getTextContent();txt.push(tc.items.map(x=>x.str).join('\n'))}
     const r=parseStake(txt.join('\n'),f.name);DRAFT_PDF=Object.assign(r,{acct:'ZRPL',source:'Stake confirmation '+(r.conf||'')+' ('+f.name+')',why:''});
-    const miss=['side','date','t','qty','price'].filter(k=>r[k]==null);route();$('#pdf-msg').textContent=miss.length?'Could not read: '+miss.join(', ')+'. Fill those in by hand.':'Read from the PDF. Check the figures, add the type, stop and why, then save.';
+    const pl=r.side==='buy'&&r.t?planFor(r.t,r.date):null;if(pl)Object.assign(DRAFT_PDF,planFields(pl,r.date),{why:`Robot ${pl.type||''} order ${pl.date}${pl.why?': '+pl.why:''}`});
+    const miss=['side','date','t','qty','price'].filter(k=>r[k]==null);route();$('#pdf-msg').textContent=miss.length?'Could not read: '+miss.join(', ')+'. Fill those in by hand.':pl?`Read from the PDF, and the type, stop, take-profit and time limit come from the robot's ${pl.date} ${r.t} order. Check them, then save.`:'Read from the PDF. Check the figures, add the type, stop and why, then save.';
   }catch(e){$('#pdf-msg').textContent='Could not read this PDF: '+e.message}}
 function pdfDrop(ev){ev.preventDefault();ev.currentTarget.classList.remove('over');pdfFiles([...ev.dataTransfer.files].filter(f=>/pdf$/i.test(f.name)))}
 function parseStake(text,fname){
@@ -662,13 +673,13 @@ function pgCompany(k){
    <div><label>Animal</label><select id="c-animal"><option value="">${I.animal&&!f.animal?'(site: '+esc(ANIMALS[I.animal]||I.animal)+')':'not set'}</option>${Object.entries(ANIMALS).map(([a,l])=>`<option value="${a}" ${f.animal===a?'selected':''}>${l}</option>`).join('')}</select></div>
    ${inp('sector','Sector',f.sector,I.sector)}
    <div><label>&nbsp;</label><div class="check"><input type="checkbox" id="c-health" ${f.health||I.health?'checked':''}><span>Health care</span></div>${m==='PSX'?`<div class="check"><input type="checkbox" id="c-kse100" ${f.kse100?'checked':''}><span>In the KSE-100</span></div>`:''}</div>
-   ${inp('npm','Net profit margin %',f.npm)}${inp('debtPct','Debt % of assets',f.debtPct)}${inp('pe','PE now',f.pe)}${inp('avgPE','Average PE',f.avgPE)}
+   ${inp('npm','Net profit margin %',f.npm)}${inp('debtPct','Debt % of assets',f.debtPct)}${inp('pe','PE now',f.pe)}${inp('avgPE','Average PE',f.avgPE)}${inp('eps','Earnings per share (last 12 months)',f.eps,m==='PSX'?'Rs, from the latest results':'')}
    ${inp('cash','Cash (millions)',f.cash,I.cash!=null&&f.cash==null?I.cash:'')}${inp('burnQ','Burn per quarter (millions)',f.burnQ,I.burnQ!=null&&f.burnQ==null?r2(I.burnQ):'')}${inp('finAsOf','Figures as at',f.finAsOf,'YYYY-MM-DD')}<div class="wide"><label>Research on file</label><textarea id="c-research">${esc(f.research||'')}</textarea></div></div>
    <div class="row" style="margin-top:8px"><button onclick="coSave('${esc(m)}','${esc(t)}')">Save facts</button><span class="tiny muted">The full quarterly tracker (staff costs, raise timing, path to profit) comes in step 3.</span></div></div>`;
 }
 function coSave(m,t){const k=keyOf(m,t),f={};const g=id=>{const e=$('#c-'+id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
   for(const id of ['name','animal','sector','finAsOf','research'])if(g(id))f[id]=g(id);
-  for(const id of ['npm','debtPct','pe','avgPE','cash','burnQ'])if(g(id)!==''&&!isNaN(+g(id)))f[id]=+g(id);
+  for(const id of ['npm','debtPct','pe','avgPE','eps','cash','burnQ'])if(g(id)!==''&&!isNaN(+g(id)))f[id]=+g(id);
   if(g('health'))f.health=true;if(g('kse100'))f.kse100=true;
   S.facts[k]=f;save();route()}
 
@@ -847,7 +858,8 @@ function ordersCard(){
   const L=[];
   for(const o of (P.orders||[])){if(!o||!o.t)continue;L.push({t:o.t,act:o.act||'',text:[o.limit?`limit ${px(o.limit)}`:'',o.qty?`${o.qty} shares`:'',o.stop?`stop ${px(o.stop)}`:'',o.target?`take-profit ${px(o.target)}`:''].filter(Boolean).join(', '),note:o.note||'',buy:/buy/i.test(o.act||'')&&!/skip|expired/i.test(o.act||'')?{limit:o.limit,qty:o.qty,stop:o.stop,target:o.target||o.tp,stretch:o.tp2,type:o.type||o.kind}:null})}
   for(const it of (P.items||[])){if(it.kind==='buy'&&it.plan&&!L.some(x=>x.t===it.t)){const q=it.plan;L.push({t:it.t,act:'buy setup',text:`${it.type||''}: limit ${px(q.limit)} (don't chase above ${px(q.chase)}), ${q.shares} shares, stop ${px(q.stop)}, take-profit ${px(q.tp)}${q.tp2?' then '+px(q.tp2):''}`,note:it.why||'',buy:{limit:q.limit,qty:q.shares,stop:q.stop,target:q.tp,stretch:q.tp2,type:it.type}})}}
-  const rows=L.map(o=>`<li><b>${esc(o.t)}</b> <span class="flag ${/buy/i.test(o.act)?'f-ok':/sell/i.test(o.act)?'f-red':'f-grey'}">${esc(o.act.toUpperCase())}</span> ${esc(o.text)}${o.note?`<div class="tiny muted">${esc(o.note)}</div>`:''}${o.buy?` <a class="small" href="#" onclick='return orderToTrade(${esc(JSON.stringify(Object.assign({t:o.t},o.buy)))})'>Record this buy when it fills →</a>`:''}</li>`).join('');
+  const heldZ=new Set(positions('ZRPL').map(p=>p.t));for(const o of L)if(o.buy&&heldZ.has(o.t)){o.act='bought';o.note=(o.note?o.note+' ':'')+'You hold it now. If its stop is missing, press "Use the robot\'s plan" on the ZRPL page.';o.buy=null}
+  const rows=L.map(o=>`<li><b>${esc(o.t)}</b> <span class="flag ${o.act==='bought'?'f-grey':/buy/i.test(o.act)?'f-ok':/sell/i.test(o.act)?'f-red':'f-grey'}">${esc(o.act.toUpperCase())}</span> ${esc(o.text)}${o.note?`<div class="tiny muted">${esc(o.note)}</div>`:''}${o.buy&&+o.buy.stop>0&&+o.buy.target>0?`<div class="tiny">${esc(STAKE_TP(+o.buy.stop,+o.buy.target))}</div>`:''}${o.buy?` <a class="small" href="#" onclick='return orderToTrade(${esc(JSON.stringify(Object.assign({t:o.t},o.buy)))})'>Record this buy when it fills →</a>`:''}</li>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">ZRPL morning orders</h2><span class="sp"></span><span class="tiny muted">${esc(P.at||P.date||'')}${fresh?'':' · <span class="stale">not today\'s</span>'}</span></div>
    ${rows?`<ul class="todo">${rows}</ul>`:`<p class="small">${esc(P.note||'No orders. Nothing to do in Stake.')}</p>`}
    <p class="tiny muted">Place BUY orders in Stake as limit orders, Good for day. When a buy fills, place the stop order (GTC 30 days) between patients. ${S.meta.watchDirty?'<b class="warn">Your latest ZRPL trades are not saved for the email yet.</b>':''}</p></div>`}
@@ -890,7 +902,7 @@ function backtestCard(){const link='https://github.com/Zeeshan-rahim/biotech-rad
    :`<p class="small">Not run yet. On GitHub: Actions, "Backtest rules (one-off)", Run workflow. The results email comes as a GitHub issue. Edge test: the average R's 95% range must stay above zero. Don't tune settings to it.</p>`}</div>`}
 function stakeCard(){return `<div class="card"><h3>Stake reminders</h3><ul class="small">
   <li>Fees: A$3 per trade up to A$30k, 0.01% above.</li><li>Orders placed 4:21pm to 7:00am go into the 7am pre-open queue. Amending an order loses its place.</li>
-  <li>You can't hold a stop and a take-profit on the same shares: split the parcel to sell half.</li><li>Good Till Cancelled lasts 30 or 90 days: renew stops before they lapse (TTX's 90-day stop needs renewing).</li>
+  <li>You can't hold a stop and a take-profit on the same shares. Keep the stop as the standing order. When the app (Home, "Near take-profit") says the price is within ${NEAR_TP}% of the take-profit, cancel the stop and Limit SELL at the take-profit, Good for day. If it doesn't fill, put the stop back that evening.</li><li>Good Till Cancelled lasts 30 or 90 days: renew stops before they lapse (TTX's 90-day stop needs renewing).</li>
   <li>When a stop triggers, Stake places a limit slightly below it (0.75% below for A$5 to A$15 shares), which expires at the end of that day.</li>
   <li>ZRPL gets no CGT discount. Ask the accountant about trader status.</li></ul></div>`}
 
@@ -1201,6 +1213,79 @@ function insSet(k,x,v){const f=S.facts[k]=S.facts[k]||{};f.est=f.est||{};if(v===
 function insTrack(t){const k=keyOf('ASX',t);S.qtr[k]=Object.assign({rows:[]},S.qtr[k]||{},{tracked:true});const f=S.facts[k]=S.facts[k]||{};if(!f.animal)f.animal='insect';save();route()}
 
 /* ---------------- start */
+
+/* ---------------- v10: the robot's order plans, remembered for 10 days, so a buy recorded later still gets its stop */
+function rememberPlans(){const P=D.preopen;if(!P||!P.date)return;const M=S.meta.plans=S.meta.plans||{};let ch=false;
+  const add=(t,pl)=>{t=String(t||'').toUpperCase();if(!t||!(+pl.stop>0))return;const k=t+'|'+P.date;if(!M[k]){M[k]=Object.assign({t,date:P.date},pl);ch=true}};
+  for(const o of (P.orders||[])){if(o&&o.t&&/buy/i.test(o.act||'')&&!/skip|expired/i.test(o.act||''))add(o.t,{type:String(o.type||o.kind||'').toLowerCase(),limit:+o.limit||null,stop:+o.stop||null,target:+(o.target||o.tp)||null,stretch:+o.tp2||null,why:o.note||''})}
+  for(const it of (P.items||[])){if(it.kind==='buy'&&it.plan){const q=it.plan;add(it.t,{type:String(it.type||'').toLowerCase(),limit:+q.limit||null,stop:+q.stop||null,target:+q.tp||null,stretch:+q.tp2||null,why:it.why||''})}}
+  const cut=iso(new Date(TODAY.getTime()-21*864e5));for(const k of Object.keys(M))if(M[k].date<cut){delete M[k];ch=true}
+  if(ch)LS.set(KEY,S)}
+function planFor(t,date){t=String(t||'').toUpperCase();const M=S.meta.plans||{},on=date||TODAY_ISO,from=iso(new Date((pd(on)||TODAY).getTime()-10*864e5));
+  const L=Object.values(M).filter(p=>p.t===t&&p.date<=on&&p.date>=from).sort((a,b)=>b.date.localeCompare(a.date));return L[0]||null}
+function planFields(pl,date){const dt=pd(date)||TODAY,dip=pl.type==='dip';
+  return {bucket:dip?'dip':'swing',setup:pl.type==='breakout'?'breakout':'pullback',stop:pl.stop||'',target:pl.target||'',stretch:pl.stretch||'',timeStop:pl.type==='breakout'?'':iso(addBizDays(dt,dip?20:15))}}
+function applyPlan(a,t){const buys=S.trades.filter(x=>x.acct===a&&x.t===t&&x.side==='buy'&&!(+x.stop>0));if(!buys.length)return;
+  const first=buys.map(x=>x.date).sort()[0],pl=planFor(t,first);if(!pl)return alert('No robot order found for '+t+' in the 10 days before you bought it.');
+  const f=planFields(pl,first);
+  if(!confirm(`${t}: set it to the robot's ${pl.date} plan?\n\nType: ${BUCKET[f.bucket]}${f.bucket==='swing'?' ('+f.setup+')':''}\nStop: ${px(+f.stop)}\nTake-profit (half): ${f.target?px(+f.target):'–'}${f.stretch?'\nFinal take-profit: '+px(+f.stretch):''}${f.timeStop?'\nTime limit: '+f.timeStop:''}\n\nThen place the stop order in ${a==='ZRPL'?'Stake':'your broker'} (GTC).`))return;
+  for(const x of buys){x.bucket=f.bucket;x.setup=f.bucket==='dip'?'dip':f.setup;x.stop=+f.stop;if(f.target)x.target=+f.target;if(f.stretch)x.stretch=+f.stretch;if(f.timeStop)x.timeStop=f.timeStop;x.fixed=(x.fixed||'')+`robot plan ${pl.date} applied ${TODAY_ISO}; `}
+  if(a==='ZRPL')S.meta.watchDirty=true;save();route()}
+
+/* ---------------- v10: RDA and AKD buy and sell signals */
+const NEAR_TP=2;   // % below the take-profit at which the app tells you to get ready to swap the stop for a sell
+const STAKE_TP=(stop,tp,brk)=>`In ${brk||'Stake'}: once it fills, the only standing order is the stop at ${px(stop)} (Good till cancelled). ${brk||'Stake'} can't hold a take-profit sell as well, so this app alerts you when the price gets within ${NEAR_TP}% of ${px(tp)}; then cancel the stop and Limit SELL at ${px(tp)}, Good for day. If it doesn't fill, put the stop back that evening.`;
+const AKD_RISK={dip:1.6,pullback:1.0};   // % of AKD capital lost if the stop is hit (the same share of capital as ZRPL: A$800 of A$50k, A$500 of A$50k)
+function psxList(){const s=new Set([...((D.psx&&D.psx.companies)||[]).map(c=>c.ticker),...((D.psx&&D.psx.extra)||[])].map(x=>String(x).toUpperCase()));
+  for(const p of positions())if(p.market==='PSX')s.add(String(p.t).toUpperCase());return [...s].sort()}
+function psxPE(t){const pr=priceOf('PSX',t),f=S.facts[keyOf('PSX',t)]||{},rp=D.psxp&&D.psxp.prices&&D.psxp.prices[t];
+  if(+f.eps>0&&pr)return {pe:pr.c/+f.eps,src:'price ÷ your EPS',eps:+f.eps};
+  if(rp&&+rp.pe>0)return {pe:+rp.pe,src:'PSX page (TTM)',eps:pr?pr.c/+rp.pe:null};
+  if(+f.pe>0)return {pe:+f.pe,src:'your PE',eps:null};return null}
+function rdaSignals(){const st=S.set,all=positions(),buy=[],sell=[],near=[],need=[];
+  for(const t of psxList()){const k=keyOf('PSX',t),f=S.facts[k]||{},I=info('PSX',t),pr=priceOf('PSX',t),held=all.find(p=>p.acct==='RDA'&&p.t===t),else_=all.find(p=>p.acct!=='RDA'&&p.market==='PSX'&&p.t===t);
+    if(I.animal==='snake'){if(held)sell.push({t,lvl:'red',text:`${t} is set as a Snake. Snakes don't belong in RDA: plan the exit.`});continue}
+    const q=psxPE(t),miss=[];if(f.npm==null)miss.push('net profit margin');if(f.debtPct==null)miss.push('debt % of assets');if(!q)miss.push('EPS (or PE)');if(f.avgPE==null)miss.push('average PE');
+    if(miss.length){need.push({t,miss});continue}
+    const okN=f.npm>=st.npmMin,okD=f.debtPct<st.debtMax,buyPE=f.avgPE*(1-st.peDiscount/100),eps=q.eps,buyPx=eps?buyPE*eps:null;
+    if(held&&(!okN||!okD)){sell.push({t,lvl:'amber',text:`${t} no longer passes the dividend screen (${!okN?`margin ${f.npm}% under ${st.npmMin}%`:''}${!okN&&!okD?', ':''}${!okD?`debt ${f.debtPct}% over ${st.debtMax}%`:''}). Re-check the latest results; sell if the thesis is broken.`});continue}
+    if(held&&q.pe>=f.avgPE*1.3)sell.push({t,lvl:'amber',text:`${t} PE ${q.pe.toFixed(1)} is 30% or more above its average ${f.avgPE}. Rich: hold for the dividend, don't add. Trimming is your call.`});
+    if(!okN||!okD)continue;
+    if(!pr||pr.stale){if(q.pe<=buyPE)near.push({t,text:`Would be a buy at PE ${q.pe.toFixed(1)}, but there is no fresh price. Check the price first.`});continue}
+    const row={t,name:I.name,price:pr.c,pe:q.pe,src:q.src,buyPE,buyPx,avgPE:f.avgPE,npm:f.npm,debt:f.debtPct,held:!!held,elsewhere:else_?ACCTS[else_.acct].name:''};
+    if(q.pe<=buyPE)buy.push(row);else if(q.pe<=buyPE*1.1)near.push(Object.assign(row,{text:`PE ${q.pe.toFixed(1)}, buy at ${buyPE.toFixed(1)} or less${buyPx?` (about Rs ${px(buyPx)})`:''}.`}))}
+  return {buy,sell,near,need}}
+function akdSignals(){const G=D.psxs,all=positions(),pos=all.filter(p=>p.acct==='AKD'),buy=[],sell=[];
+  const capPkr=capRisk('AKD');
+  for(const b of (G&&G.akd)||[]){const held=pos.find(p=>p.t===b.t),other=all.find(p=>p.acct!=='AKD'&&p.market==='PSX'&&p.t===b.t);if(held)continue;
+    const risk=capPkr*(AKD_RISK[b.type]||1)/100*(G.marketUp===false?.5:1),per=b.limit-b.stop,sh=per>0?Math.floor(Math.min(risk/per,capPkr*.4/b.limit)):0,f=S.facts[keyOf('PSX',b.t)]||{};
+    buy.push(Object.assign({},b,{shares:sh,value:sh*b.limit,atRisk:sh*per,other:other?ACCTS[other.acct].name:'',kse:!!f.kse100}))}
+  for(const p of pos){for(const c of checksForPosition(p,all)){if(['Stop','Target','Time stop','Loss review'].includes(c.rule)&&c.lvl!=='amber')sell.push({t:p.t,lvl:c.lvl,rule:c.rule,text:c.text})}}
+  return {buy,sell,watch:(G&&G.watch)||[]}}
+function psxCard(a,home){
+  if(!D.loaded)return '';const A=ACCTS[a],P=D.psxp,G=D.psxs;
+  const pxNote=!P?'The robot has no PSX prices yet.':`PSX prices: ${P.got} of ${P.of} on the last run (${esc(String(P.updated||'').replace('T',' ').slice(0,16))} Karachi time).${P.got===0?' <span class="warn">PSX did not answer the robot on that run, so the last prices are kept.</span>':''}`;
+  if(a==='AKD'){const s=akdSignals(),open=positions('AKD').length;
+    if(home&&!s.buy.length&&!s.sell.length)return '';
+    const why=!G?'The AKD signal file is not on the site yet (upload the version 10 robot scripts and run "psx" once).':
+      G.ready===0?`No buy signals yet: the dip and pullback rules need at least ${G.minBars} days of daily prices, and the robot has ${Math.max(0,...Object.values((P&&P.prices)||{}).map(x=>(x.history||[]).length))} so far. It is reading the past year from PSX, 8 companies per run, so this should fill within a day or two.`:
+      `No AKD buy signal today. The robot checked ${G.ready} PSX companies for a dip (fell 8% in 5 days, then an up day) or a pullback in an uptrend.`;
+    return `<div class="card" style="border-left:4px solid ${A.color}"><div class="row"><h2 style="margin:0">AKD signals</h2><span class="sp"></span><span class="tiny muted">${G?esc(String(G.updated||'').replace('T',' ').slice(0,16))+' Karachi':''}</span></div>
+     ${s.sell.length?`<h3 style="margin:8px 0 4px">Sell or act</h3><ul class="todo">${s.sell.map(x=>`<li><span class="flag f-${x.lvl}">${esc(x.t)}</span> <b>${esc(x.rule)}:</b> ${esc(x.text)} <a class="small" href="#trade/AKD:${encodeURIComponent(x.t)}:sell">Sell</a></li>`).join('')}</ul>`:open?'<p class="small">Your AKD holdings need nothing today.</p>':''}
+     ${s.buy.length?`<h3 style="margin:8px 0 4px">Buy</h3><ul class="todo">${s.buy.map(b=>`<li><b>${esc(b.t)}</b> <span class="flag f-ok">BUY ${esc(b.type.toUpperCase())}</span> limit Rs ${px(b.limit)}, ${b.shares.toLocaleString()} shares (${money(b.value,'PKR')}), stop Rs ${px(b.stop)}, take-profit Rs ${px(b.target)}${b.stretch?` then Rs ${px(b.stretch)}`:''}, out within ${b.days} trading days.
+        <div class="tiny muted">${esc(b.why)} Loses about ${money(b.atRisk,'PKR')} if stopped. ${esc(STAKE_TP(b.stop,b.target,'AKD').replace("AKD can't hold a take-profit sell as well, so","If AKD can't hold a take-profit sell as well,"))}${b.kse?'':' Check it is in the KSE-100 (tick it in the company facts).'}${b.other?` <b class="warn">Already held in ${esc(b.other)}.</b>`:''}${b.shares<1?' <b class="warn">Your AKD capital is too small for one share at this risk: raise it in Rules & settings or skip.</b>':''}</div>
+        <a class="small" href="#" onclick='return psxToTrade(${esc(JSON.stringify({t:b.t,type:b.type,limit:b.limit,stop:b.stop,target:b.target,stretch:b.stretch,shares:b.shares,days:b.days,why:b.why}))})'>Record this buy when it fills →</a></li>`).join('')}</ul>`:`<p class="small">${why}</p>`}
+     ${!home&&s.watch.length?`<p class="tiny muted">Watching: ${s.watch.map(w=>esc(w.t+': '+w.why)).join(' · ')}</p>`:''}
+     <p class="tiny muted">${pxNote} Same rules as ZRPL: dip stop 5 to 12% below, take half at +5% (or 1R), the rest at +10% (or 2R), out after 20 trading days; pullback stop 2 x the daily move, target 2R, 15 days. Sized so a stop-out loses ${AKD_RISK.dip}% (dip) or ${AKD_RISK.pullback}% (pullback) of your AKD capital of ${money(capRisk('AKD'),'PKR')}${G&&G.marketUp===false?', halved because most PSX shares are under their 200-day average':''}. Place it in AKD as a limit order for the day.</p></div>`}
+  const s=rdaSignals();
+  if(home&&!s.buy.length&&!s.sell.length)return '';
+  return `<div class="card" style="border-left:4px solid ${A.color}"><h2 style="margin:0 0 6px">RDA signals</h2>
+   ${s.sell.length?`<h3 style="margin:8px 0 4px">Sell or review</h3><ul class="todo">${s.sell.map(x=>`<li><span class="flag f-${x.lvl}">${esc(x.t)}</span> ${esc(x.text)}</li>`).join('')}</ul>`:''}
+   ${s.buy.length?`<h3 style="margin:8px 0 4px">Buy (dividend payers that pass all three tests)</h3><ul class="todo">${s.buy.map(b=>`<li><b>${esc(b.t)}</b> <span class="flag f-ok">BUY</span> Rs ${px(b.price)} is in the buy zone${b.buyPx?` (buy up to Rs ${px(b.buyPx)})`:''}. PE ${b.pe.toFixed(1)} (${esc(b.src)}) vs average ${b.avgPE}, margin ${b.npm}%, debt ${b.debt}% of assets.${b.held?' You already hold it: adding is fine if it stays under the 18% cap.':''}${b.elsewhere?` <b class="warn">Held in ${esc(b.elsewhere)}.</b>`:''} <a class="small" href="#trade/RDA:${encodeURIComponent(b.t)}">Record a buy →</a></li>`).join('')}</ul>`:'<p class="small">No RDA buy signal today.</p>'}
+   ${!home&&s.near.length?`<p class="small"><b>Close to the buy zone:</b> ${s.near.map(n=>esc(n.t+': '+n.text)).join(' · ')}</p>`:''}
+   ${!home&&s.need.length?`<p class="small"><b>${s.need.length} PSX companies can't be screened yet</b> because their facts are missing. Open each one and fill in the blanks from its latest annual report (the PE comes from the PSX page or your EPS; the average PE is your own 5-year figure): ${s.need.map(n=>`<a href="#co/PSX:${esc(n.t)}" title="Missing: ${esc(n.miss.join(', '))}">${esc(n.t)}</a>`).join(', ')}.</p>`:''}
+   <p class="tiny muted">${pxNote} RDA rules: net profit margin ${S.set.npmMin}% or more, debt under ${S.set.debtMax}% of assets, PE at least ${S.set.peDiscount}% under its average. Growth companies in RDA have no price signal: watch their results and filings.</p></div>`}
+function psxToTrade(o){DRAFT_PDF={acct:'AKD',t:o.t,side:'buy',date:TODAY_ISO,qty:o.shares||'',price:o.limit||'',stop:o.stop||'',target:o.target||'',stretch:o.stretch||'',bucket:o.type==='dip'?'dip':'swing',setup:'pullback',timeStop:iso(addBizDays(TODAY,o.days||20)),source:'robot AKD signal',why:o.why||''};location.hash='#trade/AKD';route();return false}
 $('#vbadge').textContent='Version '+VERSION;renderSaveBar();route();
 Promise.all([loadData().then(()=>loadBacktest()),loadFx()]).then(route);
 </script>
