@@ -579,6 +579,16 @@
  ],
  "LTP": [
   {
+   "id": "2924-03177896-3A709641",
+   "at": "2026-12-22T18:52:03+11:00",
+   "date": "2026-12-22",
+   "headline": "Application for quotation of securities - LTP",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177896-3A709641?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "LTP"
+  },
+  {
    "id": "2924-03173963-3A708866",
    "at": "2026-12-11T18:39:01+11:00",
    "date": "2026-12-11",
@@ -1218,6 +1228,26 @@
   }
  ],
  "VNT": [
+  {
+   "id": "2924-03177935-2A1718513",
+   "at": "2026-12-22T19:35:08+11:00",
+   "date": "2026-12-22",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177935-2A1718513?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "3080KB",
+   "ticker": "VNT"
+  },
+  {
+   "id": "2924-03177902-2A1718502",
+   "at": "2026-12-22T19:02:43+11:00",
+   "date": "2026-12-22",
+   "headline": "Ceasing to be a substantial holder from MQG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177902-2A1718502?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "3526KB",
+   "ticker": "VNT"
+  },
   {
    "id": "2924-03176657-2A1717884",
    "at": "2026-12-18T18:20:58+11:00",
@@ -2494,6 +2524,16 @@
   }
  ],
  "PMV": [
+  {
+   "id": "2924-03177842-3A709635",
+   "at": "2026-12-22T16:51:33+11:00",
+   "date": "2026-12-22",
+   "headline": "Update - Notification of buy-back - PMV",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177842-3A709635?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "11KB",
+   "ticker": "PMV"
+  },
   {
    "id": "2924-03173832-3A708837",
    "at": "2026-12-11T15:38:36+11:00",
