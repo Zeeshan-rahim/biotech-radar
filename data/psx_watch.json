@@ -1,0 +1,82 @@
+{
+ "updated": "2026-12-23",
+ "note": "AKD stops and targets (prices and dates only, no share counts) and the RDA screen facts, for the PSX email.",
+ "akd": [
+  {
+   "t": "EFERT",
+   "status": "held",
+   "entry": 226.16,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "LUCK",
+   "status": "held",
+   "entry": 458.97,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "MEBL",
+   "status": "held",
+   "entry": 486.23,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "MARI",
+   "status": "held",
+   "entry": 673.09,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "PSX",
+   "status": "held",
+   "entry": 41.52,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "NCPL",
+   "status": "held",
+   "entry": 81.68,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  },
+  {
+   "t": "SYS",
+   "status": "held",
+   "entry": 148.85,
+   "stop": null,
+   "target": null,
+   "timeStop": null,
+   "half": false,
+   "kind": "swing"
+  }
+ ],
+ "screen": {},
+ "rules": {
+  "npmMin": 18,
+  "debtMax": 75,
+  "peDiscount": 30
+ }
+}
