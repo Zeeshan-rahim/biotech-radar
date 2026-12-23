@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-12-23T02:03+11:00",
+ "lastRun": "2026-12-23T14:03+11:00",
  "errors": [],
  "notes": [],
  "sources": {
@@ -103,8 +103,8 @@
    "price": "Yahoo Finance"
   }
  },
- "newAnnouncements": 4,
- "newProposals": 0,
- "pendingProposals": 1,
- "alerts": 0
+ "newAnnouncements": 3,
+ "newProposals": 1,
+ "pendingProposals": 2,
+ "alerts": 2
 }

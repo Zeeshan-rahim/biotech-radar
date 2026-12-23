@@ -1229,6 +1229,16 @@
  ],
  "VNT": [
   {
+   "id": "2924-03177964-2A1718536",
+   "at": "2026-12-23T08:17:20+11:00",
+   "date": "2026-12-23",
+   "headline": "Ventia secures BlueScope maintenance contract extension",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177964-2A1718536?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "111KB",
+   "ticker": "VNT"
+  },
+  {
    "id": "2924-03177935-2A1718513",
    "at": "2026-12-22T19:35:08+11:00",
    "date": "2026-12-22",
@@ -2194,6 +2204,26 @@
   }
  ],
  "CUV": [
+  {
+   "id": "2924-03178136-3A709694",
+   "at": "2026-12-23T09:49:10+11:00",
+   "date": "2026-12-23",
+   "headline": "Section 708A Cleansing Statement",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178136-3A709694?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "90KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03178135-3A709693",
+   "at": "2026-12-23T09:47:00+11:00",
+   "date": "2026-12-23",
+   "headline": "Application for quotation of securities - CUV",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178135-3A709693?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "14KB",
+   "ticker": "CUV"
+  },
   {
    "id": "2924-03177382-3A709537",
    "at": "2026-12-21T19:36:23+11:00",

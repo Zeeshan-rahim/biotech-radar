@@ -72,9 +72,25 @@
   "ann:2924-03177004-2A1718063": 1,
   "zone:REA": "Sell",
   "robot:2026-12-21": 1,
-  "swingscan:2026-12-21": 1
+  "swingscan:2026-12-21": 1,
+  "ann:2924-03177964-2A1718536": 1
  },
  "log": [
+  {
+   "at": "2026-12-23T13:58+11:00",
+   "items": [
+    {
+     "key": "ann:2924-03177964-2A1718536",
+     "text": "**VNT** price-sensitive: Ventia secures BlueScope maintenance contract extension (2026-12-23). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177964-2A1718536?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "1 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-21T19:29+11:00",
    "items": [
