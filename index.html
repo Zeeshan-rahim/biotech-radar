@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Zoo Investing (v10)</title>
+<title>Zoo Investing (v11)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--red:#c62828;--redbg:#fdecea;--amber:#9a6200;--amberbg:#fff4d6;--green:#1b7f3b;--greenbg:#e6f4ea;--blue:#1f5fbf;--grey:#8a919c}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
 </head>
 <body>
 <header>
-  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 10</span>
+  <h1>Zoo Investing</h1><span class="badge" id="vbadge">Version 11</span>
   <nav id="nav"></nav>
   <div id="savebar"></div>
 </header>
@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);f
    - Prices: the GitHub robot's public data files (ASX). PSX prices from the robot (psx_prices.json, after the Karachi close), typed prices as fallback.
    - Rules: the rulebook agreed in step 1, checked on every holding and on every trade before it is saved.
    ===================================================================== */
-const VERSION='10';
+const VERSION='11';
 const SITE='https://zeeshan-rahim.github.io/biotech-radar/';
 const KEY='zi.v1';
 const ACCTS={
@@ -568,7 +568,7 @@ function tradeSave(){
   if(d.side==='buy'){t.bucket=d.bucket;if(+d.stop)t.stop=+d.stop;if(+d.target)t.target=+d.target;if(+d.stretch)t.stretch=+d.stretch;if(d.timeStop)t.timeStop=d.timeStop;if(A.kind==='trade')t.setup=d.bucket==='dip'?'dip':d.setup;
     if(d.bucket==='dividend'){const f=pickNum(d,['npm','debtPct','pe','avgPE']);if(Object.keys(f).length){const k=keyOf(A.market,d.t);S.facts[k]=Object.assign(S.facts[k]||{},f)}}}
   if(S.trades.some(x=>x.id===t.id))return alert('This trade is already recorded.');
-  S.trades.push(t);if(d.acct==='ZRPL')S.meta.watchDirty=true;save();DRAFT_PDF=null;location.hash='#'+d.acct;
+  S.trades.push(t);if(d.acct==='ZRPL'||d.acct==='AKD')S.meta.watchDirty=true;save();DRAFT_PDF=null;location.hash='#'+d.acct;
 }
 /* Stake PDF: reads the confirmation with the PDF reader already in the repo */
 let PDFJS=null;
@@ -612,13 +612,13 @@ function pgRecords(a){
    <td class="small">${esc(t.why||'')}${t.flags&&t.flags.length?`<div class="tiny warn">${t.flags.map(esc).join('<br>')}</div>`:''}${t.override?`<div class="tiny bad">Went ahead because: ${esc(t.override)}</div>`:''}</td>
    <td><button class="sec tiny" onclick="editTrade('${t.id}')">Edit</button> <button class="danger tiny" onclick="delTrade('${t.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">No trades yet.</p>'}</div>`;
 }
-function delTrade(id){const t=S.trades.find(x=>x.id===id);if(!t)return;if(!confirm(`Delete ${t.side} ${t.qty} ${t.t} on ${t.date}?`))return;if(t.acct==='ZRPL')S.meta.watchDirty=true;S.trades=S.trades.filter(x=>x.id!==id);save();route()}
+function delTrade(id){const t=S.trades.find(x=>x.id===id);if(!t)return;if(!confirm(`Delete ${t.side} ${t.qty} ${t.t} on ${t.date}?`))return;if(t.acct==='ZRPL'||t.acct==='AKD')S.meta.watchDirty=true;S.trades=S.trades.filter(x=>x.id!==id);save();route()}
 function editTrade(id){const t=S.trades.find(x=>x.id===id);if(!t)return;
   const f=(k,l)=>{const v=prompt(l,t[k]??'');return v===null?undefined:v};
   const ch={date:f('date','Date (YYYY-MM-DD)'),qty:f('qty','Shares'),price:f('price','Price'),fee:f('fee','Fees')};
   if(t.side==='buy'){ch.bucket=f('bucket','Type: '+ACCTS[t.acct].buckets.join(' / '));if(ACCTS[t.acct].kind==='trade'){ch.stop=f('stop','Stop');ch.target=f('target','Take-profit (half)');ch.stretch=f('stretch','Final take-profit');ch.timeStop=f('timeStop','Time limit (YYYY-MM-DD)')}}
   for(const[k,v]of Object.entries(ch)){if(v===undefined)continue;t[k]=['qty','price','fee','stop','target','stretch'].includes(k)?(v===''?undefined:+v):v.trim()}
-  if(t.acct==='ZRPL')S.meta.watchDirty=true;save();route()}
+  if(t.acct==='ZRPL'||t.acct==='AKD')S.meta.watchDirty=true;save();route()}
 
 /* ---------------- Dividends */
 function pgDivs(){
@@ -681,7 +681,7 @@ function coSave(m,t){const k=keyOf(m,t),f={};const g=id=>{const e=$('#c-'+id);re
   for(const id of ['name','animal','sector','finAsOf','research'])if(g(id))f[id]=g(id);
   for(const id of ['npm','debtPct','pe','avgPE','eps','cash','burnQ'])if(g(id)!==''&&!isNaN(+g(id)))f[id]=+g(id);
   if(g('health'))f.health=true;if(g('kse100'))f.kse100=true;
-  S.facts[k]=f;save();route()}
+  if(m==='PSX')S.meta.watchDirty=true;S.facts[k]=f;save();route()}
 
 /* ---------------- My edge: your own numbers from the trades you record here */
 function pgEdge(){
@@ -840,15 +840,21 @@ function watchExport(){
   if(rc)out.riskLeft=Math.max(0,Math.floor((rc.cap-rc.risk)/50)*50);
   out.pause=ps?`${ps.why} - no new trades until ${ps.until}`:false;
   return out}
+function psxWatchExport(){
+  const akd=positions('AKD').map(p=>{const o={t:p.t,status:'held',entry:+p.entry,stop:+p.stop||null,target:+p.target||null,timeStop:p.timeStop||null,half:p.qty<p.qty0-1e-9,kind:p.bucket};if(+p.stretch)o.stretch=+p.stretch;return o});
+  const screen={};for(const[k,f]of Object.entries(S.facts)){if(!k.startsWith('PSX:'))continue;const o=pickNum(f,['npm','debtPct','avgPE','eps','pe']);if(Object.keys(o).length)screen[k.slice(4)]=o}
+  return {updated:TODAY_ISO,note:'AKD stops and targets (prices and dates only, no share counts) and the RDA screen facts, for the PSX email.',akd,screen,rules:{npmMin:+S.set.npmMin,debtMax:+S.set.debtMax,peDiscount:+S.set.peDiscount}}}
+async function ghPut(file,body,msg){const path='contents/data/'+file,cur=await gh(path+'?ref='+GH.branch).catch(()=>null);
+  return gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64(body),branch:GH.branch,sha:cur&&cur.sha})})}
 async function saveToGitHub(){
-  const body=JSON.stringify(watchExport(),null,1);
-  if(!GH.token){dl('swing_watch.json',body);alert('No GitHub token in this browser, so the file was downloaded instead. Upload it to the data folder on GitHub, or add your token under Backup & USB.');return}
-  try{const path='contents/data/swing_watch.json',cur=await gh(path+'?ref='+GH.branch);
-    await gh(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Zoo Investing: update swing_watch for the morning email',content:b64(body),branch:GH.branch,sha:cur&&cur.sha})});
-    S.meta.watchDirty=false;S.meta.watchSaved=new Date().toISOString();save();D.watch=JSON.parse(body);alert('Saved. The next morning email knows your ZRPL holdings and risk left.')}
+  const body=JSON.stringify(watchExport(),null,1),body2=JSON.stringify(psxWatchExport(),null,1);
+  if(!GH.token){dl('swing_watch.json',body);setTimeout(()=>dl('psx_watch.json',body2),600);alert('No GitHub token in this browser, so two files were downloaded instead. Upload both to the data folder on GitHub, or add your token under Backup & USB.');return}
+  try{await ghPut('swing_watch.json',body,'Zoo Investing: update swing_watch for the morning email');
+    await ghPut('psx_watch.json',body2,'Zoo Investing: update psx_watch for the PSX email');
+    S.meta.watchDirty=false;S.meta.psxWatchSaved=true;S.meta.watchSaved=new Date().toISOString();save();D.watch=JSON.parse(body);alert('Saved. The morning email knows your ZRPL holdings and risk left, and the PSX email knows your AKD stops and RDA buy rules.')}
   catch(e){alert('Save failed: '+e.message+'\nThe token needs Contents: read and write on this repository.')}}
 async function ghTest(){try{const r=await gh('');alert(r?`Connected to ${r.full_name}${r.permissions&&r.permissions.push?' with write access':''}`:'Repository not found')}catch(e){alert('Failed: '+e.message)}}
-function renderSaveBar(){const el=$('#savebar');if(!el)return;el.innerHTML=S.meta.watchDirty?`<div class="bar">ZRPL trades changed. Save them so the morning email knows your holdings and risk left.<button onclick="saveToGitHub()">Save changes</button></div>`:''}
+function renderSaveBar(){const el=$('#savebar');if(!el)return;el.innerHTML=S.meta.watchDirty?`<div class="bar">Trades or PSX facts changed. Save them so the morning email and the PSX email know your stops, targets and buy rules.<button onclick="saveToGitHub()">Save changes</button></div>`:''}
 window.addEventListener('beforeunload',e=>{if(S.meta.watchDirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------------- morning orders (from the robot's 6:25am run, data/preopen.json) */
@@ -1230,7 +1236,7 @@ function applyPlan(a,t){const buys=S.trades.filter(x=>x.acct===a&&x.t===t&&x.sid
   const f=planFields(pl,first);
   if(!confirm(`${t}: set it to the robot's ${pl.date} plan?\n\nType: ${BUCKET[f.bucket]}${f.bucket==='swing'?' ('+f.setup+')':''}\nStop: ${px(+f.stop)}\nTake-profit (half): ${f.target?px(+f.target):'–'}${f.stretch?'\nFinal take-profit: '+px(+f.stretch):''}${f.timeStop?'\nTime limit: '+f.timeStop:''}\n\nThen place the stop order in ${a==='ZRPL'?'Stake':'your broker'} (GTC).`))return;
   for(const x of buys){x.bucket=f.bucket;x.setup=f.bucket==='dip'?'dip':f.setup;x.stop=+f.stop;if(f.target)x.target=+f.target;if(f.stretch)x.stretch=+f.stretch;if(f.timeStop)x.timeStop=f.timeStop;x.fixed=(x.fixed||'')+`robot plan ${pl.date} applied ${TODAY_ISO}; `}
-  if(a==='ZRPL')S.meta.watchDirty=true;save();route()}
+  if(a==='ZRPL'||a==='AKD')S.meta.watchDirty=true;save();route()}
 
 /* ---------------- v10: RDA and AKD buy and sell signals */
 const NEAR_TP=2;   // % below the take-profit at which the app tells you to get ready to swap the stop for a sell
@@ -1268,7 +1274,7 @@ function psxCard(a,home){
   if(a==='AKD'){const s=akdSignals(),open=positions('AKD').length;
     if(home&&!s.buy.length&&!s.sell.length)return '';
     const why=!G?'The AKD signal file is not on the site yet (upload the version 10 robot scripts and run "psx" once).':
-      G.ready===0?`No buy signals yet: the dip and pullback rules need at least ${G.minBars} days of daily prices, and the robot has ${Math.max(0,...Object.values((P&&P.prices)||{}).map(x=>(x.history||[]).length))} so far. It is reading the past year from PSX, 8 companies per run, so this should fill within a day or two.`:
+      G.ready===0?`No buy signals yet: the dip rule needs at least ${G.minBars} days of PSX prices, and the robot has ${Math.max(0,...Object.values((P&&P.prices)||{}).map(x=>(x.history||[]).length))} so far (PSX won't give it the past year, so it collects one day per trading day). Pullbacks need about 200 days.`:
       `No AKD buy signal today. The robot checked ${G.ready} PSX companies for a dip (fell 8% in 5 days, then an up day) or a pullback in an uptrend.`;
     return `<div class="card" style="border-left:4px solid ${A.color}"><div class="row"><h2 style="margin:0">AKD signals</h2><span class="sp"></span><span class="tiny muted">${G?esc(String(G.updated||'').replace('T',' ').slice(0,16))+' Karachi':''}</span></div>
      ${s.sell.length?`<h3 style="margin:8px 0 4px">Sell or act</h3><ul class="todo">${s.sell.map(x=>`<li><span class="flag f-${x.lvl}">${esc(x.t)}</span> <b>${esc(x.rule)}:</b> ${esc(x.text)} <a class="small" href="#trade/AKD:${encodeURIComponent(x.t)}:sell">Sell</a></li>`).join('')}</ul>`:open?'<p class="small">Your AKD holdings need nothing today.</p>':''}
@@ -1286,6 +1292,7 @@ function psxCard(a,home){
    ${!home&&s.need.length?`<p class="small"><b>${s.need.length} PSX companies can't be screened yet</b> because their facts are missing. Open each one and fill in the blanks from its latest annual report (the PE comes from the PSX page or your EPS; the average PE is your own 5-year figure): ${s.need.map(n=>`<a href="#co/PSX:${esc(n.t)}" title="Missing: ${esc(n.miss.join(', '))}">${esc(n.t)}</a>`).join(', ')}.</p>`:''}
    <p class="tiny muted">${pxNote} RDA rules: net profit margin ${S.set.npmMin}% or more, debt under ${S.set.debtMax}% of assets, PE at least ${S.set.peDiscount}% under its average. Growth companies in RDA have no price signal: watch their results and filings.</p></div>`}
 function psxToTrade(o){DRAFT_PDF={acct:'AKD',t:o.t,side:'buy',date:TODAY_ISO,qty:o.shares||'',price:o.limit||'',stop:o.stop||'',target:o.target||'',stretch:o.stretch||'',bucket:o.type==='dip'?'dip':'swing',setup:'pullback',timeStop:iso(addBizDays(TODAY,o.days||20)),source:'robot AKD signal',why:o.why||''};location.hash='#trade/AKD';route();return false}
+if(!S.meta.psxWatchSaved&&S.trades.some(t=>t.acct==='AKD')||!S.meta.psxWatchSaved&&Object.keys(S.facts).some(k=>k.startsWith('PSX:')))S.meta.watchDirty=true;
 $('#vbadge').textContent='Version '+VERSION;renderSaveBar();route();
 Promise.all([loadData().then(()=>loadBacktest()),loadFx()]).then(route);
 </script>
