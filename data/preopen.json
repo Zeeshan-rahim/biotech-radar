@@ -1,46 +1,46 @@
 {
- "date": "2026-12-23",
- "at": "2026-12-23T11:34+11:00",
+ "date": "2026-12-24",
+ "at": "2026-12-24T07:01+11:00",
  "scanDay": "2026-12-21",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": 0.00655,
+   "chg": 0.00153,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 0.00205,
+   "chg": 0.00143,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": -0.00556,
+   "chg": 0.00493,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": 0.01348,
+   "chg": 0.01624,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": 0.02831,
+   "chg": -0.03581,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": -0.01244,
+   "chg": -0.01191,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": -0.0076,
+   "chg": 0.0114,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": -0.01111,
+   "chg": 0.00807,
    "src": "Yahoo"
   }
  },
@@ -49,12 +49,12 @@
    "t": "WDS",
    "name": "Woodside Energy",
    "close": 32.13,
-   "est": 32.74,
-   "lo": 32.4,
-   "hi": 33.08,
-   "move": 0.01888829283682214,
+   "est": 32.82,
+   "lo": 32.48,
+   "hi": 33.17,
+   "move": 0.021418867993255875,
    "driver": "us:WDS",
-   "basis": "WDS in New York +2.1%, AUD +0.2%",
+   "basis": "WDS in New York +2.3%, AUD +0.1%",
    "news": [
     {
      "headline": "Scarborough achieves first cargo",
@@ -80,13 +80,18 @@
    "t": "PME",
    "name": "Pro Medicus",
    "close": 281.67,
-   "est": 282.6,
-   "lo": 277.83,
-   "hi": 287.36,
-   "move": 0.003275425255618858,
+   "est": 281.89,
+   "lo": 277.14,
+   "hi": 286.64,
+   "move": 0.000762661549868815,
    "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
+   "basis": "S&P 500 +0.2% × 0.5",
    "news": [
+    {
+     "headline": "Sale of 755,000 shares each by founders",
+     "sensitive": true,
+     "at": "2026-12-23T13:38:21+11:00"
+    },
     {
      "headline": "Change of Director's Interest Notice - Peter Kempen",
      "sensitive": false,
@@ -106,11 +111,6 @@
      "headline": "Change of Director's Interest Notice - Sam Hupert",
      "sensitive": false,
      "at": "2026-12-23T08:56:30+11:00"
-    },
-    {
-     "headline": "Change of Director's Interest Notice - Anthony Hall",
-     "sensitive": false,
-     "at": "2026-12-23T08:54:00+11:00"
     }
    ],
    "mine": false,
@@ -118,13 +118,13 @@
    "type": "breakout",
    "why": "Breakout: closed above its 55-day high on 2.1x normal volume",
    "plan": {
-    "limit": 282.6,
+    "limit": 281.89,
     "chase": 284.31,
     "stop": 260.56,
     "tp": 323.89,
     "tp2": null,
     "shares": 22,
-    "note": ""
+    "note": "Price-sensitive announcement since the close — read it before buying. "
    }
   },
   {
@@ -134,9 +134,9 @@
    "est": 37.08,
    "lo": 36.63,
    "hi": 37.54,
-   "move": -0.0024521629791318666,
+   "move": -0.0024552271503823775,
    "driver": "us:JHX",
-   "basis": "JHX in New York −0.0%, AUD +0.2%",
+   "basis": "JHX in New York −0.1%, AUD +0.1%",
    "news": [
     {
      "headline": "Application for quotation of securities - JHX",
@@ -154,7 +154,7 @@
      "at": "2026-12-22T08:19:31+11:00"
     }
    ],
-   "mine": false,
+   "mine": true,
    "kind": "buy",
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
@@ -169,10 +169,10 @@
    },
    "hold": {
     "t": "JHX",
-    "stop": 36.17,
-    "target": 42.19,
-    "who": "robot",
-    "kind": "dip",
+    "stop": 35.13,
+    "target": 41.25,
+    "who": "you",
+    "kind": "pullback",
     "status": "held"
    },
    "holdNote": "Hold — no order change."
@@ -181,12 +181,12 @@
    "t": "CHC",
    "name": "Charter Hall Group",
    "close": 20.79,
-   "est": 20.86,
-   "lo": 20.61,
-   "hi": 21.12,
-   "move": 0.003275425255618858,
+   "est": 20.81,
+   "lo": 20.56,
+   "hi": 21.06,
+   "move": 0.000762661549868815,
    "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
+   "basis": "S&P 500 +0.2% × 0.5",
    "news": [
     {
      "headline": "Ceasing to be a substantial holder",
@@ -209,12 +209,12 @@
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 20.86,
+    "limit": 20.81,
     "chase": 20.93,
     "stop": 19.67,
     "tp": 23.03,
     "tp2": null,
-    "shares": 382,
+    "shares": 383,
     "note": ""
    }
   },
@@ -222,13 +222,18 @@
    "t": "BOQ",
    "name": "Bank of Queensland",
    "close": 7.03,
-   "est": 7.06,
-   "lo": 7.0,
-   "hi": 7.11,
-   "move": 0.003275425255618858,
+   "est": 7.04,
+   "lo": 6.99,
+   "hi": 7.09,
+   "move": 0.000762661549868815,
    "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
+   "basis": "S&P 500 +0.2% × 0.5",
    "news": [
+    {
+     "headline": "Notification of cessation of securities - BOQ",
+     "sensitive": false,
+     "at": "2026-12-23T14:56:06+11:00"
+    },
     {
      "headline": "Change of Director's Interest Notice - Rod Finch",
      "sensitive": false,
@@ -251,12 +256,12 @@
    "t": "WTC",
    "name": "WiseTech Global",
    "close": 59.83,
-   "est": 60.03,
-   "lo": 59.02,
-   "hi": 61.04,
-   "move": 0.003275425255618858,
+   "est": 59.88,
+   "lo": 58.87,
+   "hi": 60.89,
+   "move": 0.000762661549868815,
    "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
+   "basis": "S&P 500 +0.2% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -274,12 +279,12 @@
    "t": "SGP",
    "name": "Stockland",
    "close": 4.57,
-   "est": 4.59,
-   "lo": 4.54,
-   "hi": 4.64,
-   "move": 0.003275425255618858,
+   "est": 4.58,
+   "lo": 4.53,
+   "hi": 4.63,
+   "move": 0.000762661549868815,
    "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
+   "basis": "S&P 500 +0.2% × 0.5",
    "news": [
     {
      "headline": "Dividend/Distribution - SGP",
@@ -307,15 +312,15 @@
  ],
  "orders": [
   {
-   "t": "JHX",
+   "t": "CHC",
    "act": "buy",
    "rule": true,
    "type": "pullback",
-   "limit": 37.17,
-   "chase": 37.43,
-   "qty": 214,
-   "stop": 35.13,
-   "target": 41.25,
+   "limit": 20.81,
+   "chase": 20.93,
+   "qty": 383,
+   "stop": 19.67,
+   "target": 23.03,
    "target2": null,
    "risk": 437,
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
@@ -324,11 +329,11 @@
    "timeDays": 15
   },
   {
-   "t": "TTX",
+   "t": "JHX",
    "act": "hold",
-   "stop": 4.5,
-   "target": null,
-   "note": "Not in the evening scan — keep your Stake stop order at A$4.5 in place."
+   "stop": 35.13,
+   "target": 41.25,
+   "note": "Nothing to do — keep the stop order at A$35.13."
   },
   {
    "t": "BOQ",
@@ -345,18 +350,13 @@
    "why": "price-sensitive announcement since the close"
   },
   {
-   "t": "CHC",
-   "type": "pullback",
-   "why": "already 2 swing trades open (max 2)"
-  },
-  {
    "t": "PME",
    "type": "breakout",
    "why": "breakouts are off for your real trades (v5, 20 Dec 2026: no edge in the backtest); the robot still paper-trades them"
   }
  ],
  "weak": false,
- "riskLeft": 900,
+ "riskLeft": 1550,
  "pause": false,
  "sent": true
 }
