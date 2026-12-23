@@ -3,14 +3,14 @@
  "note": "Swing/dip holdings for the morning email: prices and dates only - no shares or costs.",
  "trades": [
   {
-   "t": "TTX",
+   "t": "JHX",
    "status": "held",
-   "entry": 5.1,
-   "stop": 4.5,
-   "target": null,
-   "timeStop": "2027-01-08",
+   "entry": 37.17,
+   "stop": 35.13,
+   "target": 41.25,
+   "timeStop": "2027-01-13",
    "half": false,
-   "kind": "swing"
+   "kind": "pullback"
   },
   {
    "t": "BOQ",
@@ -23,6 +23,6 @@
    "kind": "dip"
   }
  ],
- "riskLeft": 900,
+ "riskLeft": 1550,
  "pause": false
 }
