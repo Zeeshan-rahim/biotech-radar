@@ -1259,6 +1259,10 @@ def preopen_main():
     title = (f"☀️ ZRPL morning orders {today.strftime('%a %d %b')}: " + (f"{na} order{'s' if na != 1 else ''} to place" if na else 'nothing to do')
              + (f", {nskip} skip" if nskip else ''))
     body = PO.email_body(out, page) + (f'\n\n@{owner}' if owner else '')
+    if now.hour >= 10:   # GitHub started the run late: say so, the market is already open
+        title = f"LATE ({now.strftime('%H:%M')}) " + title
+        body = (f"**GitHub started this run late, at {now.strftime('%H:%M')} Sydney time; the market is already open.** "
+                "Check each price against the live price before placing anything, and skip a buy that is already above its limit.\n\n") + body
     tok = os.environ.get('GITHUB_TOKEN')
     if tok and repo and os.environ.get('RADAR_ISSUES', '1') == '1':
         try:
@@ -1296,7 +1300,9 @@ def psx_main():
     repo = os.environ.get('GITHUB_REPOSITORY', '')
     page = f'https://{owner}.github.io/{repo.split("/")[-1]}/' if owner and repo else ''
     na = sum(1 for a in fresh if a['level'] == 'action')
-    title = f"PSX daily {datetime.now(SYD).strftime('%a %d %b')}: " + (f"{na} to read" if na else 'for information')
+    nt = sum(1 for a in fresh if a['level'] == 'signal' and re.search(r'\b(BUY|SELL)', a['text']))
+    parts = [f"{nt} buy/sell" if nt else 'no buy or sell', f"{na} to read" if na else '']
+    title = f"PSX daily {datetime.now(SYD).strftime('%a %d %b')}: " + ', '.join(x for x in parts if x)
     body = PX.note_body(fresh, got, n, page) + (f'\n\n@{owner}' if owner else '')
     tok = os.environ.get('GITHUB_TOKEN')
     if tok and repo and os.environ.get('RADAR_ISSUES', '1') == '1':

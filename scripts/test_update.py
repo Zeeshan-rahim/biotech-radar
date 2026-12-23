@@ -875,8 +875,27 @@ def test_psx_history_and_akd_signals():
     sig = PX.signals(prices, {'companies': [{'ticker': 'LUCK', 'name': 'Lucky Cement'}]}, today)
     b = [x for x in sig['akd'] if x['t'] == 'LUCK']
     assert len(b) == 1 and b[0]['type'] == 'dip' and b[0]['stop'] < b[0]['limit'] < b[0]['target'], sig
-    assert 5 <= b[0]['stopPct'] <= 12 and 'NEW' in sig['short'] and not any(x['t'] == 'OGDC' for x in sig['akd']), sig
+    assert 5 <= b[0]['stopPct'] <= 12 and not any(x['t'] == 'OGDC' for x in sig['akd']), sig
+    prices['TINY'] = {'history': hist[-5:], 'last': 1, 'lastDate': days[-1]}
+    assert 'TINY' in PX.signals(prices, {'companies': []}, today)['short']
+    del prices['TINY']
+    # a short history (10 days) still gives a dip idea, with the trend marked unknown
+    short = {'NEW': {'history': hist[-10:], 'last': hist[-1][1], 'lastDate': days[-1]}}
+    sb = PX.signals(short, {'companies': []}, today)['akd']
+    assert len(sb) == 1 and 'trend not known yet' in sb[0]['why'], sb
+    # the daily buy/sell lines: AKD sells from the saved stops, AKD buys, RDA screen buys
+    sig = PX.signals(prices, {'companies': []}, today)
+    pp = {'LUCK': prices['LUCK'], 'MCB': {'history': [], 'last': 200.0, 'lastDate': days[-1]}, 'FFC': {'history': [], 'last': 300.0, 'lastDate': days[-1], 'pe': 6.0},
+          'HBL': {'history': [], 'last': 100.0, 'lastDate': days[-1]}}
+    watch = {'akd': [{'t': 'MCB', 'entry': 210, 'stop': 205, 'target': 230}],
+             'screen': {'FFC': {'npm': 25, 'debtPct': 40, 'avgPE': 10}, 'HBL': {'npm': 10, 'debtPct': 40, 'avgPE': 20, 'eps': 20}}}
+    lines, n = PX.advice(pp, sig, watch, today)
+    txt = ' | '.join(lines)
+    assert 'AKD SELL MCB' in txt and 'AKD BUY LUCK' in txt and 'RDA BUY FFC' in txt and 'HBL' not in txt, txt
+    lines, n = PX.advice({}, {'akd': [], 'ready': 0, 'minBars': 7}, None, today)
+    assert n == 0 and 'No AKD or RDA buy or sell today' in lines[0] and 'Save changes' in lines[0], lines
     # still falling: on the watch list, not a buy
+    prices.pop('NEW', None)
     prices['LUCK']['history'] = hist[:-1]
     sig = PX.signals(prices, {'companies': []}, today)
     assert not sig['akd'] and any(w['t'] == 'LUCK' for w in sig['watch']), sig

@@ -299,9 +299,9 @@ def run(today=None, fetch=None, pause=0.4):
     save('psx_filings.json', {'updated': now, 'filings': fil})
     sig = signals(prices, psx, today)
     save('psx_signals.json', sig)
-    for b in sig['akd']:
-        alerts.append({'level': 'action', 'key': f'psxsig:{b["t"]}:{b["d"]}:{b["type"]}',
-                       'text': f'AKD {b["type"]} buy idea {b["t"]}: limit Rs {b["limit"]:,.2f}, stop Rs {b["stop"]:,.2f}, take-profit Rs {b["target"]:,.2f}. Shares and checks are on the app\'s AKD page.'})
+    lines, nact = advice(prices, sig, load('psx_watch.json', None), today)
+    for i, ln in enumerate(lines):   # keyed by day, so a standing instruction repeats each day until it's done
+        alerts.append({'level': 'signal', 'key': f'psxadv:{today.isoformat()}:{i}:{ln[:40]}', 'text': ln})
     log(f'PSX: prices for {got} of {len(tickers)}, {sum(len(v) for v in fil.values())} filings on file, {len(alerts)} note lines, {len(errors)} problems')
     for e in errors[:15]:
         log('  !', e)
@@ -311,7 +311,7 @@ def run(today=None, fetch=None, pause=0.4):
 AKD = {   # the ZRPL dip and pullback rules, for the PSX (AKD trading account). Sizes are worked out in the app from your AKD capital.
     'dipFallPct': 8, 'dipBounceMaxPct': 4, 'dipStopMin': 5, 'dipStopMax': 12, 'dipStopPct': 8, 'dipAtrMult': 2.75,
     'dipTakePct': 5, 'dipStretchPct': 10, 'dipDays': 20, 'dipNewLowPct': 1, 'dipMarketFallPct': 5, 'dipNewsDayPct': 6,
-    'rsiLow': 40, 'atrMult': 2.0, 'rr': 2.0, 'timeStopDays': 15, 'minBars': 50,
+    'rsiLow': 40, 'atrMult': 2.0, 'rr': 2.0, 'timeStopDays': 15, 'minBars': 7,   # 6 closes give the 5-day fall; the trend check waits for 50 days (like ZRPL with a short history)
     'minTurnover': 20_000_000,   # Rs a day (20-day average), only when the robot has volumes
 }
 
@@ -351,7 +351,7 @@ def signals(prices, psx, today):
         if has_vol and (ind.get('turn20') or 0) < s['minTurnover']:
             continue
         trend = 'up' if ind.get('sma200') and c > ind['sma200'] else ('down' if ind.get('sma200') else (
-            'up50' if ind.get('sma50') and c > ind['sma50'] else 'down50'))
+            ('up50' if c > ind['sma50'] else 'down50') if ind.get('sma50') else 'unknown'))
         base = {'t': t, 'name': names.get(t, ''), 'd': ind['d'], 'close': c, 'bars': ind['bars'], 'rsi': ind.get('rsi'),
                 'sma200': ind.get('sma200'), 'sma50': ind.get('sma50'), 'chg5': ind.get('chg5')}
         # C: dip
@@ -371,7 +371,7 @@ def signals(prices, psx, today):
                 tp1, tp2 = max(s['dipTakePct'] / 100, sp), max(s['dipStretchPct'] / 100, 2 * sp)
                 news = (ind.get('worstDay5') or 0) <= -s['dipNewsDayPct'] / 100
                 why = (f'Dip: fell {abs(fell)*100:.1f}% in 5 trading days and turned up today, '
-                       + ('the whole market fell' if market_fell else 'above its 200-day average' if trend == 'up' else 'above its 50-day average (under a year of prices, so the 200-day is not known yet)')
+                       + ('the whole market fell' if market_fell else 'above its 200-day average' if trend == 'up' else 'above its 50-day average (under a year of prices, so the 200-day is not known yet)' if trend == 'up50' else f'trend not known yet (only {ind["bars"]} days of PSX prices): check the chart is not in a long fall before you buy')
                        + f'; stop {sp*100:.1f}% below.' + (f' One day fell {abs(ind["worstDay5"])*100:.1f}%: check PSX filings for news first.' if news else ''))
                 out.append(dict(base, type='dip', why=why, limit=round(c, 2), stop=round(c * (1 - sp), 2), target=round(c * (1 + tp1), 2),
                                 stretch=round(c * (1 + tp2), 2), stopPct=round(sp * 100, 2), days=s['dipDays'], newsCheck=news))
@@ -389,15 +389,82 @@ def signals(prices, psx, today):
             'akd': sorted(out, key=lambda x: x['type']), 'watch': watch}
 
 
+NEAR_TP = 0.02
+
+
+def advice(prices, sig, watch, today):
+    """Daily buy/sell lines for the PSX note. watch = data/psx_watch.json saved by the app: AKD stops and targets (prices and
+    dates only, no share counts) and the RDA screen facts (margin, debt, average PE, EPS). Returns (lines, n_actions)."""
+    td = today.isoformat()
+    L, n = [], 0
+    def last(t):
+        p = prices.get(t) or {}
+        return p.get('last'), p.get('lastDate'), p.get('pe')
+    # AKD: sells first
+    for w in (watch or {}).get('akd', []):
+        t, c = w.get('t'), last(w.get('t'))[0]
+        if not t or not c:
+            continue
+        stop, half = w.get('stop'), w.get('half')
+        tg = w.get('stretch') if half and w.get('stretch') else w.get('target')
+        what = 'the rest' if half else ('half' if w.get('stretch') else 'all')
+        if stop and c <= stop:
+            L.append(f'AKD SELL {t}: Rs {c:,.2f} is at or below your stop Rs {stop:,.2f}. Check the stop filled; if not, sell at the open.'); n += 1
+        elif tg and c >= tg:
+            L.append(f'AKD SELL {what.upper()} {t}: Rs {c:,.2f} reached your take-profit Rs {tg:,.2f}. Cancel the stop, Limit SELL {what} at Rs {tg:,.2f} or better, Good for day.'
+                     + (' Then a new stop for the other half at your buy price.' if what == 'half' else '')); n += 1
+        elif tg and c >= tg * (1 - NEAR_TP):
+            L.append(f'AKD near take-profit {t}: Rs {c:,.2f}, take-profit Rs {tg:,.2f}. When it touches, cancel the stop and Limit SELL {what} at Rs {tg:,.2f}.'); n += 1
+        if w.get('timeStop') and w['timeStop'] <= td:
+            L.append(f'AKD SELL {t}: past its time limit {w["timeStop"]}. Sell at the open unless you re-plan it.'); n += 1
+    held = {w.get('t') for w in (watch or {}).get('akd', [])}
+    for b in (sig or {}).get('akd', []):
+        if b['t'] in held:
+            continue
+        L.append(f'AKD BUY {b["t"]} ({b["type"]}): limit Rs {b["limit"]:,.2f}, stop Rs {b["stop"]:,.2f}, take-profit Rs {b["target"]:,.2f}'
+                 + (f' then Rs {b["stretch"]:,.2f}' if b.get('stretch') else '') + f'. {b["why"]} Share count on the app\'s AKD page.'); n += 1
+    # RDA: dividend screen
+    sc = (watch or {}).get('screen', {})
+    rules = (watch or {}).get('rules', {}) or {}
+    npm_min, debt_max, disc = rules.get('npmMin', 18), rules.get('debtMax', 75), rules.get('peDiscount', 30)
+    near = []
+    for t, f in sorted(sc.items()):
+        c, d, rpe = last(t)
+        if not c or f.get('npm') is None or f.get('debtPct') is None or not f.get('avgPE'):
+            continue
+        pe = c / f['eps'] if f.get('eps') else (rpe or f.get('pe'))
+        if not pe or f['npm'] < npm_min or f['debtPct'] >= debt_max:
+            continue
+        buy_pe = f['avgPE'] * (1 - disc / 100)
+        eps = f.get('eps') or (c / rpe if rpe else None)
+        zone = f' (buy up to Rs {buy_pe * eps:,.2f})' if eps else ''
+        if pe <= buy_pe:
+            L.append(f'RDA BUY {t}: Rs {c:,.2f}, PE {pe:.1f} vs average {f["avgPE"]:g}{zone}; margin {f["npm"]:g}%, debt {f["debtPct"]:g}% of assets.'); n += 1
+        elif pe <= buy_pe * 1.1:
+            near.append(f'{t} (PE {pe:.1f}, buy at {buy_pe:.1f}{zone})')
+    if near:
+        L.append('RDA close to the buy zone: ' + ', '.join(near) + '.')
+    if not n:
+        r = (sig or {}).get('ready', 0)
+        bars = max([len(p.get('history') or []) for p in prices.values()] or [0])
+        L.append('No AKD or RDA buy or sell today.' + (f' AKD dip checks start once the robot has {(sig or {}).get("minBars", 7)} days of PSX prices (it has {bars}).' if not r else f' AKD: {r} companies checked.')
+                 + ('' if sc else ' RDA: no company facts saved yet. Fill in margin, debt, average PE and EPS on each PSX company in the app, then press Save changes.')
+                 + ('' if (watch or {}).get('akd') is not None else ' AKD holdings are not saved for the robot yet: press Save changes in the app.'))
+    return L, n
+
+
 def note_body(alerts, got, n, page):
+    sig = [a for a in alerts if a['level'] == 'signal']
     act = [a for a in alerts if a['level'] == 'action']
-    info = [a for a in alerts if a['level'] != 'action']
+    info = [a for a in alerts if a['level'] not in ('action', 'signal')]
     out = [f'Prices for {got} of {n} PSX companies updated after the Karachi close.', '']
+    if sig:
+        out += ['### Buy and sell (AKD and RDA)'] + [f'- {a["text"]}' for a in sig] + ['']
     if act:
         out += ['### Read before tomorrow'] + [f'- {a["text"]}' for a in act] + ['']
     if info:
         out += ['### For information'] + [f'- {a["text"]}' for a in info] + ['']
-    out += ['Your RDA and AKD instructions are on the app\'s Today card (your holdings stay in your browser, never in this note).']
+    out += ['Share counts are on the app\'s AKD and RDA pages (they stay in your browser, never in this note).']
     if page:
         out += ['', f'Open the app: {page}']
     out += ['', 'Analysis, not financial advice.']
