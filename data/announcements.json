@@ -579,6 +579,26 @@
  ],
  "LTP": [
   {
+   "id": "2924-03178477-3A709756",
+   "at": "2026-12-23T18:36:12+11:00",
+   "date": "2026-12-23",
+   "headline": "Notification regarding unquoted securities - LTP",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178477-3A709756?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "12KB",
+   "ticker": "LTP"
+  },
+  {
+   "id": "2924-03178476-3A709755",
+   "at": "2026-12-23T18:36:02+11:00",
+   "date": "2026-12-23",
+   "headline": "Notification regarding unquoted securities - LTP",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178476-3A709755?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "13KB",
+   "ticker": "LTP"
+  },
+  {
    "id": "2924-03177896-3A709641",
    "at": "2026-12-22T18:52:03+11:00",
    "date": "2026-12-22",
@@ -912,6 +932,16 @@
   }
  ],
  "PXA": [
+  {
+   "id": "2924-03178439-3A709746",
+   "at": "2026-12-23T17:45:02+11:00",
+   "date": "2026-12-23",
+   "headline": "Change in substantial holding",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178439-3A709746?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "2488KB",
+   "ticker": "PXA"
+  },
   {
    "id": "2924-03171605-3A708395",
    "at": "2026-12-07T11:04:25+11:00",
@@ -2204,6 +2234,26 @@
   }
  ],
  "CUV": [
+  {
+   "id": "2924-03178511-3A709760",
+   "at": "2026-12-23T20:02:37+11:00",
+   "date": "2026-12-23",
+   "headline": "Becoming a substantial holder from MQG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178511-3A709760?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "346KB",
+   "ticker": "CUV"
+  },
+  {
+   "id": "2924-03178395-3A709741",
+   "at": "2026-12-23T17:14:22+11:00",
+   "date": "2026-12-23",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178395-3A709741?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1245KB",
+   "ticker": "CUV"
+  },
   {
    "id": "2924-03178136-3A709694",
    "at": "2026-12-23T09:49:10+11:00",
