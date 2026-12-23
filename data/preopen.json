@@ -1,6 +1,6 @@
 {
- "date": "2026-12-22",
- "at": "2026-12-22T13:13+11:00",
+ "date": "2026-12-23",
+ "at": "2026-12-23T11:34+11:00",
  "scanDay": "2026-12-21",
  "overnight": {
   "spx": {
@@ -10,37 +10,37 @@
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 0.00377,
+   "chg": 0.00205,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": -0.01297,
+   "chg": -0.00556,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": 0.02239,
+   "chg": 0.01348,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": 0.00148,
+   "chg": 0.02831,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": 0.01114,
+   "chg": -0.01244,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": -0.00099,
+   "chg": -0.0076,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": 0.02162,
+   "chg": -0.01111,
    "src": "Yahoo"
   }
  },
@@ -49,13 +49,19 @@
    "t": "WDS",
    "name": "Woodside Energy",
    "close": 32.13,
-   "est": 32.7,
-   "lo": 32.36,
-   "hi": 33.04,
-   "move": 0.01758090027773851,
+   "est": 32.74,
+   "lo": 32.4,
+   "hi": 33.08,
+   "move": 0.01888829283682214,
    "driver": "us:WDS",
-   "basis": "WDS in New York +2.1%, AUD +0.4%",
-   "news": [],
+   "basis": "WDS in New York +2.1%, AUD +0.2%",
+   "news": [
+    {
+     "headline": "Scarborough achieves first cargo",
+     "sensitive": true,
+     "at": "2026-12-23T10:02:30+11:00"
+    }
+   ],
    "mine": false,
    "kind": "buy",
    "type": "dip",
@@ -67,7 +73,7 @@
     "tp": 34.18,
     "tp2": 36.23,
     "shares": 389,
-    "note": ""
+    "note": "Price-sensitive announcement since the close — read it before buying. "
    }
   },
   {
@@ -80,7 +86,33 @@
    "move": 0.003275425255618858,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
-   "news": [],
+   "news": [
+    {
+     "headline": "Change of Director's Interest Notice - Peter Kempen",
+     "sensitive": false,
+     "at": "2026-12-23T11:03:16+11:00"
+    },
+    {
+     "headline": "PME Cleansing Notice - Sam Hupert",
+     "sensitive": false,
+     "at": "2026-12-23T09:02:25+11:00"
+    },
+    {
+     "headline": "PME Cleansing Notice - Anthony Hall",
+     "sensitive": false,
+     "at": "2026-12-23T09:00:55+11:00"
+    },
+    {
+     "headline": "Change of Director's Interest Notice - Sam Hupert",
+     "sensitive": false,
+     "at": "2026-12-23T08:56:30+11:00"
+    },
+    {
+     "headline": "Change of Director's Interest Notice - Anthony Hall",
+     "sensitive": false,
+     "at": "2026-12-23T08:54:00+11:00"
+    }
+   ],
    "mine": false,
    "kind": "buy",
    "type": "breakout",
@@ -99,12 +131,12 @@
    "t": "JHX",
    "name": "James Hardie",
    "close": 37.17,
-   "est": 37.11,
-   "lo": 36.65,
-   "hi": 37.57,
-   "move": -0.0017051631477033036,
+   "est": 37.08,
+   "lo": 36.63,
+   "hi": 37.54,
+   "move": -0.0024521629791318666,
    "driver": "us:JHX",
-   "basis": "JHX in New York +0.2%, AUD +0.4%",
+   "basis": "JHX in New York −0.0%, AUD +0.2%",
    "news": [
     {
      "headline": "Application for quotation of securities - JHX",
@@ -155,7 +187,23 @@
    "move": 0.003275425255618858,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
-   "news": [],
+   "news": [
+    {
+     "headline": "Ceasing to be a substantial holder",
+     "sensitive": false,
+     "at": "2026-12-22T19:17:13+11:00"
+    },
+    {
+     "headline": "Ceasing to be a substantial holder from CGF",
+     "sensitive": false,
+     "at": "2026-12-22T17:46:33+11:00"
+    },
+    {
+     "headline": "Ceasing to be a substantial holder",
+     "sensitive": false,
+     "at": "2026-12-22T15:59:42+11:00"
+    }
+   ],
    "mine": false,
    "kind": "buy",
    "type": "pullback",
@@ -259,21 +307,21 @@
  ],
  "orders": [
   {
-   "t": "WDS",
+   "t": "JHX",
    "act": "buy",
    "rule": true,
-   "type": "dip",
-   "limit": 32.13,
-   "chase": 32.77,
-   "qty": 389,
-   "stop": 30.08,
-   "target": 34.18,
-   "target2": 36.23,
-   "risk": 797,
-   "why": "Dip: fell 8.2% in 5 trading days, turned up today, in an uptrend; stop 6.4% (2.75x its daily move)",
+   "type": "pullback",
+   "limit": 37.17,
+   "chase": 37.43,
+   "qty": 214,
+   "stop": 35.13,
+   "target": 41.25,
+   "target2": null,
+   "risk": 437,
+   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "note": "",
    "riskKnown": true,
-   "timeDays": 20
+   "timeDays": 15
   },
   {
    "t": "TTX",
@@ -292,14 +340,14 @@
  ],
  "skipped": [
   {
-   "t": "JHX",
-   "type": "pullback",
-   "why": "one new trade a morning — this one is next in line"
+   "t": "WDS",
+   "type": "dip",
+   "why": "price-sensitive announcement since the close"
   },
   {
    "t": "CHC",
    "type": "pullback",
-   "why": "one new trade a morning — this one is next in line"
+   "why": "already 2 swing trades open (max 2)"
   },
   {
    "t": "PME",
