@@ -73,9 +73,25 @@
   "zone:REA": "Sell",
   "robot:2026-12-21": 1,
   "swingscan:2026-12-21": 1,
-  "ann:2924-03177964-2A1718536": 1
+  "ann:2924-03177964-2A1718536": 1,
+  "ann:2924-03178835-2A1719008": 1
  },
  "log": [
+  {
+   "at": "2026-12-25T01:49+11:00",
+   "items": [
+    {
+     "key": "ann:2924-03178835-2A1719008",
+     "text": "**VHY** price-sensitive: Distribution Timetable & Estimated Distribution Announcement (2026-12-24). [PDF](https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178835-2A1719008?access_token=83ff96335c2d45a094df02a206a39ff4)",
+     "level": "info"
+    },
+    {
+     "key": "proposals",
+     "text": "1 new item(s) waiting in your Review queue.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-24T13:56+11:00",
    "items": [

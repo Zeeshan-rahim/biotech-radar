@@ -1643,6 +1643,16 @@
  ],
  "VHY": [
   {
+   "id": "2924-03178835-2A1719008",
+   "at": "2026-12-24T15:22:26+11:00",
+   "date": "2026-12-24",
+   "headline": "Distribution Timetable & Estimated Distribution Announcement",
+   "sensitive": true,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178835-2A1719008?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "151KB",
+   "ticker": "VHY"
+  },
+  {
    "id": "2924-03171438-2A1715397",
    "at": "2026-12-07T08:55:44+11:00",
    "date": "2026-12-07",
