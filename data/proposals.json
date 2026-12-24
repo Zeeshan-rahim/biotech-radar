@@ -1396,7 +1396,7 @@
    "created": "2026-12-21",
    "reaction": {
     "d1": 2.0,
-    "d5": 7.0
+    "d5": 6.5
    }
   },
   {
@@ -1423,8 +1423,31 @@
    "created": "2026-12-23",
    "reaction": {
     "d1": 3.3,
-    "d5": null
+    "d5": 1.9
    }
+  },
+  {
+   "id": "RMD:2924-03178573-2A1718904",
+   "ticker": "RMD",
+   "company": "rmd",
+   "date": "2026-12-24",
+   "at": "2026-12-24T08:20:49+11:00",
+   "headline": "Entry into a Material Definitive Agreement",
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178573-2A1718904?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "sensitive": false,
+   "kind": "deal",
+   "sentiment": "unclear",
+   "patches": [
+    {
+     "op": "addHistory",
+     "entry": {
+      "date": "2026-12-24",
+      "title": "Entry into a Material Definitive Agreement",
+      "desc": ""
+     }
+    }
+   ],
+   "created": "2026-12-24"
   }
  ]
 }
