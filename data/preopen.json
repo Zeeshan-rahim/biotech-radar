@@ -1,46 +1,46 @@
 {
- "date": "2026-12-24",
- "at": "2026-12-24T07:01+11:00",
+ "date": "2026-12-25",
+ "at": "2026-12-25T07:00+11:00",
  "scanDay": "2026-12-21",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": 0.00153,
+   "chg": 0.00711,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 0.00143,
+   "chg": 0.00211,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": 0.00493,
+   "chg": 0.00777,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": 0.01624,
+   "chg": 0.01894,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": -0.03581,
+   "chg": -0.00443,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": -0.01191,
+   "chg": -0.00574,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": 0.0114,
+   "chg": 0.0059,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": 0.00807,
+   "chg": -0.00092,
    "src": "Yahoo"
   }
  },
@@ -49,13 +49,18 @@
    "t": "WDS",
    "name": "Woodside Energy",
    "close": 32.13,
-   "est": 32.82,
-   "lo": 32.48,
-   "hi": 33.17,
-   "move": 0.021418867993255875,
+   "est": 32.2,
+   "lo": 31.87,
+   "hi": 32.54,
+   "move": 0.0020835908977387962,
    "driver": "us:WDS",
-   "basis": "WDS in New York +2.3%, AUD +0.1%",
+   "basis": "WDS in New York +0.4%, AUD +0.2%",
    "news": [
+    {
+     "headline": "Woodside agrees to sell Browse interest to XRG",
+     "sensitive": true,
+     "at": "2026-12-24T09:55:30+11:00"
+    },
     {
      "headline": "Scarborough achieves first cargo",
      "sensitive": true,
@@ -80,12 +85,12 @@
    "t": "PME",
    "name": "Pro Medicus",
    "close": 281.67,
-   "est": 281.89,
-   "lo": 277.14,
-   "hi": 286.64,
-   "move": 0.000762661549868815,
+   "est": 282.68,
+   "lo": 277.91,
+   "hi": 287.44,
+   "move": 0.003556988944179551,
    "driver": "spx",
-   "basis": "S&P 500 +0.2% × 0.5",
+   "basis": "S&P 500 +0.7% × 0.5",
    "news": [
     {
      "headline": "Sale of 755,000 shares each by founders",
@@ -118,7 +123,7 @@
    "type": "breakout",
    "why": "Breakout: closed above its 55-day high on 2.1x normal volume",
    "plan": {
-    "limit": 281.89,
+    "limit": 282.68,
     "chase": 284.31,
     "stop": 260.56,
     "tp": 323.89,
@@ -131,13 +136,18 @@
    "t": "JHX",
    "name": "James Hardie",
    "close": 37.17,
-   "est": 37.08,
-   "lo": 36.63,
-   "hi": 37.54,
-   "move": -0.0024552271503823775,
+   "est": 37.34,
+   "lo": 36.88,
+   "hi": 37.8,
+   "move": 0.0044394348252954074,
    "driver": "us:JHX",
-   "basis": "JHX in New York −0.1%, AUD +0.1%",
+   "basis": "JHX in New York +0.7%, AUD +0.2%",
    "news": [
+    {
+     "headline": "Change in substantial holding",
+     "sensitive": false,
+     "at": "2026-12-24T08:13:59+11:00"
+    },
     {
      "headline": "Application for quotation of securities - JHX",
      "sensitive": false,
@@ -159,7 +169,7 @@
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 37.17,
+    "limit": 37.34,
     "chase": 37.43,
     "stop": 35.13,
     "tp": 41.25,
@@ -181,12 +191,12 @@
    "t": "CHC",
    "name": "Charter Hall Group",
    "close": 20.79,
-   "est": 20.81,
-   "lo": 20.56,
-   "hi": 21.06,
-   "move": 0.000762661549868815,
+   "est": 20.87,
+   "lo": 20.62,
+   "hi": 21.12,
+   "move": 0.003556988944179551,
    "driver": "spx",
-   "basis": "S&P 500 +0.2% × 0.5",
+   "basis": "S&P 500 +0.7% × 0.5",
    "news": [
     {
      "headline": "Ceasing to be a substantial holder",
@@ -209,12 +219,12 @@
    "type": "pullback",
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 20.81,
+    "limit": 20.87,
     "chase": 20.93,
     "stop": 19.67,
     "tp": 23.03,
     "tp2": null,
-    "shares": 383,
+    "shares": 382,
     "note": ""
    }
   },
@@ -222,12 +232,12 @@
    "t": "BOQ",
    "name": "Bank of Queensland",
    "close": 7.03,
-   "est": 7.04,
-   "lo": 6.99,
-   "hi": 7.09,
-   "move": 0.000762661549868815,
+   "est": 7.06,
+   "lo": 7.01,
+   "hi": 7.11,
+   "move": 0.003556988944179551,
    "driver": "spx",
-   "basis": "S&P 500 +0.2% × 0.5",
+   "basis": "S&P 500 +0.7% × 0.5",
    "news": [
     {
      "headline": "Notification of cessation of securities - BOQ",
@@ -256,12 +266,12 @@
    "t": "WTC",
    "name": "WiseTech Global",
    "close": 59.83,
-   "est": 59.88,
-   "lo": 58.87,
-   "hi": 60.89,
-   "move": 0.000762661549868815,
+   "est": 60.05,
+   "lo": 59.04,
+   "hi": 61.06,
+   "move": 0.003556988944179551,
    "driver": "spx",
-   "basis": "S&P 500 +0.2% × 0.5",
+   "basis": "S&P 500 +0.7% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -279,12 +289,12 @@
    "t": "SGP",
    "name": "Stockland",
    "close": 4.57,
-   "est": 4.58,
-   "lo": 4.53,
-   "hi": 4.63,
-   "move": 0.000762661549868815,
+   "est": 4.59,
+   "lo": 4.54,
+   "hi": 4.64,
+   "move": 0.003556988944179551,
    "driver": "spx",
-   "basis": "S&P 500 +0.2% × 0.5",
+   "basis": "S&P 500 +0.7% × 0.5",
    "news": [
     {
      "headline": "Dividend/Distribution - SGP",
@@ -316,13 +326,13 @@
    "act": "buy",
    "rule": true,
    "type": "pullback",
-   "limit": 20.81,
+   "limit": 20.87,
    "chase": 20.93,
-   "qty": 383,
+   "qty": 382,
    "stop": 19.67,
    "target": 23.03,
    "target2": null,
-   "risk": 437,
+   "risk": 458,
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "note": "",
    "riskKnown": true,
