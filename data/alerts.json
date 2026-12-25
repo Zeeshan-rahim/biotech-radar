@@ -74,9 +74,26 @@
   "robot:2026-12-21": 1,
   "swingscan:2026-12-21": 1,
   "ann:2924-03177964-2A1718536": 1,
-  "ann:2924-03178835-2A1719008": 1
+  "ann:2924-03178835-2A1719008": 1,
+  "robot:2026-12-25": 1,
+  "swingscan:2026-12-25": 1
  },
  "log": [
+  {
+   "at": "2026-12-26T01:46+11:00",
+   "items": [
+    {
+     "key": "robot:2026-12-25",
+     "text": "🤖 **Robot paper trader** (2026-12-25 close): SKIP WDS (opened A$33.1, above don't-chase A$32.7726); BUY 23 PME @ A$266 (breakout, stop A$260.56). Robot equity A$50,799 vs start A$50,000. Did you do the same?",
+     "level": "info"
+    },
+    {
+     "key": "swingscan:2026-12-25",
+     "text": "📈 SWING & DIP SETUPS for next session (ASX 100 only; a plan, not an order; max 2 swing / 3 dip open, one dip per sector). **AMC** pullback - entry ~A$63.26 (limit ≤ A$63.51), stop A$61.29, target A$67.2, ~126 sh (risk A$248). Wait for the ☀️ pre-open email (about 7:40 am Brisbane) for the buy limit, then check the checklist before buying on Stake.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-25T01:49+11:00",
    "items": [
