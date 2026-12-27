@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T05:57",
- "asOf": "2026-12-20",
+ "updated": "2026-12-27T01:00",
+ "asOf": "2026-12-27",
  "rules": "Drug in Phase 3, or Phase 2 finishing within 6 months; device with a pending FDA/TGA/CE submission (approval possible within about 6 months). Promises and staff costs: check in the growth tracker.",
  "screened": 67,
  "candidates": 13,
@@ -33,8 +33,8 @@
    },
    "allTrials": 6,
    "quote": {
-    "price": 0.01,
-    "mcap": 38.7,
+    "price": 0.011,
+    "mcap": 42.57,
     "shares": 3869.77
    },
    "candidate": true
@@ -68,8 +68,8 @@
    "allTrials": 2,
    "quote": {
     "price": 0.08600000000000001,
-    "mcap": 42.41,
-    "shares": 493.19
+    "mcap": 43.7,
+    "shares": 508.13
    },
    "candidate": true
   },
@@ -112,15 +112,6 @@
    "name": "CSL",
    "kind": "drug",
    "trials": [
-    {
-     "nct": "NCT07080905",
-     "title": "Phase 3, Open-label, Single-dose Study of CSL222 in Adolescent Male Subjects (≥ 12 to < 18 Years of Age) With Severe or Moderately Severe Hemophilia B",
-     "phase": "3",
-     "status": "RECRUITING",
-     "pcd": "2033-07-21",
-     "cond": "Hemophilia B",
-     "why": "Phase 3 running"
-    },
     {
      "nct": "NCT06617897",
      "title": "Phase 3 Study of Fibrinogen Concentrate (CSL511) in Subjects With Pseudomyxoma Peritonei Undergoing Cytoreductive Surgery",
@@ -169,11 +160,11 @@
     "staffShare": null,
     "promisesKept": null
    },
-   "allTrials": 73,
+   "allTrials": 77,
    "quote": {
-    "price": 196.94,
-    "mcap": 94036.1,
-    "shares": 477.49
+    "price": 199.85,
+    "mcap": 95542.98,
+    "shares": 478.07
    },
    "candidate": true
   },
@@ -182,6 +173,15 @@
    "name": "Clarity Pharmaceuticals",
    "kind": "drug",
    "trials": [
+    {
+     "nct": "NCT06970847",
+     "title": "64Cu-SAR-bisPSMA Positron Emission Tomography: A Phase 3 Study of Participants With Biochemical Recurrence of Prostate Cancer",
+     "phase": "3",
+     "status": "ACTIVE_NOT_RECRUITING",
+     "pcd": "2026-12-31",
+     "cond": "Prostate Cancer, Prostate Cancer Patients With Detectable PSA Following Prostatectomy, Prostate Cancer Recurrent",
+     "why": "Phase 3 running"
+    },
     {
      "nct": "NCT04868604",
      "title": "64Cu-SAR-bisPSMA and 67Cu-SAR-bisPSMA for Identification and Treatment of PSMA-expressing Metastatic Castrate Resistant Prostate Cancer (SECuRE)",
@@ -199,15 +199,6 @@
      "pcd": "2026-09",
      "cond": "Prostate Cancer, Prostatic Neoplasms",
      "why": "Phase 3 running"
-    },
-    {
-     "nct": "NCT06970847",
-     "title": "64Cu-SAR-bisPSMA Positron Emission Tomography: A Phase 3 Study of Participants With Biochemical Recurrence of Prostate Cancer",
-     "phase": "3",
-     "status": "ACTIVE_NOT_RECRUITING",
-     "pcd": "2026-12-31",
-     "cond": "Prostate Cancer, Prostate Cancer Patients With Detectable PSA Following Prostatectomy, Prostate Cancer Recurrent",
-     "why": "Phase 3 running"
     }
    ],
    "reg": {
@@ -217,15 +208,15 @@
    },
    "checks": {
     "stage": "yes",
-    "stageWhy": "Phase 2 finished 2026-09",
+    "stageWhy": "Phase 3 running",
     "staffShare": null,
     "promisesKept": 1.0
    },
    "allTrials": 11,
    "quote": {
-    "price": 1.99,
-    "mcap": 705.12,
-    "shares": 354.33
+    "price": 2.1,
+    "mcap": 794.66,
+    "shares": 378.41
    },
    "candidate": true
   },
@@ -257,9 +248,9 @@
    },
    "allTrials": 23,
    "quote": {
-    "price": 5.28,
-    "mcap": 272.13,
-    "shares": 51.54
+    "price": 6.1000000000000005,
+    "mcap": 306.08,
+    "shares": 50.18
    },
    "candidate": true
   },
@@ -291,9 +282,9 @@
    },
    "allTrials": 3,
    "quote": {
-    "price": 0.19,
+    "price": 0.185,
     "mcap": 111.07,
-    "shares": 584.6
+    "shares": 600.4
    },
    "candidate": true
   },
@@ -304,9 +295,9 @@
    "trials": [
     {
      "nct": "NCT07568535",
-     "title": "A Randomized, Double-Blind, Placebo-Controlled, Multicenter Phase III Trial of Remestemcel-L-rknd Added to Ruxolitinib for Grade III-IV Steroid-Refractory Acute",
+     "title": "A Phase III Trial of Remestemcel-L-rknd Added to Ruxolitinib for Grade III-IV Steroid-Refractory Acute Graft-Versus-Host Disease",
      "phase": "3",
-     "status": "NOT_YET_RECRUITING",
+     "status": "RECRUITING",
      "pcd": "2028-02-28",
      "cond": "GVHD - Graft-Versus-Host Disease",
      "why": "Phase 3 running"
@@ -335,8 +326,8 @@
    "allTrials": 39,
    "quote": {
     "price": 1.73,
-    "mcap": 2179.67,
-    "shares": 1259.93
+    "mcap": 2290.28,
+    "shares": 1323.86
    },
    "candidate": true
   },
@@ -383,9 +374,9 @@
    },
    "allTrials": 15,
    "quote": {
-    "price": 22.43,
-    "mcap": 2778.89,
-    "shares": 123.89
+    "price": 22.37,
+    "mcap": 2873.97,
+    "shares": 128.47
    },
    "candidate": true
   },
@@ -460,9 +451,9 @@
    },
    "allTrials": 3,
    "quote": {
-    "price": 0.87,
-    "mcap": 587.22,
-    "shares": 674.96
+    "price": 0.85,
+    "mcap": 621.76,
+    "shares": 731.48
    },
    "candidate": true
   },
@@ -495,8 +486,8 @@
    "allTrials": 31,
    "quote": {
     "price": 0.013,
-    "mcap": 25.54,
-    "shares": 1964.52
+    "mcap": 25.57,
+    "shares": 1966.83
    },
    "candidate": true
   },
@@ -515,12 +506,21 @@
      "why": "Phase 3 running"
     },
     {
-     "nct": "NCT06750419",
-     "title": "89Zr-TLX250 for PET/CT Imaging of ccRCC - ZIRCON-CP Study",
+     "nct": "NCT07100730",
+     "title": "Study of TLX101-Tx Plus Standard of Care (SoC) Versus SoC Alone for the Treatment of Patients With Recurrent Glioblastoma",
      "phase": "3",
      "status": "RECRUITING",
-     "pcd": "2026-06-30",
-     "cond": "Clear Cell Renal Cell Carcinoma",
+     "pcd": "2028-07",
+     "cond": "Neoplastic Disease, Glioblastoma, Glioblastoma (GBM)",
+     "why": "Phase 3 running"
+    },
+    {
+     "nct": "NCT07931261",
+     "title": "[18F]FET PET for Differentiating Tumor Progression vs Treatment-Related Changes in Brain Metastases",
+     "phase": "3",
+     "status": "NOT_YET_RECRUITING",
+     "pcd": "2028-04",
+     "cond": "Brain Metastasis, Radiation Necrosis, Pseudoprogression",
      "why": "Phase 3 running"
     },
     {
@@ -542,21 +542,12 @@
      "why": "Phase 3 running"
     },
     {
-     "nct": "NCT07100730",
-     "title": "Study of TLX101-Tx Plus Standard of Care (SoC) Versus SoC Alone for the Treatment of Patients With Recurrent Glioblastoma",
+     "nct": "NCT06750419",
+     "title": "89Zr-TLX250 for PET/CT Imaging of ccRCC - ZIRCON-CP Study",
      "phase": "3",
      "status": "RECRUITING",
-     "pcd": "2028-07",
-     "cond": "Neoplastic Disease, Glioblastoma, Glioblastoma (GBM)",
-     "why": "Phase 3 running"
-    },
-    {
-     "nct": "NCT07931261",
-     "title": "[18F]FET PET for Differentiating Tumor Progression vs Treatment-Related Changes in Brain Metastases",
-     "phase": "3",
-     "status": "NOT_YET_RECRUITING",
-     "pcd": "2028-04",
-     "cond": "Brain Metastasis, Radiation Necrosis, Pseudoprogression",
+     "pcd": "2026-06-30",
+     "cond": "Clear Cell Renal Cell Carcinoma",
      "why": "Phase 3 running"
     }
    ],
@@ -573,9 +564,9 @@
    },
    "allTrials": 25,
    "quote": {
-    "price": 13.55,
-    "mcap": 4517.36,
-    "shares": 333.38
+    "price": 13.200000000000001,
+    "mcap": 4548.0,
+    "shares": 344.55
    },
    "candidate": true
   },
@@ -827,7 +818,7 @@
     "staffShare": null,
     "promisesKept": null
    },
-   "allTrials": 81,
+   "allTrials": 84,
    "candidate": false
   },
   {
@@ -894,7 +885,11 @@
    "trials": [],
    "reg": {
     "pending": null,
-    "lastClearance": null,
+    "lastClearance": {
+     "date": "2026-12-24",
+     "headline": "Update on FDA Approval for New Manufacturing Facility",
+     "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03178625-3A709791?access_token=83ff96335c2d45a094df02a206a39ff4"
+    },
     "phase3News": []
    },
    "checks": {
@@ -1508,7 +1503,7 @@
     "staffShare": null,
     "promisesKept": null
    },
-   "allTrials": 65,
+   "allTrials": 66,
    "candidate": false
   },
   {
