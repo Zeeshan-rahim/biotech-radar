@@ -1,7 +1,7 @@
 {
- "date": "2026-12-25",
- "at": "2026-12-25T07:00+11:00",
- "scanDay": "2026-12-21",
+ "date": "2026-12-28",
+ "at": "2026-12-28T07:00+11:00",
+ "scanDay": "2026-12-25",
  "overnight": {
   "spx": {
    "label": "S&P 500",
@@ -10,22 +10,22 @@
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 0.00211,
+   "chg": 0.00352,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": 0.00777,
+   "chg": 0.00909,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": 0.01894,
+   "chg": 0.01876,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": -0.00443,
+   "chg": -0.00812,
    "src": "Yahoo"
   },
   "lithium": {
@@ -46,137 +46,42 @@
  },
  "items": [
   {
-   "t": "WDS",
-   "name": "Woodside Energy",
-   "close": 32.13,
-   "est": 32.2,
-   "lo": 31.87,
-   "hi": 32.54,
-   "move": 0.0020835908977387962,
-   "driver": "us:WDS",
-   "basis": "WDS in New York +0.4%, AUD +0.2%",
-   "news": [
-    {
-     "headline": "Woodside agrees to sell Browse interest to XRG",
-     "sensitive": true,
-     "at": "2026-12-24T09:55:30+11:00"
-    },
-    {
-     "headline": "Scarborough achieves first cargo",
-     "sensitive": true,
-     "at": "2026-12-23T10:02:30+11:00"
-    }
-   ],
-   "mine": false,
-   "kind": "buy",
-   "type": "dip",
-   "why": "Dip: fell 8.2% in 5 trading days, turned up today, in an uptrend; stop 6.4% (2.75x its daily move)",
-   "plan": {
-    "limit": 32.13,
-    "chase": 32.77,
-    "stop": 30.08,
-    "tp": 34.18,
-    "tp2": 36.23,
-    "shares": 389,
-    "note": "Price-sensitive announcement since the close — read it before buying. "
-   }
-  },
-  {
-   "t": "PME",
-   "name": "Pro Medicus",
-   "close": 281.67,
-   "est": 282.68,
-   "lo": 277.91,
-   "hi": 287.44,
+   "t": "AMC",
+   "name": "Amcor",
+   "close": 63.26,
+   "est": 63.49,
+   "lo": 63.05,
+   "hi": 63.93,
    "move": 0.003556988944179551,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
-   "news": [
-    {
-     "headline": "Sale of 755,000 shares each by founders",
-     "sensitive": true,
-     "at": "2026-12-23T13:38:21+11:00"
-    },
-    {
-     "headline": "Change of Director's Interest Notice - Peter Kempen",
-     "sensitive": false,
-     "at": "2026-12-23T11:03:16+11:00"
-    },
-    {
-     "headline": "PME Cleansing Notice - Sam Hupert",
-     "sensitive": false,
-     "at": "2026-12-23T09:02:25+11:00"
-    },
-    {
-     "headline": "PME Cleansing Notice - Anthony Hall",
-     "sensitive": false,
-     "at": "2026-12-23T09:00:55+11:00"
-    },
-    {
-     "headline": "Change of Director's Interest Notice - Sam Hupert",
-     "sensitive": false,
-     "at": "2026-12-23T08:56:30+11:00"
-    }
-   ],
+   "news": [],
    "mine": false,
    "kind": "buy",
-   "type": "breakout",
-   "why": "Breakout: closed above its 55-day high on 2.1x normal volume",
+   "type": "pullback",
+   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "plan": {
-    "limit": 282.68,
-    "chase": 284.31,
-    "stop": 260.56,
-    "tp": 323.89,
+    "limit": 63.49,
+    "chase": 63.51,
+    "stop": 61.29,
+    "tp": 67.2,
     "tp2": null,
-    "shares": 22,
-    "note": "Price-sensitive announcement since the close — read it before buying. "
+    "shares": 125,
+    "note": ""
    }
   },
   {
    "t": "JHX",
    "name": "James Hardie",
-   "close": 37.17,
-   "est": 37.34,
-   "lo": 36.88,
-   "hi": 37.8,
-   "move": 0.0044394348252954074,
+   "close": 37.13,
+   "est": 37.25,
+   "lo": 36.83,
+   "hi": 37.66,
+   "move": 0.0030279566574227257,
    "driver": "us:JHX",
-   "basis": "JHX in New York +0.7%, AUD +0.2%",
-   "news": [
-    {
-     "headline": "Change in substantial holding",
-     "sensitive": false,
-     "at": "2026-12-24T08:13:59+11:00"
-    },
-    {
-     "headline": "Application for quotation of securities - JHX",
-     "sensitive": false,
-     "at": "2026-12-22T08:19:51+11:00"
-    },
-    {
-     "headline": "Notification regarding unquoted securities - JHX",
-     "sensitive": false,
-     "at": "2026-12-22T08:19:41+11:00"
-    },
-    {
-     "headline": "Change in substantial holding",
-     "sensitive": false,
-     "at": "2026-12-22T08:19:31+11:00"
-    }
-   ],
+   "basis": "JHX in New York +0.7%, AUD +0.4%",
+   "news": [],
    "mine": true,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 37.34,
-    "chase": 37.43,
-    "stop": 35.13,
-    "tp": 41.25,
-    "tp2": null,
-    "shares": 214,
-    "note": ""
-   },
    "hold": {
     "t": "JHX",
     "stop": 35.13,
@@ -185,71 +90,20 @@
     "kind": "pullback",
     "status": "held"
    },
-   "holdNote": "Hold — no order change."
-  },
-  {
-   "t": "CHC",
-   "name": "Charter Hall Group",
-   "close": 20.79,
-   "est": 20.87,
-   "lo": 20.62,
-   "hi": 21.12,
-   "move": 0.003556988944179551,
-   "driver": "spx",
-   "basis": "S&P 500 +0.7% × 0.5",
-   "news": [
-    {
-     "headline": "Ceasing to be a substantial holder",
-     "sensitive": false,
-     "at": "2026-12-22T19:17:13+11:00"
-    },
-    {
-     "headline": "Ceasing to be a substantial holder from CGF",
-     "sensitive": false,
-     "at": "2026-12-22T17:46:33+11:00"
-    },
-    {
-     "headline": "Ceasing to be a substantial holder",
-     "sensitive": false,
-     "at": "2026-12-22T15:59:42+11:00"
-    }
-   ],
-   "mine": false,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 20.87,
-    "chase": 20.93,
-    "stop": 19.67,
-    "tp": 23.03,
-    "tp2": null,
-    "shares": 382,
-    "note": ""
-   }
+   "holdNote": "Hold — no order change.",
+   "kind": "hold"
   },
   {
    "t": "BOQ",
    "name": "Bank of Queensland",
-   "close": 7.03,
-   "est": 7.06,
-   "lo": 7.01,
-   "hi": 7.11,
+   "close": 7.04,
+   "est": 7.07,
+   "lo": 7.02,
+   "hi": 7.12,
    "move": 0.003556988944179551,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
-   "news": [
-    {
-     "headline": "Notification of cessation of securities - BOQ",
-     "sensitive": false,
-     "at": "2026-12-23T14:56:06+11:00"
-    },
-    {
-     "headline": "Change of Director's Interest Notice - Rod Finch",
-     "sensitive": false,
-     "at": "2026-12-22T13:09:22+11:00"
-    }
-   ],
+   "news": [],
    "mine": true,
    "hold": {
     "t": "BOQ",
@@ -265,10 +119,10 @@
   {
    "t": "WTC",
    "name": "WiseTech Global",
-   "close": 59.83,
-   "est": 60.05,
-   "lo": 59.04,
-   "hi": 61.06,
+   "close": 60.03,
+   "est": 60.25,
+   "lo": 59.31,
+   "hi": 61.19,
    "move": 0.003556988944179551,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
@@ -288,25 +142,14 @@
   {
    "t": "SGP",
    "name": "Stockland",
-   "close": 4.57,
-   "est": 4.59,
-   "lo": 4.54,
-   "hi": 4.64,
+   "close": 4.58,
+   "est": 4.6,
+   "lo": 4.55,
+   "hi": 4.65,
    "move": 0.003556988944179551,
    "driver": "spx",
    "basis": "S&P 500 +0.7% × 0.5",
-   "news": [
-    {
-     "headline": "Dividend/Distribution - SGP",
-     "sensitive": false,
-     "at": "2026-12-22T08:32:26+11:00"
-    },
-    {
-     "headline": "Stockland - 1H27 Estimated Distribution and DRP Update",
-     "sensitive": true,
-     "at": "2026-12-22T08:32:11+11:00"
-    }
-   ],
+   "news": [],
    "mine": false,
    "hold": {
     "t": "SGP",
@@ -318,21 +161,44 @@
    },
    "holdNote": "Hold — no order change.",
    "kind": "hold"
+  },
+  {
+   "t": "PME",
+   "name": "Pro Medicus",
+   "close": 268.73,
+   "est": 269.69,
+   "lo": 264.95,
+   "hi": 274.43,
+   "move": 0.003556988944179551,
+   "driver": "spx",
+   "basis": "S&P 500 +0.7% × 0.5",
+   "news": [],
+   "mine": false,
+   "hold": {
+    "t": "PME",
+    "stop": 260.56,
+    "target": 323.89,
+    "who": "robot",
+    "kind": "breakout",
+    "status": "held"
+   },
+   "holdNote": "Hold — no order change.",
+   "kind": "hold"
   }
  ],
  "orders": [
   {
-   "t": "CHC",
+   "t": "AMC",
    "act": "buy",
    "rule": true,
    "type": "pullback",
-   "limit": 20.87,
-   "chase": 20.93,
-   "qty": 382,
-   "stop": 19.67,
-   "target": 23.03,
+   "limit": 63.49,
+   "chase": 63.51,
+   "qty": 125,
+   "stop": 61.29,
+   "target": 67.2,
    "target2": null,
-   "risk": 458,
+   "risk": 275,
    "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
    "note": "",
    "riskKnown": true,
@@ -353,18 +219,7 @@
    "note": "Nothing to do."
   }
  ],
- "skipped": [
-  {
-   "t": "WDS",
-   "type": "dip",
-   "why": "price-sensitive announcement since the close"
-  },
-  {
-   "t": "PME",
-   "type": "breakout",
-   "why": "breakouts are off for your real trades (v5, 20 Dec 2026: no edge in the backtest); the robot still paper-trades them"
-  }
- ],
+ "skipped": [],
  "weak": false,
  "riskLeft": 1550,
  "pause": false,
