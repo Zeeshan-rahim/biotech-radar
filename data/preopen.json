@@ -1,85 +1,60 @@
 {
- "date": "2026-12-29",
- "at": "2026-12-29T07:00+11:00",
+ "date": "2026-12-30",
+ "at": "2026-12-30T07:00+11:00",
  "scanDay": "2026-12-25",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": -0.00206,
+   "chg": -0.00408,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": 0.00152,
+   "chg": -0.00198,
    "src": "Yahoo"
   },
   "gold": {
    "label": "Gold",
-   "chg": -0.01185,
+   "chg": -0.01332,
    "src": "Yahoo"
   },
   "copper": {
    "label": "Copper",
-   "chg": 0.00458,
+   "chg": 0.00649,
    "src": "Yahoo"
   },
   "oil": {
    "label": "Oil (WTI)",
-   "chg": -0.01211,
+   "chg": -0.01277,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": -0.00704,
+   "chg": -0.00661,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": -0.01156,
+   "chg": -0.01141,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": 0.00138,
+   "chg": -0.00865,
    "src": "Yahoo"
   }
  },
  "items": [
   {
-   "t": "AMC",
-   "name": "Amcor",
-   "close": 63.26,
-   "est": 63.2,
-   "lo": 62.76,
-   "hi": 63.64,
-   "move": -0.0010301654987385778,
-   "driver": "spx",
-   "basis": "S&P 500 −0.2% × 0.5",
-   "news": [],
-   "mine": false,
-   "kind": "buy",
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "plan": {
-    "limit": 63.26,
-    "chase": 63.51,
-    "stop": 61.29,
-    "tp": 67.2,
-    "tp2": null,
-    "shares": 125,
-    "note": ""
-   }
-  },
-  {
    "t": "JHX",
    "name": "James Hardie",
    "close": 37.13,
-   "est": 37.15,
-   "lo": 36.73,
-   "hi": 37.56,
-   "move": 0.00031398023648754325,
+   "est": 36.79,
+   "lo": 36.38,
+   "hi": 37.2,
+   "move": -0.009191596954015613,
    "driver": "us:JHX",
-   "basis": "JHX in New York +0.2%, AUD +0.2%",
+   "basis": "JHX in New York −1.1%, AUD −0.2%",
    "news": [],
    "mine": true,
    "hold": {
@@ -97,12 +72,12 @@
    "t": "BOQ",
    "name": "Bank of Queensland",
    "close": 7.04,
-   "est": 7.04,
-   "lo": 6.99,
-   "hi": 7.09,
-   "move": -0.0010301654987385778,
+   "est": 7.03,
+   "lo": 6.98,
+   "hi": 7.08,
+   "move": -0.002039381070920443,
    "driver": "spx",
-   "basis": "S&P 500 −0.2% × 0.5",
+   "basis": "S&P 500 −0.4% × 0.5",
    "news": [],
    "mine": true,
    "hold": {
@@ -120,12 +95,12 @@
    "t": "WTC",
    "name": "WiseTech Global",
    "close": 60.03,
-   "est": 59.97,
-   "lo": 59.03,
-   "hi": 60.91,
-   "move": -0.0010301654987385778,
+   "est": 59.91,
+   "lo": 58.97,
+   "hi": 60.85,
+   "move": -0.002039381070920443,
    "driver": "spx",
-   "basis": "S&P 500 −0.2% × 0.5",
+   "basis": "S&P 500 −0.4% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -145,10 +120,10 @@
    "close": 4.58,
    "est": 4.58,
    "lo": 4.53,
-   "hi": 4.63,
-   "move": -0.0010301654987385778,
+   "hi": 4.62,
+   "move": -0.002039381070920443,
    "driver": "spx",
-   "basis": "S&P 500 −0.2% × 0.5",
+   "basis": "S&P 500 −0.4% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -166,12 +141,12 @@
    "t": "PME",
    "name": "Pro Medicus",
    "close": 268.73,
-   "est": 268.46,
-   "lo": 263.74,
-   "hi": 273.17,
-   "move": -0.0010301654987385778,
+   "est": 268.19,
+   "lo": 263.47,
+   "hi": 272.9,
+   "move": -0.002039381070920443,
    "driver": "spx",
-   "basis": "S&P 500 −0.2% × 0.5",
+   "basis": "S&P 500 −0.4% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -187,23 +162,6 @@
   }
  ],
  "orders": [
-  {
-   "t": "AMC",
-   "act": "buy",
-   "rule": true,
-   "type": "pullback",
-   "limit": 63.26,
-   "chase": 63.51,
-   "qty": 125,
-   "stop": 61.29,
-   "target": 67.2,
-   "target2": null,
-   "risk": 246,
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "note": "",
-   "riskKnown": true,
-   "timeDays": 15
-  },
   {
    "t": "JHX",
    "act": "hold",
