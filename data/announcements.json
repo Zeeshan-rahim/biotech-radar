@@ -1279,6 +1279,16 @@
  ],
  "VNT": [
   {
+   "id": "2924-03179190-2A1719321",
+   "at": "2026-12-29T18:17:42+11:00",
+   "date": "2026-12-29",
+   "headline": "Ceasing to be a substantial holder from MUFG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179190-2A1719321?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1326KB",
+   "ticker": "VNT"
+  },
+  {
    "id": "2924-03177964-2A1718536",
    "at": "2026-12-23T08:17:20+11:00",
    "date": "2026-12-23",
@@ -2274,6 +2284,16 @@
   }
  ],
  "CUV": [
+  {
+   "id": "2924-03179174-3A709905",
+   "at": "2026-12-29T17:48:27+11:00",
+   "date": "2026-12-29",
+   "headline": "Ceasing to be a substantial holder from MQG",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179174-3A709905?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "209KB",
+   "ticker": "CUV"
+  },
   {
    "id": "2924-03178511-3A709760",
    "at": "2026-12-23T20:02:37+11:00",

@@ -16,7 +16,7 @@
   "soon:emv-c1": 1,
   "zone:PXA": "Sell",
   "zone:VNT": "Hold",
-  "zone:VHY": "Hold",
+  "zone:VHY": "Sell",
   "ann:2924-03164860-3A707130": 1,
   "raise:DXB": "2027-03-31",
   "raise:EMV": "2027-06-30",
@@ -79,6 +79,16 @@
   "swingscan:2026-12-25": 1
  },
  "log": [
+  {
+   "at": "2026-12-30T02:45+11:00",
+   "items": [
+    {
+     "key": "zone:VHY",
+     "text": "**VHY** is above its sell price A$86.258 — not one to buy now.",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-29T15:26+11:00",
    "items": [
