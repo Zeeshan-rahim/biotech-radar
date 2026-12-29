@@ -50,7 +50,7 @@
   "soon:dxb-c1": 1,
   "ann:2924-03173036-6A1359827": 1,
   "zone:GQG": "Buy",
-  "zone:NWL": "Cheap",
+  "zone:NWL": "Hold",
   "ann:2924-03173066-2A1716290": 1,
   "move:GQG:2026-12-11": 1,
   "swingscan:2026-12-14": 1,
@@ -79,6 +79,16 @@
   "swingscan:2026-12-25": 1
  },
  "log": [
+  {
+   "at": "2026-12-29T15:26+11:00",
+   "items": [
+    {
+     "key": "zone:NWL",
+     "text": "**NWL** is in the hold zone (buy ≤ A$17.139, sell ≥ A$22.424).",
+     "level": "info"
+    }
+   ]
+  },
   {
    "at": "2026-12-26T01:46+11:00",
    "items": [

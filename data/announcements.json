@@ -933,6 +933,26 @@
  ],
  "PXA": [
   {
+   "id": "2924-03179072-3A709891",
+   "at": "2026-12-29T13:20:51+11:00",
+   "date": "2026-12-29",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179072-3A709891?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1412KB",
+   "ticker": "PXA"
+  },
+  {
+   "id": "2924-03179050-3A709887",
+   "at": "2026-12-29T12:26:26+11:00",
+   "date": "2026-12-29",
+   "headline": "Ceasing to be a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179050-3A709887?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "865KB",
+   "ticker": "PXA"
+  },
+  {
    "id": "2924-03178439-3A709746",
    "at": "2026-12-23T17:45:02+11:00",
    "date": "2026-12-23",
