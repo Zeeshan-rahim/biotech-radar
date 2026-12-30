@@ -1,46 +1,31 @@
 {
- "date": "2026-12-30",
- "at": "2026-12-30T07:00+11:00",
+ "date": "2026-12-31",
+ "at": "2026-12-31T07:01+11:00",
  "scanDay": "2026-12-25",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": -0.00408,
+   "chg": -0.01116,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": -0.00198,
-   "src": "Yahoo"
-  },
-  "gold": {
-   "label": "Gold",
-   "chg": -0.01332,
-   "src": "Yahoo"
-  },
-  "copper": {
-   "label": "Copper",
-   "chg": 0.00649,
-   "src": "Yahoo"
-  },
-  "oil": {
-   "label": "Oil (WTI)",
-   "chg": -0.01277,
+   "chg": -0.00671,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": -0.00661,
+   "chg": 0.0011,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": -0.01141,
+   "chg": -0.02074,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": -0.00865,
+   "chg": -0.0141,
    "src": "Yahoo"
   }
  },
@@ -49,12 +34,12 @@
    "t": "JHX",
    "name": "James Hardie",
    "close": 37.13,
-   "est": 36.79,
-   "lo": 36.38,
-   "hi": 37.2,
-   "move": -0.009191596954015613,
+   "est": 36.59,
+   "lo": 36.18,
+   "hi": 37.0,
+   "move": -0.01471086325293769,
    "driver": "us:JHX",
-   "basis": "JHX in New York −1.1%, AUD −0.2%",
+   "basis": "JHX in New York −2.1%, AUD −0.7%",
    "news": [],
    "mine": true,
    "hold": {
@@ -72,12 +57,12 @@
    "t": "BOQ",
    "name": "Bank of Queensland",
    "close": 7.04,
-   "est": 7.03,
-   "lo": 6.98,
-   "hi": 7.08,
-   "move": -0.002039381070920443,
+   "est": 7.01,
+   "lo": 6.95,
+   "hi": 7.06,
+   "move": -0.005581999041982366,
    "driver": "spx",
-   "basis": "S&P 500 −0.4% × 0.5",
+   "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
    "mine": true,
    "hold": {
@@ -95,12 +80,12 @@
    "t": "WTC",
    "name": "WiseTech Global",
    "close": 60.03,
-   "est": 59.91,
-   "lo": 58.97,
-   "hi": 60.85,
-   "move": -0.002039381070920443,
+   "est": 59.7,
+   "lo": 58.77,
+   "hi": 60.63,
+   "move": -0.005581999041982366,
    "driver": "spx",
-   "basis": "S&P 500 −0.4% × 0.5",
+   "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -111,19 +96,19 @@
     "kind": "dip",
     "status": "held"
    },
-   "holdNote": "Likely to open at or above your take-profit A$59.81: sell limit at A$59.81 at the open.",
+   "holdNote": "Range reaches your take-profit A$59.81 — have a sell limit at A$59.81 ready.",
    "kind": "hold"
   },
   {
    "t": "SGP",
    "name": "Stockland",
    "close": 4.58,
-   "est": 4.58,
-   "lo": 4.53,
-   "hi": 4.62,
-   "move": -0.002039381070920443,
+   "est": 4.56,
+   "lo": 4.51,
+   "hi": 4.61,
+   "move": -0.005581999041982366,
    "driver": "spx",
-   "basis": "S&P 500 −0.4% × 0.5",
+   "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
@@ -141,12 +126,12 @@
    "t": "PME",
    "name": "Pro Medicus",
    "close": 268.73,
-   "est": 268.19,
-   "lo": 263.47,
-   "hi": 272.9,
-   "move": -0.002039381070920443,
+   "est": 267.23,
+   "lo": 262.54,
+   "hi": 271.93,
+   "move": -0.005581999041982366,
    "driver": "spx",
-   "basis": "S&P 500 −0.4% × 0.5",
+   "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
    "mine": false,
    "hold": {
