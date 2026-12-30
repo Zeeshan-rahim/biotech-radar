@@ -2437,6 +2437,16 @@
  ],
  "CAR": [
   {
+   "id": "2924-03179363-3A709942",
+   "at": "2026-12-30T14:30:50+11:00",
+   "date": "2026-12-30",
+   "headline": "Becoming a substantial holder",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179363-3A709942?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "1366KB",
+   "ticker": "CAR"
+  },
+  {
    "id": "2924-03170935-3A708292",
    "at": "2026-12-04T10:14:12+11:00",
    "date": "2026-12-04",
