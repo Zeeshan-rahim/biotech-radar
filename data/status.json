@@ -1,5 +1,5 @@
 {
- "lastRun": "2026-12-31T02:07+11:00",
+ "lastRun": "2026-12-31T14:13+11:00",
  "errors": [],
  "notes": [],
  "sources": {
@@ -106,5 +106,5 @@
  "newAnnouncements": 1,
  "newProposals": 0,
  "pendingProposals": 4,
- "alerts": 0
+ "alerts": 1
 }

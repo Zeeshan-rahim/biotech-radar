@@ -2295,6 +2295,16 @@
  ],
  "CUV": [
   {
+   "id": "2924-03179563-3A709979",
+   "at": "2026-12-31T10:54:14+11:00",
+   "date": "2026-12-31",
+   "headline": "Change of Director's Interest Notice - Matthew Pringle",
+   "sensitive": false,
+   "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03179563-3A709979?access_token=83ff96335c2d45a094df02a206a39ff4",
+   "pages": "255KB",
+   "ticker": "CUV"
+  },
+  {
    "id": "2924-03179174-3A709905",
    "at": "2026-12-29T17:48:27+11:00",
    "date": "2026-12-29",
