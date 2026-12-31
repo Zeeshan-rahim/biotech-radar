@@ -1,31 +1,31 @@
 {
- "date": "2026-12-31",
- "at": "2026-12-31T07:01+11:00",
+ "date": "2027-01-01",
+ "at": "2027-01-01T07:00+11:00",
  "scanDay": "2026-12-25",
  "overnight": {
   "spx": {
    "label": "S&P 500",
-   "chg": -0.01116,
+   "chg": -0.01088,
    "src": "Yahoo"
   },
   "aud": {
    "label": "AUD/USD",
-   "chg": -0.00671,
+   "chg": -0.00266,
    "src": "Yahoo"
   },
   "lithium": {
    "label": "Lithium ETF (LIT)",
-   "chg": 0.0011,
+   "chg": 0.01222,
    "src": "Yahoo"
   },
   "uranium": {
    "label": "Uranium ETF (URA)",
-   "chg": -0.02074,
+   "chg": 0.00491,
    "src": "Yahoo"
   },
   "ironore": {
    "label": "BHP in New York (iron ore proxy)",
-   "chg": -0.0141,
+   "chg": 0.0217,
    "src": "Yahoo"
   }
  },
@@ -34,13 +34,29 @@
    "t": "JHX",
    "name": "James Hardie",
    "close": 37.13,
-   "est": 36.59,
-   "lo": 36.18,
-   "hi": 37.0,
-   "move": -0.01471086325293769,
+   "est": 36.09,
+   "lo": 35.68,
+   "hi": 36.49,
+   "move": -0.02826833669512041,
    "driver": "us:JHX",
-   "basis": "JHX in New York −2.1%, AUD −0.7%",
-   "news": [],
+   "basis": "JHX in New York −3.1%, AUD −0.3%",
+   "news": [
+    {
+     "headline": "Notification regarding unquoted securities - JHX",
+     "sensitive": false,
+     "at": "2026-12-31T08:23:44+11:00"
+    },
+    {
+     "headline": "Change in substantial holding",
+     "sensitive": false,
+     "at": "2026-12-31T08:20:44+11:00"
+    },
+    {
+     "headline": "Change in substantial holding",
+     "sensitive": false,
+     "at": "2026-12-31T08:20:29+11:00"
+    }
+   ],
    "mine": true,
    "hold": {
     "t": "JHX",
@@ -60,7 +76,7 @@
    "est": 7.01,
    "lo": 6.95,
    "hi": 7.06,
-   "move": -0.005581999041982366,
+   "move": -0.005441628250653419,
    "driver": "spx",
    "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
@@ -80,10 +96,10 @@
    "t": "WTC",
    "name": "WiseTech Global",
    "close": 60.03,
-   "est": 59.7,
+   "est": 59.71,
    "lo": 58.77,
-   "hi": 60.63,
-   "move": -0.005581999041982366,
+   "hi": 60.64,
+   "move": -0.005441628250653419,
    "driver": "spx",
    "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
@@ -106,7 +122,7 @@
    "est": 4.56,
    "lo": 4.51,
    "hi": 4.61,
-   "move": -0.005581999041982366,
+   "move": -0.005441628250653419,
    "driver": "spx",
    "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
@@ -126,10 +142,10 @@
    "t": "PME",
    "name": "Pro Medicus",
    "close": 268.73,
-   "est": 267.23,
-   "lo": 262.54,
-   "hi": 271.93,
-   "move": -0.005581999041982366,
+   "est": 267.27,
+   "lo": 262.58,
+   "hi": 271.97,
+   "move": -0.005441628250653419,
    "driver": "spx",
    "basis": "S&P 500 −1.1% × 0.5",
    "news": [],
