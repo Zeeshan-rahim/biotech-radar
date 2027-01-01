@@ -1,7 +1,9 @@
 {
- "lastRun": "2027-01-01T14:24+11:00",
+ "lastRun": "2027-01-02T02:55+11:00",
  "errors": [],
- "notes": [],
+ "notes": [
+  "Swing scan price sources: Yahoo 306"
+ ],
  "sources": {
   "NEU": {
    "price": "Yahoo Finance",

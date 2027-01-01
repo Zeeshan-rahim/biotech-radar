@@ -24,7 +24,7 @@
    "target": 59.81,
    "stretch": 66.22,
    "half": true,
-   "days": 5,
+   "days": 6,
    "sector": "it",
    "trail": false
   },
@@ -42,7 +42,7 @@
    "target": 4.77,
    "stretch": null,
    "half": false,
-   "days": 5,
+   "days": 6,
    "sector": "realestate",
    "trail": false
   },
@@ -60,7 +60,7 @@
    "target": 42.19,
    "stretch": 45.2,
    "half": false,
-   "days": 5,
+   "days": 6,
    "sector": "materials",
    "trail": false
   },
@@ -78,7 +78,7 @@
    "target": 323.89,
    "stretch": null,
    "half": false,
-   "days": 0,
+   "days": 1,
    "sector": "health",
    "trail": true
   }
@@ -182,38 +182,17 @@
    "2026-12-25",
    50799.15,
    50982.18
+  ],
+  [
+   "2027-01-01",
+   50595.97,
+   50709.35
   ]
  ],
  "benchStart": 109.96,
- "lastDay": "2026-12-25",
+ "lastDay": "2027-01-01",
  "rules": "Paper trades every setup the scan finds, within the same limits as you (max open per pot, one dip per sector, total risk 4%, sizes, stops, take-profit, time limits). Buys at the next day's opening price (skips if it opens above the don't-chase price), sells at the close, with Stake brokerage.",
  "peak": 50739.36,
- "pending": [
-  {
-   "type": "pullback",
-   "why": "Pullback in an uptrend: price above its 200-day average, RSI dipped under 40 and turned up today",
-   "entry": 63.26,
-   "limit": 63.51,
-   "stop": 61.29,
-   "target": 67.2,
-   "riskPerShare": 1.97,
-   "shares": 126,
-   "value": 7970.76,
-   "atRisk": 248.22,
-   "tooSmall": false,
-   "rsi": 38.7584,
-   "atr": 0.9811,
-   "turn20": 31992991.8095,
-   "trend": "up",
-   "marketUp": true,
-   "sector": "materials",
-   "trail": false,
-   "t": "AMC",
-   "name": "Amcor",
-   "animal": "turtle",
-   "d": "2026-12-24",
-   "checks": "no recent results found in its announcements - check the next results date"
-  }
- ],
- "equity": 50799.15
+ "pending": [],
+ "equity": 50595.97
 }
